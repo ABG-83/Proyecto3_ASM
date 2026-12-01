@@ -1,0 +1,7 @@
+ensayo,rpm_inicial,u,corte_us,active_us,pulsos_postcorte,intervalos_completos_postcorte,intervalos_completos_active,ultimo_pulso_postcorte_ms,ultimo_periodo_postcorte_us,IAE_total,RMSE_total,tiempo_frenado_real
+TESTMOTOR,86.33,0,6004142,,1,0,0,34.568,96000,NaN,NaN,NaN
+COAST,85.11,0,6015161,,2,1,0,137.592,132000,NaN,NaN,NaN
+PILOTO_V32,83.8,0.5,6019208,6138975,1,0,0,130.55,137000,NaN,NaN,NaN
+OA_U050,83.1,0.5,6020094,6020215,1,0,0,14.638,90000,NaN,NaN,NaN
+OA_U025,79.47,0.25,6007143,6007209,1,0,0,89.607,118000,NaN,NaN,NaN
+OA_U075,80.75,0.75,6018151,6018208,1,0,0,72.579,92000,NaN,NaN,NaN

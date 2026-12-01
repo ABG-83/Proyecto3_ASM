@@ -1,0 +1,37 @@
+BANCO PILOTO V3.4 - prueba exploratoria de frenado inmediato
+Base V3.3, estabilizacion validada por el usuario con PWM110, PPR8.
+No cambia pines, NVS, estimador, protecciones, formato CSV, ni habilita PID.
+LIBRE0 activa solo en PILOTO/OA: SETTLE a 1225 us; KICK y WARM igual.
+Al estabilizar: PWM0 primero, orden servo segun U despues en el mismo tick.
+U0.25=1262 us, U0.50=1283 us, U0.75=1305 us. Solo esos tres valores.
+U es etiqueta nominal, NO porcentaje de fuerza; los puntos nuevos se
+deben verificar manualmente sin bateria del motor antes de usar PILOTO.
+U0.50 conserva exactamente el punto verificado de V3.3.
+El mapeo anterior para LIBRE>=100 permanece; con inicio actualizado a 1240,
+U0.50 en modo anterior equivale a 1295 us, no a 1283 us.
+LIBRE0 requiere calibracion L1200 I1240 P1350, PPR8, MPWM110 KICK110 U0.25/0.50/0.75.
+COAST requiere LIBRE>=100. El resto de las pruebas mantiene posicion libre.
+CORTE_MOTOR registra la orden de corte; ACTIVE registra orden al servo,
+no el contacto fisico. No se mide directamente fuerza ni velocidad cero.
+El protocolo inmediato omite FREE y no satisface el requisito original
+ de intervalos completos en FREE. comprobar_piloto.py lo marca exploratorio.
+
+INSTALACION: bateria desconectada, SALIR, abrir Banco_Piloto_V33.ino.
+ESP32S3 Dev Module; USB Hardware CDC and JTAG; USB CDC On Boot Enabled;
+Erase All Flash Disabled. Compilar y cargar. Cerrar monitor serie.
+python capturar.py --port COM3 --salida v34_oa_u025_01.csv
+? : V3.4 listo=1 libre=1200 contacto=1350 calibrado=1
+SELFTEST : PASS
+Con bateria motor desconectada, verificar inicio_contacto=1240 con ?.
+Si se conserva, no recalibrar. Verificar V1225 sin roce y V1262 con presion
+suave, despues V1200. Antes de U0.75 verificar V1305 sin forzar mecanismo.
+PPR8, AUTO, MPWM110, KICK110, KICKMS500, LIBRE0, FRENO1000, U0.25, ?
+Con rueda detenida, manos alejadas, bateria adecuada y desconexion a mano,
+ejecutar PILOTO. S detiene y libera; X/! corta senales, no bateria.
+Desconectar inmediatamente ante roce durante arranque, bloqueo, calentamiento,
+ruido anormal o exceso aparente. No aumentar limites ni repetir un fallo.
+Guardar TXT/CSV completos, un ensayo por archivo. SALIR y desconectar bateria.
+
+VALIDACION: autoprueba C++ pura y comprobaciones de codigo/sintaxis Python.
+No se ha compilado para ESP32 en este entorno ni probado fisicamente V3.4.
+No habilitar PID sin datos suficientes. La preposicion no aumenta inercia.

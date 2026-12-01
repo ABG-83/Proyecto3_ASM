@@ -1,9 +1,11 @@
-%% COMPARAR_ENSAYOS  Lazo abierto contra PID (ensayos finales)
-% Responsable: Integrante D  (enunciado, seccion 2.6)
-%
-% Entradas: CSV en datos/finales/ (3 repeticiones x 2 velocidades x OA/PID).
-% Salidas:  tabla de metricas (media y desviacion) y graficas de
-%           referencia, velocidad, error y accion de control.
-clear; clc;
-
-% TODO (D)
+function R = comparar_ensayos(carpeta)
+% Ejemplo: comparar_ensayos('datos/historicos') desde la raiz del paquete.
+f=dir(fullfile(carpeta,'*.csv')); M=struct([]);
+for k=1:numel(f)
+ a=fullfile(f(k).folder,f(k).name);[p,n]=fileparts(a);
+ if ~isfile(fullfile(p,[n '.txt'])),continue;end
+ m=metricas(a);M=[M;m]; %#ok<AGROW>
+end
+if isempty(M),R=table();return;end
+R=struct2table(M);disp(R);writetable(R,fullfile(carpeta,'metricas_resultados.csv'));
+end

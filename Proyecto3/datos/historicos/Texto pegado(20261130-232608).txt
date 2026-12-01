@@ -1,0 +1,555 @@
+\documentclass[conference]{IEEEtran}
+
+% ==================================================
+% PAQUETES
+% ==================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{microtype}
+
+% ==================================================
+% COMANDOS AUXILIARES
+% ==================================================
+
+% Identificar información pendiente de completar.
+\newcommand{\pendiente}[1]{\textit{[Pendiente: #1]}}
+
+% Incluir imágenes sin impedir la compilación si aún no existen.
+\newcommand{\imagenopcional}[3]{
+    \begin{figure}[!t]
+        \centering
+        \IfFileExists{#1}{
+            \includegraphics[width=#2\columnwidth,
+            keepaspectratio]{#1}
+        }{
+            \fbox{
+                \parbox[c][2.2cm][c]{#2\columnwidth}{
+                    \centering
+                    \small Imagen pendiente\\
+                    \texttt{\detokenize{#1}}
+                }
+            }
+        }
+        \caption{#3}
+        \label{#1}
+    \end{figure}
+}
+
+% ==================================================
+% INFORMACIÓN DEL ARTÍCULO
+% ==================================================
+
+\title{Diseño y desarrollo de un banco experimental
+de frenado con control digital}
+
+\author{
+    \IEEEauthorblockN{
+        Aldo Alessandro Bagliano Gomez,
+        Jose Pablo Fernandez Rojas,
+        Jose Andres Solano Mora,
+        Joan Jesus Ugalde Zarate
+    }
+    \IEEEauthorblockA{
+        Escuela de Ingeniería en Computadores\\
+        Instituto Tecnológico de Costa Rica\\
+        CE1110 -- Análisis de Señales Mixtas\\
+        Profesor: Luis Chavarría Zamora
+    }
+}
+
+\begin{document}
+
+\maketitle
+
+% ==================================================
+% ABSTRACT
+% ==================================================
+
+\begin{abstract}
+
+\pendiente{
+Redactar el resumen definitivo cuando estén disponibles
+los resultados de identificación, diseño del PID y
+experimentos finales. Extensión requerida: entre 150
+y 250 palabras.
+}
+
+\end{abstract}
+
+\begin{IEEEkeywords}
+Frenado, sistemas rotacionales, identificación experimental,
+control digital, PID.
+\end{IEEEkeywords}
+
+% ==================================================
+% 1. INTRODUCCIÓN
+% ==================================================
+
+\section{Introducción}
+
+Los sistemas de frenado permiten regular la velocidad
+de movimiento mediante la aplicación de una fuerza que
+se opone al desplazamiento. En un sistema rotacional,
+esta acción produce un torque de frenado que modifica
+la velocidad angular del elemento en movimiento.
+
+En este proyecto se desarrolla un banco experimental
+de frenado compuesto por una rueda accionada mediante
+un motor de corriente directa, un mecanismo de fricción
+controlado por un servomotor y un sensor óptico para
+medir la velocidad angular. La adquisición de datos y
+el accionamiento de los componentes se realizan mediante
+un microcontrolador ESP32-S3.
+
+El objetivo es diseñar e implementar un controlador PID
+digital que permita seguir una trayectoria decreciente
+de velocidad angular durante una maniobra de frenado.
+Para ello, se requiere caracterizar experimentalmente
+la planta, obtener un modelo matemático aproximado y
+utilizarlo como base para el diseño del controlador.
+
+El desarrollo contempla la construcción del banco,
+la identificación de su comportamiento dinámico, la
+implementación del controlador y la evaluación de su
+desempeño mediante ensayos a lazo abierto y cerrado.
+
+El sistema corresponde a un banco didáctico de frenado
+realimentado y no a un ABS automotriz completo, ya que
+no incorpora una estimación de la velocidad longitudinal
+del vehículo necesaria para determinar el deslizamiento
+rueda--vehículo.
+
+% ==================================================
+% 2. MARCO TEÓRICO
+% ==================================================
+
+\section{Marco teórico}
+
+\subsection{Modelado rotacional, fricción y frenado (A)}
+
+El comportamiento de un sistema rotacional puede
+describirse mediante el balance de torques sobre el
+elemento en movimiento. Aplicando la segunda ley de
+Newton para sistemas rotacionales, se obtiene
+\cite{ogata,franklin}:
+
+\begin{equation}
+    J\frac{d\omega(t)}{dt}
+    =
+    \tau_m(t)-\tau_f(t)-\tau_b(t)
+    \label{eq:modelo_rotacional}
+\end{equation}
+
+donde $J$ representa el momento de inercia equivalente,
+$\omega(t)$ es la velocidad angular, $\tau_m(t)$ es el
+torque del motor, $\tau_f(t)$ representa las pérdidas
+por fricción y $\tau_b(t)$ corresponde al torque
+producido por el mecanismo de frenado.
+
+Durante la maniobra de frenado, el accionamiento del
+motor se lleva a cero antes de aplicar la zapata.
+Bajo esta condición, puede considerarse como primera
+aproximación que el torque del motor es despreciable:
+
+\begin{equation}
+    J\frac{d\omega(t)}{dt}
+    \approx -\tau_f(t)-\tau_b(t)
+\end{equation}
+
+Para representar las pérdidas mecánicas, se considera
+una aproximación que combina fricción viscosa y fricción
+seca:
+
+\begin{equation}
+    \tau_f(t)=b\omega(t)+\tau_c
+\end{equation}
+
+donde $b$ es el coeficiente de fricción viscosa y
+$\tau_c$ representa el torque de fricción seca.
+
+El frenado se produce mediante una zapata que presiona
+la superficie de la rueda. De forma conceptual, el
+torque de fricción depende del contacto entre ambas
+superficies y de la fuerza normal aplicada. Sin embargo,
+en el banco no se dispone de una medición directa de
+dicha fuerza, por lo que la relación entre la orden
+del servomotor y el efecto de frenado debe determinarse
+experimentalmente.
+
+El modelo anterior constituye una representación
+simplificada. La fricción, el retardo del actuador y
+las limitaciones físicas del mecanismo impiden asumir
+que la planta es lineal en todo su intervalo de
+funcionamiento. Por ello, el modelo matemático obtenido
+se utilizará como una aproximación dentro de las
+condiciones de operación caracterizadas.
+
+\subsection{Evaluación del frenado y alcance del ABS (D)}
+
+La evaluación de un sistema de frenado no debe
+fundamentarse únicamente en el tiempo necesario para
+detener la rueda. Una reducción mayor de este tiempo
+no demuestra, por sí sola, un mejor desempeño del
+controlador.
+
+En este proyecto se considera el seguimiento de una
+referencia decreciente, por lo que también deben
+evaluarse el error de seguimiento, las oscilaciones
+de velocidad, la saturación del actuador y la
+variabilidad entre repeticiones. Para ello, se
+contemplan métricas como el error absoluto integral
+(IAE) y el error cuadrático medio (RMSE):
+
+\begin{equation}
+    IAE=\int_0^T |e(t)|\,dt
+    \label{eq:iae}
+\end{equation}
+
+\begin{equation}
+    RMSE=
+    \sqrt{\frac{1}{N}\sum_{k=1}^{N}e[k]^2}
+    \label{eq:rmse}
+\end{equation}
+
+Estas medidas permiten complementar el tiempo de
+frenado con información sobre el comportamiento
+del sistema durante el seguimiento de la referencia.
+Por esta razón, la comparación entre el frenado a
+lazo abierto y el control PID debe considerar varias
+condiciones de desempeño y no solamente la duración
+de la maniobra.
+
+Asimismo, debe distinguirse el alcance del banco
+experimental del funcionamiento de un ABS automotriz.
+El montaje permite estudiar el frenado de una rueda
+mediante realimentación de velocidad angular, pero
+no dispone de una estimación de la velocidad
+longitudinal del vehículo. Por tanto, no permite
+calcular el deslizamiento rueda--vehículo y sus
+resultados no deben interpretarse como la validación
+de un ABS automotriz completo.
+
+% ==================================================
+% 3. CONSTRUCCIÓN DE LA PLANTA
+% ==================================================
+
+\section{Construcción de la planta}
+
+\subsection{Descripción del montaje}
+
+La planta experimental está construida sobre una
+estructura de madera con ranuras para fijar sus
+componentes. El movimiento de la rueda se genera
+mediante un motor de corriente directa con reducción,
+mientras que el frenado se realiza mediante una
+zapata de goma accionada por un servomotor MG90S.
+
+El montaje incorpora un sensor óptico reflectivo
+para detectar las marcas de la rueda y obtener
+información de su velocidad angular.
+
+La configuración física actual cuenta con ocho
+marcas ópticas distribuidas sobre la rueda, con
+la configuración PPR8 verificada por el equipo.
+
+La Figura~\ref{fig:banco} presenta el montaje
+experimental y sus principales elementos.
+
+\imagenopcional
+{figuras/banco_general.jpg}
+{0.95}
+{Vista general del banco experimental de frenado.}
+{fig:banco}
+
+\subsection{Mecanismo de frenado}
+
+El mecanismo está compuesto por un servomotor MG90S
+montado junto a la rueda. Mediante una palanca,
+el actuador desplaza una zapata de goma hasta
+establecer contacto con la superficie de la rueda.
+
+El firmware Banco Piloto V2 utiliza las siguientes
+posiciones calibradas:
+
+\begin{table}[!t]
+\centering
+\caption{Posiciones calibradas del servomotor.}
+\label{tab:servo}
+\begin{tabular}{lc}
+\toprule
+\textbf{Posición} & \textbf{Señal ordenada} \\
+\midrule
+Libre & 1200 $\mu$s \\
+Contacto ligero & 1275 $\mu$s \\
+Extremo configurado & 1350 $\mu$s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La orden normalizada de frenado se encuentra en el
+intervalo $0\leq u\leq 1$. Este valor representa la
+orden enviada al actuador y no una medición directa
+de la fuerza aplicada sobre la rueda.
+
+\imagenopcional
+{figuras/zapata.jpg}
+{0.95}
+{Detalle de la zapata y del mecanismo de accionamiento.}
+{fig:zapata}
+
+\subsection{Sistema electrónico}
+
+El control de los componentes se realiza mediante
+un microcontrolador ESP32-S3. El motor se acciona
+a través de un módulo L298N, mientras que el
+servomotor recibe alimentación de 5 V desde una
+placa Arduino UNO. El sensor óptico se alimenta
+desde la salida de 3,3 V del ESP32-S3.
+
+Las conexiones principales se resumen en la
+Tabla~\ref{tab:conexiones}.
+
+\begin{table}[!t]
+\centering
+\caption{Conexiones principales del ESP32-S3.}
+\label{tab:conexiones}
+\begin{tabular}{lll}
+\toprule
+\textbf{Pin} & \textbf{Componente} & \textbf{Función} \\
+\midrule
+GPIO4 & L298N & ENA (PWM) \\
+GPIO5 & L298N & IN1 \\
+GPIO6 & L298N & IN2 \\
+GPIO7 & MG90S & Señal \\
+GPIO8 & Sensor óptico & Salida digital \\
+3V3 & Sensor óptico & Alimentación \\
+GND & Componentes & Tierra común \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El motor se alimenta mediante una batería de 9 V,
+mientras que el ESP32-S3 utiliza alimentación USB.
+Las tierras del ESP32-S3, Arduino UNO, L298N,
+sensor y servomotor comparten una referencia común.
+
+El puente ENA del L298N se retira para permitir el
+control PWM desde el ESP32-S3. El jumper 5V-EN se
+mantiene según el cableado probado, sin conectar
+externamente el borne de 5 V del módulo.
+
+\imagenopcional
+{figuras/conexiones.jpg}
+{0.95}
+{Conexiones electrónicas del banco experimental.}
+{fig:conexiones}
+
+\subsection{Adquisición de velocidad}
+
+La velocidad angular se obtiene a partir del tiempo
+entre pulsos consecutivos detectados por el sensor
+óptico. La relación utilizada es:
+
+\begin{equation}
+    RPM=\frac{60\,000\,000}
+    {PPR\cdot \Delta t_{\mu s}}
+    \label{eq:rpm}
+\end{equation}
+
+donde $PPR$ representa el número de pulsos por
+revolución y $\Delta t_{\mu s}$ es el periodo entre
+pulsos expresado en microsegundos.
+
+La configuración inicial utilizaba una sola marca
+por revolución. Posteriormente, se instalaron ocho
+marcas y se verificó la configuración PPR8.
+
+El microcontrolador realiza la adquisición y
+transmite los datos por comunicación serial a
+115200 baudios.
+
+% ==================================================
+% 4. IDENTIFICACIÓN DEL MODELO
+% ==================================================
+
+\section{Identificación del modelo}
+
+\pendiente{
+Integrante B: describir los ensayos de identificación
+a lazo abierto, las entradas aplicadas, las condiciones
+iniciales, los datos obtenidos y el procedimiento de
+ajuste del modelo.
+
+Incluir la función de transferencia experimental,
+sus condiciones de validez, la validación con datos
+no utilizados durante el ajuste, los polos y ceros
+cuando corresponda y la frecuencia de muestreo
+justificada.
+
+No utilizar los parámetros asumidos en la Tarea 2
+como si fueran parámetros identificados.
+}
+
+\begin{equation}
+    G(s)=\pendiente{\text{función de transferencia identificada}}
+    \label{eq:funcion_transferencia}
+\end{equation}
+
+% ==================================================
+% 5. DISEÑO DEL CONTROLADOR
+% ==================================================
+
+\section{Controlador}
+
+\pendiente{
+Integrante C: presentar la trayectoria decreciente de
+referencia, el diseño del PID digital, el procedimiento
+de discretización, el periodo de muestreo, las ganancias
+iniciales y el análisis de polos y ceros del controlador
+y del lazo cerrado.
+
+Incluir la estrategia anti-windup y las restricciones
+físicas del mecanismo de frenado.
+
+Completar esta sección con los resultados del diseño
+y la implementación efectivamente realizados.
+}
+
+\begin{equation}
+    u[k]=\pendiente{\text{ecuación de control implementada}}
+\end{equation}
+
+% ==================================================
+% 6. EXPERIMENTOS Y RESULTADOS
+% ==================================================
+
+\section{Experimentos}
+
+\subsection{Adquisición y registro de datos}
+
+La adquisición de los registros experimentales se
+realiza mediante el script \texttt{capturar.py},
+que establece una comunicación serial con el
+microcontrolador a 115200 baudios.
+
+El programa permite introducir comandos durante
+la ejecución del ensayo, registrar las líneas
+recibidas y almacenar la información en dos archivos:
+uno en formato CSV para el análisis de datos y otro
+en formato TXT que conserva los comandos enviados
+y los mensajes recibidos.
+
+El script identifica la cabecera CSV transmitida
+por el microcontrolador y almacena las filas que
+corresponden al formato recibido. Al finalizar
+la captura, envía el comando de parada al banco.
+El programa no inicia el movimiento de la planta
+automáticamente.
+
+\subsection{Procedimiento experimental}
+
+La evaluación contempla dos estrategias de frenado:
+una a lazo abierto, mediante una acción fija sobre
+el actuador, y otra a lazo cerrado, mediante el
+controlador PID.
+
+Para comparar ambas estrategias se utilizan
+condiciones iniciales equivalentes y dos velocidades
+iniciales diferentes. Se consideran al menos tres
+repeticiones por cada condición experimental.
+
+Durante los ensayos se registran la velocidad de
+referencia, la velocidad medida, el error de
+seguimiento y la acción de control.
+
+La matriz de experimentos se organizará de acuerdo
+con la siguiente estructura:
+
+\begin{table}[!t]
+\centering
+\caption{Organización de los experimentos finales.}
+\label{tab:experimentos}
+\begin{tabular}{llc}
+\toprule
+\textbf{Estrategia} & \textbf{Velocidad inicial} &
+\textbf{Repeticiones} \\
+\midrule
+Lazo abierto & \pendiente{Velocidad 1} & 3 \\
+Lazo abierto & \pendiente{Velocidad 2} & 3 \\
+PID & \pendiente{Velocidad 1} & 3 \\
+PID & \pendiente{Velocidad 2} & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Resultados experimentales}
+
+\pendiente{
+Incorporar los resultados de los ensayos realizados
+con la configuración PPR8.
+
+Presentar las gráficas de velocidad de referencia
+y velocidad medida, el error de seguimiento y la
+acción de control.
+
+Incluir las tres repeticiones por condición y las
+dos velocidades iniciales para ambas estrategias.
+}
+
+\subsection{Análisis comparativo}
+
+\pendiente{
+Integrante D: comparar el comportamiento a lazo
+abierto y cerrado mediante las métricas IAE, RMSE,
+tiempo de frenado, oscilaciones, saturación y
+variabilidad entre repeticiones.
+
+Explicar por qué una menor duración del frenado
+no demuestra por sí sola un mejor desempeño del
+sistema.
+}
+
+% ==================================================
+% 7. CONCLUSIONES
+% ==================================================
+
+\section{Conclusiones}
+
+\pendiente{
+Redactar las conclusiones una vez completados los
+experimentos finales. Relacionar los resultados
+obtenidos con los objetivos del proyecto, el modelo
+identificado y el desempeño del controlador.
+
+Incluir las limitaciones observadas y las
+recomendaciones para mejorar el banco experimental.
+}
+
+% ==================================================
+% REFERENCIAS
+% ==================================================
+
+\begin{thebibliography}{99}
+
+\bibitem{ogata}
+K. Ogata,
+\textit{Ingeniería de control moderna},
+5.\textsuperscript{a} ed.
+Madrid, España: Pearson Educación, 2010.
+
+\bibitem{franklin}
+G. F. Franklin, J. D. Powell y A. Emami-Naeini,
+\textit{Feedback Control of Dynamic Systems},
+6.\textsuperscript{a} ed.
+Upper Saddle River, NJ, EE.~UU.: Pearson, 2010,
+cap. 8.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,1414 @@
+\documentclass[conference]{IEEEtran}
+
+% ==================================================
+% PAQUETES
+% ==================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{microtype}
+
+% ==================================================
+% COMANDOS AUXILIARES
+% ==================================================
+
+% Identificar información pendiente de completar.
+\newcommand{\pendiente}[1]{\textit{[Pendiente: #1]}}
+
+% Incluir imágenes sin impedir la compilación si aún no existen.
+\newcommand{\imagenopcional}[3]{
+    \begin{figure}[!t]
+        \centering
+        \IfFileExists{#1}{
+            \includegraphics[width=#2\columnwidth,
+            keepaspectratio]{#1}
+        }{
+            \fbox{
+                \parbox[c][2.2cm][c]{#2\columnwidth}{
+                    \centering
+                    \small Imagen pendiente\\
+                    \texttt{\detokenize{#1}}
+                }
+            }
+        }
+        \caption{#3}
+        \label{#1}
+    \end{figure}
+}
+
+% ==================================================
+% INFORMACIÓN DEL ARTÍCULO
+% ==================================================
+
+\title{Diseño y desarrollo de un banco experimental
+de frenado con control digital}
+
+\author{
+    \IEEEauthorblockN{
+        Aldo Alessandro Bagliano Gomez,
+        Jose Pablo Fernandez Rojas,
+        Jose Andres Solano Mora,
+        Joan Jesus Ugalde Zarate
+    }
+    \IEEEauthorblockA{
+        Escuela de Ingeniería en Computadores\\
+        Instituto Tecnológico de Costa Rica\\
+        CE1110 -- Análisis de Señales Mixtas\\
+        Profesor: Luis Chavarría Zamora
+    }
+}
+
+\begin{document}
+
+\maketitle
+
+% ==================================================
+% ABSTRACT
+% ==================================================
+
+\begin{abstract}
+
+\pendiente{
+Redactar el resumen definitivo cuando estén disponibles
+los resultados de identificación, diseño del PID y
+experimentos finales. Extensión requerida: entre 150
+y 250 palabras.
+}
+
+\end{abstract}
+
+\begin{IEEEkeywords}
+Frenado, sistemas rotacionales, identificación experimental,
+control digital, PID.
+\end{IEEEkeywords}
+
+% ==================================================
+% 1. INTRODUCCIÓN
+% ==================================================
+
+\section{Introducción}
+
+Los sistemas de frenado permiten regular la velocidad
+de movimiento mediante la aplicación de una fuerza que
+se opone al desplazamiento. En un sistema rotacional,
+esta acción produce un torque de frenado que modifica
+la velocidad angular del elemento en movimiento.
+
+En este proyecto se desarrolla un banco experimental
+de frenado compuesto por una rueda accionada mediante
+un motor de corriente directa, un mecanismo de fricción
+controlado por un servomotor y un sensor óptico para
+medir la velocidad angular. La adquisición de datos y
+el accionamiento de los componentes se realizan mediante
+un microcontrolador ESP32-S3.
+
+El objetivo es diseñar e implementar un controlador PID
+digital que permita seguir una trayectoria decreciente
+de velocidad angular durante una maniobra de frenado.
+Para ello, se requiere caracterizar experimentalmente
+la planta, obtener un modelo matemático aproximado y
+utilizarlo como base para el diseño del controlador.
+
+El desarrollo contempla la construcción del banco,
+la identificación de su comportamiento dinámico, la
+implementación del controlador y la evaluación de su
+desempeño mediante ensayos a lazo abierto y cerrado.
+
+El sistema corresponde a un banco didáctico de frenado
+realimentado y no a un ABS automotriz completo, ya que
+no incorpora una estimación de la velocidad longitudinal
+del vehículo necesaria para determinar el deslizamiento
+rueda--vehículo.
+
+% ==================================================
+% 2. MARCO TEÓRICO
+% ==================================================
+
+\section{Marco teórico}
+
+\subsection{Modelado rotacional, fricción y frenado (A)}
+
+El comportamiento de un sistema rotacional puede
+describirse mediante el balance de torques sobre el
+elemento en movimiento. Aplicando la segunda ley de
+Newton para sistemas rotacionales, se obtiene
+\cite{ogata,franklin}:
+
+\begin{equation}
+    J\frac{d\omega(t)}{dt}
+    =
+    \tau_m(t)-\tau_f(t)-\tau_b(t)
+    \label{eq:modelo_rotacional}
+\end{equation}
+
+donde $J$ representa el momento de inercia equivalente,
+$\omega(t)$ es la velocidad angular, $\tau_m(t)$ es el
+torque del motor, $\tau_f(t)$ representa las pérdidas
+por fricción y $\tau_b(t)$ corresponde al torque
+producido por el mecanismo de frenado.
+
+Durante la maniobra de frenado, el accionamiento del
+motor se lleva a cero antes de aplicar la zapata.
+Bajo esta condición, puede considerarse como primera
+aproximación que el torque del motor es despreciable:
+
+\begin{equation}
+    J\frac{d\omega(t)}{dt}
+    \approx -\tau_f(t)-\tau_b(t)
+\end{equation}
+
+Para representar las pérdidas mecánicas, se considera
+una aproximación que combina fricción viscosa y fricción
+seca:
+
+\begin{equation}
+    \tau_f(t)=b\omega(t)+\tau_c
+\end{equation}
+
+donde $b$ es el coeficiente de fricción viscosa y
+$\tau_c$ representa el torque de fricción seca.
+
+El frenado se produce mediante una zapata que presiona
+la superficie de la rueda. De forma conceptual, el
+torque de fricción depende del contacto entre ambas
+superficies y de la fuerza normal aplicada. Sin embargo,
+en el banco no se dispone de una medición directa de
+dicha fuerza, por lo que la relación entre la orden
+del servomotor y el efecto de frenado debe determinarse
+experimentalmente.
+
+El modelo anterior constituye una representación
+simplificada. La fricción, el retardo del actuador y
+las limitaciones físicas del mecanismo impiden asumir
+que la planta es lineal en todo su intervalo de
+funcionamiento. Por ello, el modelo matemático obtenido
+se utilizará como una aproximación dentro de las
+condiciones de operación caracterizadas.
+
+\subsection{Evaluación del frenado y alcance del ABS (D)}
+
+La evaluación de un sistema de frenado no debe
+fundamentarse únicamente en el tiempo necesario para
+detener la rueda. Una reducción mayor de este tiempo
+no demuestra, por sí sola, un mejor desempeño del
+controlador.
+
+En este proyecto se considera el seguimiento de una
+referencia decreciente, por lo que también deben
+evaluarse el error de seguimiento, las oscilaciones
+de velocidad, la saturación del actuador y la
+variabilidad entre repeticiones. Para ello, se
+contemplan métricas como el error absoluto integral
+(IAE) y el error cuadrático medio (RMSE):
+
+\begin{equation}
+    IAE=\int_0^T |e(t)|\,dt
+    \label{eq:iae}
+\end{equation}
+
+\begin{equation}
+    RMSE=
+    \sqrt{\frac{1}{N}\sum_{k=1}^{N}e[k]^2}
+    \label{eq:rmse}
+\end{equation}
+
+El error de seguimiento se define como la diferencia
+entre la velocidad angular medida y la trayectoria de
+referencia:
+
+\begin{equation}
+    e[k]=\omega[k]-\omega_{\mathrm{ref}}[k]
+    \label{eq:error_seguimiento}
+\end{equation}
+
+Esta convención permite asociar un error positivo con
+la necesidad de incrementar la acción de frenado.
+
+El tiempo de frenado se define como el intervalo
+comprendido entre la aplicación de la acción de
+control y la detención de la rueda:
+
+\begin{equation}
+    t_f=t_{\mathrm{stop}}-t_{\mathrm{freno}}
+    \label{eq:tiempo_frenado}
+\end{equation}
+
+Debido a las limitaciones del sensor, la detección
+experimental de la detención requiere establecer un
+criterio de velocidad mínima y un intervalo de
+confirmación.
+
+Por otra parte, el porcentaje de saturación del
+actuador se define como:
+
+\begin{equation}
+    S=\frac{T_{\mathrm{sat}}}{T_{\mathrm{eval}}}
+    \times 100
+    \label{eq:saturacion}
+\end{equation}
+
+donde $T_{\mathrm{sat}}$ corresponde al tiempo durante
+el cual la acción de control permanece en alguno de
+sus límites y $T_{\mathrm{eval}}$ es la duración del
+intervalo evaluado.
+
+El análisis de las oscilaciones considera las
+variaciones del error de seguimiento y sus cambios
+de signo, aplicando una banda de tolerancia para
+evitar contabilizar fluctuaciones causadas únicamente
+por ruido de medición.
+
+Estas medidas permiten complementar el tiempo de
+frenado con información sobre el comportamiento
+del sistema durante el seguimiento de la referencia.
+Por esta razón, la comparación entre el frenado a
+lazo abierto y el control PID debe considerar varias
+condiciones de desempeño y no solamente la duración
+de la maniobra.
+
+Asimismo, debe distinguirse el alcance del banco
+experimental del funcionamiento de un ABS automotriz.
+El montaje permite estudiar el frenado de una rueda
+mediante realimentación de velocidad angular, pero
+no dispone de una estimación de la velocidad
+longitudinal del vehículo. Por tanto, no permite
+calcular el deslizamiento rueda--vehículo y sus
+resultados no deben interpretarse como la validación
+de un ABS automotriz completo.
+
+% ==================================================
+% 3. CONSTRUCCIÓN DE LA PLANTA
+% ==================================================
+
+\section{Construcción de la planta}
+
+\subsection{Descripción del montaje}
+
+La planta experimental está construida sobre una
+estructura de madera con ranuras para fijar sus
+componentes. El movimiento de la rueda se genera
+mediante un motor de corriente directa con reducción,
+mientras que el frenado se realiza mediante una
+zapata de goma accionada por un servomotor MG90S.
+
+El montaje incorpora un sensor óptico reflectivo
+para detectar las marcas de la rueda y obtener
+información de su velocidad angular.
+
+La configuración física actual cuenta con ocho
+marcas ópticas distribuidas sobre la rueda, con
+la configuración PPR8 verificada por el equipo.
+
+La Figura~\ref{fig:banco} presenta el montaje
+experimental y sus principales elementos.
+
+\imagenopcional
+{figuras/banco_general.jpg}
+{0.95}
+{Vista general del banco experimental de frenado.}
+{fig:banco}
+
+\subsection{Mecanismo de frenado}
+
+El mecanismo está compuesto por un servomotor MG90S
+montado junto a la rueda. Mediante una palanca,
+el actuador desplaza una zapata de goma hasta
+establecer contacto con la superficie de la rueda.
+
+El firmware Banco Piloto V2 utiliza las siguientes
+posiciones calibradas:
+
+\begin{table}[!t]
+\centering
+\caption{Posiciones calibradas del servomotor.}
+\label{tab:servo}
+\begin{tabular}{lc}
+\toprule
+\textbf{Posición} & \textbf{Señal ordenada} \\
+\midrule
+Libre & 1200 $\mu$s \\
+Contacto ligero & 1275 $\mu$s \\
+Extremo configurado & 1350 $\mu$s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La orden normalizada de frenado se encuentra en el
+intervalo $0\leq u\leq 1$. Este valor representa la
+orden enviada al actuador y no una medición directa
+de la fuerza aplicada sobre la rueda.
+\subsubsection{Compensación de la zona muerta}
+
+Durante las pruebas iniciales se observó que una
+parte del recorrido del servomotor no producía
+contacto efectivo entre la zapata y la rueda.
+
+Para reducir este efecto se implementó una
+compensación de la zona muerta mediante tres
+posiciones calibradas: posición libre, inicio
+del contacto y extremo de frenado configurado.
+
+La relación entre la entrada normalizada $u$ y
+el ancho de pulso enviado al servomotor se
+representa mediante:
+
+\begin{equation}
+p(u)=
+\begin{cases}
+1200, & u=0,\\
+1275+75u, & 0<u\leq1.
+\end{cases}
+\label{eq:compensacion_servo}
+\end{equation}
+
+donde $p(u)$ se expresa en microsegundos.
+
+\begin{table}[!t]
+\centering
+\caption{Conversión de la entrada de control a
+la señal del servomotor.}
+\label{tab:compensacion_servo}
+\begin{tabular}{cc}
+\toprule
+\textbf{Entrada $u$} & \textbf{Pulso ($\mu$s)} \\
+\midrule
+0,00 & 1200 \\
+0,25 & 1294 \\
+0,50 & 1313 \\
+0,75 & 1331 \\
+1,00 & 1350 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Esta compensación permite aprovechar el recorrido
+efectivo del mecanismo de frenado. Sin embargo,
+no implica que exista una relación lineal entre
+la entrada de control y el torque producido por
+la zapata.
+
+El accionamiento automático del mecanismo fue
+comprobado mediante ensayos con el motor apagado
+y posteriormente durante una maniobra dinámica
+de frenado.
+
+\imagenopcional
+{figuras/zapata.jpg}
+{0.95}
+{Detalle de la zapata y del mecanismo de accionamiento.}
+{fig:zapata}
+
+\subsection{Sistema electrónico}
+
+El control de los componentes se realiza mediante
+un microcontrolador ESP32-S3. El motor se acciona
+a través de un módulo L298N, mientras que el
+servomotor recibe alimentación de 5 V desde una
+placa Arduino UNO. El sensor óptico se alimenta
+desde la salida de 3,3 V del ESP32-S3.
+
+Las conexiones principales se resumen en la
+Tabla~\ref{tab:conexiones}.
+
+\begin{table}[!t]
+\centering
+\caption{Conexiones principales del ESP32-S3.}
+\label{tab:conexiones}
+\begin{tabular}{lll}
+\toprule
+\textbf{Pin} & \textbf{Componente} & \textbf{Función} \\
+\midrule
+GPIO4 & L298N & ENA (PWM) \\
+GPIO5 & L298N & IN1 \\
+GPIO6 & L298N & IN2 \\
+GPIO7 & MG90S & Señal \\
+GPIO8 & Sensor óptico & Salida digital \\
+3V3 & Sensor óptico & Alimentación \\
+GND & Componentes & Tierra común \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El motor se alimenta mediante una batería de 9 V,
+mientras que el ESP32-S3 utiliza alimentación USB.
+Las tierras del ESP32-S3, Arduino UNO, L298N,
+sensor y servomotor comparten una referencia común.
+
+El puente ENA del L298N se retira para permitir el
+control PWM desde el ESP32-S3. El jumper 5V-EN se
+mantiene según el cableado probado, sin conectar
+externamente el borne de 5 V del módulo.
+
+\imagenopcional
+{figuras/conexiones.jpg}
+{0.95}
+{Conexiones electrónicas del banco experimental.}
+{fig:conexiones}
+
+\subsection{Adquisición de velocidad}
+
+La velocidad angular se obtiene a partir del tiempo
+entre pulsos consecutivos detectados por el sensor
+óptico. La relación utilizada es:
+
+\begin{equation}
+    RPM=\frac{60\,000\,000}
+    {PPR\cdot \Delta t_{\mu s}}
+    \label{eq:rpm}
+\end{equation}
+
+donde $PPR$ representa el número de pulsos por
+revolución y $\Delta t_{\mu s}$ es el periodo entre
+pulsos expresado en microsegundos.
+
+La configuración inicial utilizaba una sola marca
+por revolución. Posteriormente, se instalaron ocho
+marcas y se verificó la configuración PPR8.
+
+El microcontrolador realiza la adquisición y
+transmite los datos por comunicación serial a
+115200 baudios.
+
+% ==================================================
+% 4. IDENTIFICACIÓN DEL MODELO
+% ==================================================
+
+\section{Identificación del modelo}
+
+\pendiente{
+Integrante B: describir los ensayos de identificación
+a lazo abierto, las entradas aplicadas, las condiciones
+iniciales, los datos obtenidos y el procedimiento de
+ajuste del modelo.
+
+Incluir la función de transferencia experimental,
+sus condiciones de validez, la validación con datos
+no utilizados durante el ajuste, los polos y ceros
+cuando corresponda y la frecuencia de muestreo
+justificada.
+
+No utilizar los parámetros asumidos en la Tarea 2
+como si fueran parámetros identificados.
+}
+
+\begin{equation}
+    G(s)=\pendiente{\text{función de transferencia identificada}}
+    \label{eq:funcion_transferencia}
+\end{equation}
+
+% ==================================================
+% 5. DISEÑO DEL CONTROLADOR
+% ==================================================
+
+\section{Controlador}
+
+\pendiente{
+Integrante C: presentar la trayectoria decreciente de
+referencia, el diseño del PID digital, el procedimiento
+de discretización, el periodo de muestreo, las ganancias
+iniciales y el análisis de polos y ceros del controlador
+y del lazo cerrado.
+
+Incluir la estrategia anti-windup y las restricciones
+físicas del mecanismo de frenado.
+
+Completar esta sección con los resultados del diseño
+y la implementación efectivamente realizados.
+}
+
+\begin{equation}
+    u[k]=\pendiente{\text{ecuación de control implementada}}
+\end{equation}
+
+% ==================================================
+% 6. EXPERIMENTOS Y RESULTADOS
+% ==================================================
+
+\section{Experimentos}
+
+\subsection{Adquisición y registro de datos}
+
+La adquisición de los registros experimentales se
+realiza mediante el script \texttt{capturar.py},
+que establece una comunicación serial con el
+microcontrolador a 115200 baudios.
+
+El programa permite introducir comandos durante
+la ejecución del ensayo, registrar las líneas
+recibidas y almacenar la información en dos archivos:
+uno en formato CSV para el análisis de datos y otro
+en formato TXT que conserva los comandos enviados
+y los mensajes recibidos.
+
+El script identifica la cabecera CSV transmitida
+por el microcontrolador y almacena las filas que
+corresponden al formato recibido. Al finalizar
+la captura, envía el comando de parada al banco.
+El programa no inicia el movimiento de la planta
+automáticamente.
+\subsection{Máquina de estados de los ensayos}
+
+Para garantizar una secuencia de operación
+controlada se implementó una máquina de estados
+en el firmware del ESP32-S3.
+
+Esta arquitectura permite separar las etapas de
+arranque, estabilización, corte del motor,
+aplicación del freno y finalización del ensayo.
+
+\begin{table}[!t]
+\centering
+\caption{Estados de operación del firmware.}
+\label{tab:estados_firmware}
+\begin{tabular}{lp{4.5cm}}
+\toprule
+\textbf{Estado} & \textbf{Descripción} \\
+\midrule
+IDLE & Espera de comandos. Motor deshabilitado. \\
+
+SETTLE & Posicionamiento de la zapata en
+estado libre. \\
+
+KICK & Impulso inicial para facilitar
+el arranque del motor. \\
+
+WARM & Estabilización y comprobación de
+la velocidad inicial. \\
+
+FREE & Corte del accionamiento del motor
+y movimiento sin frenado mecánico. \\
+
+ACTIVE & Aplicación de la acción de
+frenado correspondiente al ensayo. \\
+
+RELEASE & Liberación de la zapata y
+finalización del ensayo. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Durante las etapas de arranque y estabilización,
+la zapata permanece liberada. Al finalizar la
+preparación, la orden PWM del motor se lleva
+a cero antes de aplicar el frenado.
+
+La separación entre ambas acciones evita
+mantener el motor energizado mientras la
+zapata ejerce presión sobre la rueda.
+
+En los ensayos a lazo abierto se utiliza una
+entrada de control constante durante el estado
+ACTIVE. Para el control realimentado se plantea
+utilizar este mismo estado, sustituyendo la
+entrada constante por la salida del controlador
+PID digital.
+
+La versión V2 del firmware fue validada
+funcionalmente mediante los modos TESTFRENO,
+TESTMOTOR, COAST y PILOTO. La validación física
+del modo PID corresponde a una etapa posterior.
+
+\imagenopcional
+{figuras/maquina_estados.png}
+{0.98}
+{Máquina de estados para la ejecución de los
+ensayos de frenado.}
+{fig:maquina_estados}
+\subsection{Interfaz de comunicación serial}
+
+La configuración y ejecución de los ensayos se
+realiza mediante comandos enviados al ESP32-S3
+a través del puerto serie.
+
+Esta interfaz permite modificar los parámetros
+experimentales sin necesidad de recompilar
+el firmware.
+
+\begin{table}[!t]
+\centering
+\caption{Comandos principales del firmware V2.}
+\label{tab:comandos}
+\begin{tabular}{lp{4.3cm}}
+\toprule
+\textbf{Comando} & \textbf{Función} \\
+\midrule
+\texttt{TESTFRENO} & Prueba independiente del servo. \\
+\texttt{TESTMOTOR} & Prueba de estabilidad del motor. \\
+\texttt{COAST} & Desaceleración sin aplicar el freno. \\
+\texttt{PILOTO} & Frenado a lazo abierto. \\
+\texttt{AUTO} & Detección automática de estabilidad. \\
+\texttt{MPWM} & Configuración del PWM del motor. \\
+\texttt{RPM} & Velocidad objetivo en modo manual. \\
+\texttt{PPR} & Pulsos por revolución. \\
+\texttt{LIBRE} & Duración del intervalo libre. \\
+\texttt{FRENO} & Duración de la acción de frenado. \\
+\texttt{U} & Nivel normalizado de frenado. \\
+\texttt{?} & Consulta del estado del sistema. \\
+\texttt{S} & Detención y liberación del freno. \\
+\texttt{X}, \texttt{!} & Deshabilitación de las
+señales PWM. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Los comandos son procesados de forma que el
+movimiento del banco requiere una instrucción
+explícita de inicio.
+
+El sistema permanece inicialmente con el motor
+deshabilitado y no ejecuta ensayos automáticamente
+al establecerse la comunicación serial.
+
+Los registros del firmware contienen 23 campos
+que permiten almacenar las condiciones de
+operación, las mediciones y el estado interno
+del sistema.
+
+\begin{table}[!t]
+\centering
+\caption{Principales variables experimentales.}
+\label{tab:variables_registradas}
+\begin{tabular}{lp{4.2cm}}
+\toprule
+\textbf{Variable} & \textbf{Descripción} \\
+\midrule
+$t$ & Tiempo transcurrido. \\
+$\omega_{\mathrm{ref}}$ & Referencia de velocidad. \\
+$\omega$ & Velocidad angular registrada. \\
+$e$ & Error de seguimiento. \\
+$u$ & Entrada de control normalizada. \\
+RPM & Velocidad de rotación. \\
+Pulsos & Contador acumulado del sensor. \\
+Periodo & Tiempo entre pulsos consecutivos. \\
+Nuevo & Indicador de nueva observación. \\
+Edad & Tiempo desde el último pulso. \\
+Válido & Indicador de validez. \\
+Cota & Indicador de estimación por ausencia
+de pulsos. \\
+PWM & Orden de accionamiento del motor. \\
+Servo & Ancho de pulso enviado al servo. \\
+Estado & Etapa de la máquina de estados. \\
+Modo & Tipo de ensayo ejecutado. \\
+PPR & Pulsos por revolución configurados. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El firmware utiliza un periodo nominal de
+ejecución del control de 20 ms y genera
+registros periódicos aproximadamente cada
+100 ms, además de registros asociados con
+la detección de nuevos pulsos.
+
+La frecuencia de registro no debe confundirse
+con la frecuencia efectiva de medición de la
+velocidad angular.
+
+Para una velocidad $n$ expresada en RPM,
+la frecuencia nominal de detección de pulsos
+se determina mediante:
+
+\begin{equation}
+    f_p=\frac{PPR\cdot n}{60}
+    \label{eq:frecuencia_pulsos}
+\end{equation}
+
+Por ejemplo, a una velocidad de 100 RPM, una
+configuración PPR1 proporciona aproximadamente
+1,67 pulsos por segundo, mientras que una
+configuración PPR8 proporciona aproximadamente
+13,33 pulsos por segundo.
+
+Por esta razón, el aumento de la cantidad de
+marcas físicas permite mejorar la resolución
+temporal de las mediciones.
+
+Para el procesamiento experimental se deben
+distinguir las nuevas mediciones de los valores
+retenidos, las cotas calculadas y los datos
+inválidos. Las cotas obtenidas por ausencia
+de pulsos no representan nuevas mediciones
+directas de velocidad.
+
+\subsection{Protecciones del sistema}
+
+Durante el desarrollo del firmware se incorporaron
+mecanismos de protección orientados a reducir los
+riesgos asociados con el accionamiento del motor
+y del mecanismo de frenado.
+
+Las principales medidas implementadas son:
+
+\begin{itemize}
+    \item Motor deshabilitado durante el inicio
+    del microcontrolador.
+
+    \item Arranque únicamente mediante un comando
+    explícito del usuario.
+
+    \item Verificación de la calibración del
+    servomotor antes de ejecutar los ensayos
+    que requieren el mecanismo de frenado.
+
+    \item Intervalo experimental de velocidad
+    entre 70 y 120 RPM para la preparación
+    automática.
+
+    \item Cancelación del ensayo ante condiciones
+    de exceso de velocidad detectadas durante
+    la estabilización.
+
+    \item Cancelación por ausencia de pulsos
+    válidos o imposibilidad de alcanzar una
+    velocidad estable.
+
+    \item Limitación de la entrada de control
+    al intervalo $0\leq u\leq1$.
+
+    \item Restricción del recorrido del servo
+    mediante posiciones calibradas.
+
+    \item Corte del accionamiento del motor
+    antes de aplicar el frenado mecánico.
+
+    \item Comandos de parada y deshabilitación
+    de las señales de control.
+\end{itemize}
+
+Durante las pruebas preliminares con un PWM de
+220 se registraron velocidades superiores al
+límite configurado, lo que provocó la cancelación
+automática de los ensayos.
+
+Posteriormente, se redujo el PWM de preparación
+a 160, obteniendo velocidades de operación
+cercanas a 100 RPM.
+
+Debe señalarse que estas protecciones corresponden
+a mecanismos implementados por software. El límite
+de velocidad no representa una protección física
+independiente y depende de la disponibilidad de
+mediciones válidas del sensor.
+
+El sistema tampoco dispone de una protección
+independiente contra sobrecorriente ni de un
+circuito físico de parada de emergencia validado.
+
+\subsection{Estabilización de la velocidad inicial}
+
+En las primeras versiones del firmware, el inicio
+del ensayo dependía de alcanzar una velocidad
+objetivo dentro de una banda de tolerancia fija.
+
+Este procedimiento presentó dificultades debido
+a las variaciones observadas en la velocidad
+del motor, incluso cuando se mantenía constante
+la orden PWM.
+
+Como solución se implementó una estrategia de
+detección automática de estabilidad basada en
+mediciones consecutivas del sensor óptico.
+
+La preparación del ensayo contempla un impulso
+inicial con PWM de 255 durante aproximadamente
+500 ms, seguido por un PWM de operación de 160.
+
+El ciclo de trabajo correspondiente al PWM
+de operación es:
+
+\begin{equation}
+    D=\frac{160}{255}\times100
+    \approx62,75\%.
+    \label{eq:ciclo_trabajo}
+\end{equation}
+
+Una vez transcurrido el tiempo mínimo de
+preparación, el firmware verifica la estabilidad
+de las mediciones consecutivas y registra la
+velocidad inicial obtenida.
+
+\begin{table}[!t]
+\centering
+\caption{Velocidades iniciales en pruebas
+preliminares con PWM de 160 y PPR1.}
+\label{tab:velocidades_iniciales}
+\begin{tabular}{lc}
+\toprule
+\textbf{Modo} & \textbf{Velocidad (RPM)} \\
+\midrule
+TESTMOTOR & 103,27 \\
+COAST & 98,68 \\
+PILOTO & 96,62 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Los resultados muestran velocidades iniciales
+cercanas al punto de operación de 100 RPM.
+
+Sin embargo, estas pruebas corresponden a modos
+de operación diferentes y no constituyen una
+evaluación estadística formal de repetibilidad.
+
+Para determinar dicha propiedad se requiere
+realizar varias repeticiones bajo condiciones
+experimentales equivalentes.
+\subsection{Procedimiento experimental}
+
+La evaluación contempla dos estrategias de frenado:
+una a lazo abierto, mediante una acción fija sobre
+el actuador, y otra a lazo cerrado, mediante el
+controlador PID.
+
+Para comparar ambas estrategias se utilizan
+condiciones iniciales equivalentes y dos velocidades
+iniciales diferentes. Se consideran al menos tres
+repeticiones por cada condición experimental.
+
+Durante los ensayos se registran la velocidad de
+referencia, la velocidad medida, el error de
+seguimiento y la acción de control.
+
+La matriz de experimentos se organizará de acuerdo
+con la siguiente estructura:
+La secuencia experimental propuesta para los
+ensayos de frenado consta de las siguientes
+etapas:
+
+\begin{enumerate}
+    \item Verificación del estado inicial del
+    banco y liberación de la zapata.
+
+    \item Configuración de la velocidad,
+    duración del ensayo y estrategia de frenado.
+
+    \item Arranque del motor y estabilización
+    de la velocidad de rotación.
+
+    \item Registro de la velocidad inicial
+    alcanzada.
+
+    \item Corte de la alimentación efectiva
+    del motor mediante PWM igual a cero.
+
+    \item Registro de un intervalo de
+    desaceleración natural.
+
+    \item Aplicación de una entrada constante
+    para el ensayo a lazo abierto, o de una
+    entrada variable para el ensayo PID.
+
+    \item Registro de la velocidad y la acción
+    de control durante la maniobra.
+
+    \item Liberación de la zapata y
+    almacenamiento de los resultados.
+\end{enumerate}
+
+Para garantizar una comparación consistente,
+las dos estrategias deben utilizar condiciones
+iniciales equivalentes y la misma trayectoria
+de referencia para el cálculo de las métricas.
+
+La matriz experimental final contempla un
+total de doce ensayos:
+
+\begin{equation}
+    N_{\mathrm{ensayos}}=3\times2\times2=12
+\end{equation}
+
+Los factores corresponden a tres repeticiones,
+dos velocidades iniciales y dos estrategias
+de frenado.
+
+Antes de ejecutar esta matriz se realizaron
+pruebas preliminares para verificar el
+funcionamiento del hardware, el firmware
+y el sistema de adquisición.
+
+\begin{table}[!t]
+\centering
+\caption{Organización de los experimentos finales.}
+\label{tab:experimentos}
+\begin{tabular}{llc}
+\toprule
+\textbf{Estrategia} & \textbf{Velocidad inicial} &
+\textbf{Repeticiones} \\
+\midrule
+Lazo abierto & \pendiente{Velocidad 1} & 3 \\
+Lazo abierto & \pendiente{Velocidad 2} & 3 \\
+PID & \pendiente{Velocidad 1} & 3 \\
+PID & \pendiente{Velocidad 2} & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Resultados experimentales}
+
+\subsection{Resultados experimentales}
+
+\subsubsection{Pruebas preliminares}
+
+Durante el desarrollo del banco se realizaron
+pruebas de calibración, accionamiento del
+servomotor, estabilización de velocidad,
+desaceleración natural y frenado dinámico.
+
+Estas pruebas permitieron detectar problemas
+relacionados con la zona muerta del actuador,
+la variabilidad de la velocidad inicial y la
+resolución temporal del sensor óptico.
+
+A partir de estas observaciones se desarrolló
+la versión V2 del firmware, incorporando
+compensación de la zona muerta, detección
+automática de estabilidad y modos de prueba
+independientes.
+
+\begin{table}[!t]
+\centering
+\caption{Resultados preliminares del firmware V2
+con PPR1.}
+\label{tab:resultados_preliminares}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Modo} & \textbf{RPM} &
+\textbf{$u$} & \textbf{Resultado} \\
+\midrule
+TESTFRENO & -- & 0,25 & Exitoso \\
+TESTMOTOR & 103,27 & 0 & Exitoso \\
+COAST & 98,68 & 0 & Exitoso \\
+PILOTO & 96,62 & 0,50 & Exitoso \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El resultado exitoso de estos ensayos indica
+que se completó la secuencia programada.
+No implica necesariamente que se obtuvieran
+suficientes mediciones para identificar el
+modelo dinámico.
+
+\subsubsection{Prueba del mecanismo de frenado}
+
+En el modo TESTFRENO se aplicó una entrada
+normalizada de 0,25 durante un segundo,
+manteniendo el motor deshabilitado.
+
+La señal enviada al servomotor pasó de
+1200 a 1294 microsegundos y posteriormente
+regresó a la posición libre.
+
+Mediante observación directa se comprobó
+el accionamiento automático de la zapata.
+
+\subsubsection{Prueba de estabilidad del motor}
+
+En el modo TESTMOTOR se utilizó un PWM de
+preparación de 160.
+
+El firmware registró una velocidad inicial
+de 103,27 RPM y finalizó correctamente
+la secuencia de preparación.
+
+Durante la etapa de estabilización se
+obtuvieron velocidades cercanas a 105 RPM,
+lo que permitió comprobar el funcionamiento
+del algoritmo de detección automática de
+estabilidad.
+
+\imagenopcional
+{figuras/testmotor_velocidad.png}
+{0.98}
+{Velocidad registrada durante la prueba
+de estabilización del motor.}
+{fig:testmotor_velocidad}
+
+\subsubsection{Desaceleración natural}
+
+En el ensayo COAST se obtuvo una velocidad
+inicial de 98,68 RPM antes de deshabilitar
+el accionamiento del motor.
+
+La zapata permaneció en su posición libre
+de 1200 microsegundos durante un intervalo
+programado de cinco segundos.
+
+El ensayo finalizó correctamente. Sin
+embargo, no se registraron nuevos pulsos
+después del corte del motor.
+
+Esta condición impide reconstruir una
+curva experimental completa de la
+desaceleración natural.
+
+\subsubsection{Ensayo piloto de frenado dinámico}
+
+El ensayo PILOTO se ejecutó con una
+velocidad inicial registrada de 96,62 RPM
+y una entrada constante de frenado
+$u=0,50$.
+
+La secuencia contempló el corte del motor,
+un intervalo libre y la aplicación del
+freno durante tres segundos.
+
+\begin{table}[!t]
+\centering
+\caption{Eventos del ensayo piloto de frenado.}
+\label{tab:eventos_piloto}
+\begin{tabular}{lc}
+\toprule
+\textbf{Evento} & \textbf{Tiempo (s)} \\
+\midrule
+Corte del motor & 6,009 \\
+Aplicación del freno & 6,129 \\
+Liberación del freno & 9,129 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El intervalo entre el corte del motor y
+la aplicación del freno fue aproximadamente
+de 119,8 ms.
+
+Durante la etapa ACTIVE, el servomotor
+recibió una señal de 1313 microsegundos.
+El contacto físico de la zapata con la
+rueda fue confirmado mediante observación
+directa.
+
+\imagenopcional
+{figuras/piloto_velocidad.png}
+{0.98}
+{Velocidad registrada durante el ensayo
+piloto de frenado dinámico.}
+{fig:piloto_velocidad}
+
+\imagenopcional
+{figuras/piloto_control.png}
+{0.98}
+{Entrada de control aplicada durante
+el ensayo piloto.}
+{fig:piloto_control}
+
+\subsubsection{Limitaciones de los datos preliminares}
+
+Los ensayos anteriormente descritos se
+realizaron utilizando una configuración
+de una marca por revolución.
+
+Durante el último ensayo piloto, el contador
+permaneció en nueve pulsos después del corte
+del motor y durante la aplicación del freno.
+
+Por tanto, los valores decrecientes registrados
+posteriormente corresponden a cotas calculadas
+por ausencia de pulsos y no a nuevas mediciones
+de velocidad.
+
+La información obtenida permite validar
+funcionalmente la secuencia de operación,
+pero resulta insuficiente para identificar
+una función de transferencia experimental
+con un nivel adecuado de confianza.
+
+Los ensayos preliminares deben conservarse
+como evidencia del desarrollo y no deben
+confundirse con los experimentos finales
+realizados con una mayor resolución del sensor.
+
+\subsubsection{Ensayos finales}
+
+\pendiente{
+Incorporar los registros experimentales finales
+con PPR8, incluyendo las tres repeticiones,
+las dos velocidades iniciales y las estrategias
+de frenado a lazo abierto y mediante PID.
+}
+
+\subsection{Análisis comparativo}
+
+\subsection{Análisis comparativo}
+
+\subsubsection{Comparación preliminar}
+
+Los ensayos COAST y PILOTO permiten comparar
+las condiciones de operación utilizadas para
+la desaceleración natural y el frenado
+mecánico a lazo abierto.
+
+\begin{table}[!t]
+\centering
+\caption{Comparación de ensayos preliminares.}
+\label{tab:comparacion_preliminar}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Parámetro} & \textbf{COAST} &
+\textbf{PILOTO} \\
+\midrule
+RPM inicial & 98,68 & 96,62 \\
+PWM inicial & 160 & 160 \\
+Entrada $u$ & 0 & 0,50 \\
+Servo ($\mu$s) & 1200 & 1313 \\
+Pulsos tras el corte & 0 & 0 \\
+Registros perdidos & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Las velocidades iniciales obtenidas permiten
+plantear una comparación preliminar bajo
+condiciones cercanas de operación.
+
+Sin embargo, debido a la ausencia de nuevas
+mediciones después del corte del motor,
+no es posible cuantificar experimentalmente
+la reducción del tiempo de frenado producida
+por la zapata.
+
+La ausencia de registros perdidos indica que
+no se reportaron pérdidas en la transmisión
+de datos, pero no garantiza que el sensor
+haya detectado todos los pulsos físicos.
+
+\subsubsection{Metodología de cálculo de métricas}
+
+Para la evaluación del desempeño se plantea
+procesar los registros experimentales mediante
+MATLAB.
+
+El procesamiento debe seleccionar únicamente
+las observaciones nuevas y válidas obtenidas
+a partir de los pulsos del sensor.
+
+Los valores correspondientes a cotas calculadas,
+datos inválidos y mediciones retenidas deben
+identificarse para evitar interpretarlos como
+observaciones independientes.
+
+Debido a que los intervalos entre pulsos
+pueden variar durante la desaceleración,
+la integración numérica del error absoluto
+puede realizarse mediante la regla trapezoidal:
+
+\begin{equation}
+\begin{split}
+IAE \approx
+\sum_{k=1}^{N-1}
+\frac{|e[k]|+|e[k+1]|}{2}
+(t_{k+1}-t_k).
+\end{split}
+\end{equation}
+
+Para complementar el RMSE convencional,
+puede utilizarse una versión ponderada en
+el tiempo cuando las observaciones no sean
+equidistantes:
+
+\begin{equation}
+RMSE_t=
+\sqrt{
+\frac{\int_0^T e^2(t)\,dt}{T}
+}
+\end{equation}
+
+La comparación debe incluir el tiempo de
+frenado, el porcentaje de saturación, las
+oscilaciones y la variabilidad entre
+repeticiones.
+
+\begin{table}[!t]
+\centering
+\caption{Disponibilidad de métricas experimentales
+en los ensayos preliminares.}
+\label{tab:disponibilidad_metricas}
+\begin{tabular}{lp{4cm}}
+\toprule
+\textbf{Métrica} & \textbf{Estado} \\
+\midrule
+IAE & Datos insuficientes. \\
+RMSE & Datos insuficientes. \\
+Tiempo de frenado & Detención exacta no medida. \\
+Saturación & Evaluable sobre las órdenes
+registradas. \\
+Oscilaciones & Datos insuficientes durante
+el frenado. \\
+Repetibilidad & Pendiente de ensayos
+equivalentes. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Comparación entre OA y PID}
+
+La evaluación final deberá considerar la
+capacidad del controlador PID para seguir
+una trayectoria decreciente de velocidad,
+en comparación con una acción constante
+de frenado.
+
+Una menor duración de la maniobra no
+implica necesariamente un mejor desempeño,
+debido a que una aplicación excesiva del
+freno puede producir saturación, errores
+de seguimiento o cambios abruptos de
+velocidad.
+
+Asimismo, la capacidad de actuación del
+sistema es unilateral durante la maniobra,
+puesto que el freno puede reducir la
+velocidad, pero el motor permanece
+deshabilitado y no puede compensar una
+desaceleración excesiva mediante torque
+positivo.
+
+\pendiente{
+Incorporar los resultados comparativos OA
+y PID obtenidos experimentalmente, las
+métricas calculadas y el análisis de
+variabilidad entre las repeticiones.
+}
+\subsection{Metodología de ajuste del controlador}
+
+El ajuste del controlador PID se plantea
+como un proceso iterativo orientado a reducir
+el error de seguimiento de la trayectoria
+de referencia, considerando simultáneamente
+las restricciones físicas del actuador.
+
+Inicialmente se contempla un ajuste de la
+ganancia proporcional $K_p$, manteniendo
+las ganancias integral y derivativa en cero.
+
+Posteriormente se incorpora la acción
+integral $K_i$ para reducir errores
+persistentes, considerando un mecanismo
+anti-windup que limite la acumulación
+del término integral cuando el actuador
+se encuentre saturado.
+
+Finalmente, se evalúa la incorporación
+de la ganancia derivativa $K_d$ para
+mejorar el comportamiento transitorio,
+considerando la sensibilidad de esta
+acción al ruido de medición.
+
+Para cada configuración se deben registrar
+las ganancias empleadas, la trayectoria de
+velocidad, el error de seguimiento y la
+acción de control.
+
+\begin{table}[!t]
+\centering
+\caption{Registro propuesto para el ajuste del PID.}
+\label{tab:ajuste_pid}
+\begin{tabular}{ccccc}
+\toprule
+\textbf{Prueba} & $K_p$ & $K_i$ & $K_d$ &
+\textbf{IAE} \\
+\midrule
+P & -- & 0 & 0 & -- \\
+PI & -- & -- & 0 & -- \\
+PID & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Los resultados del ajuste mediante simulación
+deben distinguirse de los obtenidos mediante
+ensayos físicos sobre el banco experimental.
+
+La selección definitiva de las ganancias
+requiere disponer de un modelo aproximado
+de la planta y validar experimentalmente
+el comportamiento del controlador.
+
+\pendiente{
+Incorporar las ganancias seleccionadas,
+las gráficas intermedias del ajuste y los
+resultados de la validación física del PID.
+}
+% ==================================================
+% 7. CONCLUSIONES
+% ==================================================
+
+\section{Conclusiones}
+Las pruebas preliminares permitieron comprobar
+el funcionamiento del banco experimental de
+frenado, incluyendo el accionamiento del motor,
+la adquisición de pulsos y el movimiento
+automático de la zapata.
+
+La implementación de una máquina de estados
+permitió organizar la secuencia de arranque,
+estabilización, corte del motor y aplicación
+del freno, evitando el accionamiento simultáneo
+del motor y del mecanismo de frenado.
+
+La compensación de la zona muerta del
+servomotor permitió aprovechar de forma
+más efectiva el recorrido disponible para
+establecer contacto entre la zapata y
+la rueda.
+
+Asimismo, la detección automática de
+estabilidad facilitó la ejecución de
+ensayos con velocidades iniciales cercanas
+a 100 RPM, mientras que las protecciones
+implementadas permitieron cancelar pruebas
+ante condiciones de exceso de velocidad.
+
+La principal limitación identificada en
+los registros preliminares corresponde a
+la resolución temporal del sensor óptico.
+
+La configuración inicial de una marca por
+revolución resultó insuficiente para obtener
+una caracterización completa de la velocidad
+durante las maniobras de desaceleración
+natural y frenado.
+
+Por consiguiente, los resultados disponibles
+permiten establecer una validación funcional
+del prototipo, pero todavía requieren
+complementarse con mediciones de mayor
+resolución para identificar el modelo y
+evaluar cuantitativamente el controlador PID.
+\pendiente{
+Redactar las conclusiones una vez completados los
+experimentos finales. Relacionar los resultados
+obtenidos con los objetivos del proyecto, el modelo
+identificado y el desempeño del controlador.
+
+Incluir las limitaciones observadas y las
+recomendaciones para mejorar el banco experimental.
+}
+
+% ==================================================
+% REFERENCIAS
+% ==================================================
+
+\begin{thebibliography}{99}
+
+\bibitem{ogata}
+K. Ogata,
+\textit{Ingeniería de control moderna},
+5.\textsuperscript{a} ed.
+Madrid, España: Pearson Educación, 2010.
+
+\bibitem{franklin}
+G. F. Franklin, J. D. Powell y A. Emami-Naeini,
+\textit{Feedback Control of Dynamic Systems},
+6.\textsuperscript{a} ed.
+Upper Saddle River, NJ, EE.~UU.: Pearson, 2010,
+cap. 8.
+
+\end{thebibliography}
+
+\end{document}

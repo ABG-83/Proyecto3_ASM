@@ -59,7 +59,7 @@ struct PeriodWindow {
   bool rawWithinLimit(float limit)const{return lo&&60000000.0f/(float(size)*lo)<=limit;}
 };
 struct PID {
-  float kp=0,ki=0,kd=0,tf=.05f;
+  float kp=0,ki=0,kd=0,tf=.05f,umax=1;   // umax: maximo verificado de la accion (V3.6)
   float integral=0,derivative=0,previous=0;
   void reset(float w) {integral=0;derivative=0;previous=w;}
   float step(float ref,float w,float dt) {
@@ -67,10 +67,10 @@ struct PID {
     float e=w-ref,alpha=tf/(tf+dt);
     derivative=alpha*derivative+(1-alpha)*(w-previous)/dt;previous=w;
     float base=kp*e+kd*derivative;
-    float next=clamp(integral+ki*e*dt,0,1);
+    float next=clamp(integral+ki*e*dt,0,umax);
     float raw=base+next;
-    if((raw>=0&&raw<=1)||(raw>1&&e<0)||(raw<0&&e>0))integral=next;
-    return clamp(base+integral,0,1);
+    if((raw>=0&&raw<=umax)||(raw>umax&&e<0)||(raw<0&&e>0))integral=next;
+    return clamp(base+integral,0,umax);
   }
 };
 // Bounded commissioning controller; U is a nominal position, not torque.
@@ -92,6 +92,17 @@ struct LimitedPID {
     return clamp(base+integral,0,.5f);
   }
 };
+// V3.6, motor sostenido: u en [0,.75] sobre los puntos verificados
+// 0.25->1262, 0.50->1283, 0.75->1305 us; u<=0 vuelve a la preposicion 1225 us.
+inline int heldPulse(float u){
+  if(!std::isfinite(u)||u<=0)return 1225;
+  return int(std::lround(1240+86*clamp(u,0,.75f)));
+}
+// Rampa decreciente alcanzable: de w0 a wFloor en rampS segundos y luego constante.
+inline float rampRef(float w0,float wFloor,float t,float rampS){
+  if(!std::isfinite(w0)||!std::isfinite(t)||rampS<=0||w0<=wFloor)return w0;
+  return w0-(w0-wFloor)*clamp(t/rampS,0,1);
+}
 // Pure assertions: no pins, PWM, NVS or simulated claims about the physical plant.
 inline const char* selftest() {
   if(trialPulse(0)!=1225||trialPulse(.25f)!=1262||trialPulse(.5f)!=1283||trialPulse(1)!=1283)return "trial_pulse";
@@ -123,6 +134,12 @@ inline const char* selftest() {
   a.reset(8);for(unsigned i=0;i<8;++i)a.add(60000);
   if(a.rpm()<=120||a.rawWithinLimit(120))return "window_overspeed";
   a.reset(8);a.add(75000);if(a.quality())return "window_incomplete";
+  if(heldPulse(0)!=1225||heldPulse(.25f)!=1262||heldPulse(.5f)!=1283||heldPulse(.75f)!=1305||heldPulse(1)!=1305||heldPulse(NAN)!=1225)return "held_mapping";
+  if(rampRef(10,4,0,2)!=10||std::fabs(rampRef(10,4,1,2)-7)>1e-5f||rampRef(10,4,5,2)!=4||rampRef(3,4,1,2)!=3)return "held_ramp";
+  PID h;h.kp=1;h.ki=1;h.umax=.75f;h.reset(10);
+  for(int k=0;k<100;++k)if(std::fabs(h.step(0,10,.02f)-.75f)>1e-6f)return "held_saturation";
+  if(h.integral!=0)return "held_antiwindup";
+  if(h.step(12,10,.02f)!=0)return "held_release";
   return nullptr;
 }
 }

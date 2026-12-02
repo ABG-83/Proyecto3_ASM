@@ -49,8 +49,9 @@ Registrar en `observaciones` cualquier incidencia durante la ejecución.
 
 Comprobar con `leer_ensayo.py` que el CSV contiene un solo ensayo `OA`,
 con tiempo creciente y muestras legibles. Revisar que las transiciones
-de `pwm` y `u` coincidan con sus eventos y que el motor esté apagado
-durante el tramo de frenado. Usar `nueva` para distinguir las mediciones
+de `pwm` y `u` coincidan con sus eventos y que el PWM del motor sea el
+mismo antes y después del escalón (motor sostenido en V3.6, ver
+`documentacion/ensayos/Procedimiento_V36.md`). Usar `nueva` para distinguir las mediciones
 del sensor de las filas que solo repiten el último valor. Mantener los
 ensayos de validación fuera de la estimación de parámetros.
 

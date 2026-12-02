@@ -52,24 +52,24 @@ Proyecto3/
 
 ## Compilar el firmware
 
-Arduino IDE con el paquete esp32 de Espressif 3.x, placa **ESP32S3 Dev Module**, y abrir `firmware/BancoFrenado/BancoFrenado.ino`. El código de la Tarea 2 (`../Tarea2/Banco.h`) sirve de referencia para portar las partes que ya funcionan.
+Arduino IDE con el paquete esp32 de Espressif 3.x, placa **ESP32S3 Dev Module** (USB Mode = Hardware CDC and JTAG, USB CDC On Boot = Enabled), y abrir `firmware/BancoFrenado/BancoFrenado.ino`.
+
+**El firmware que corre es `Banco.h` + `ControlCore.h` (V3.6).** `BancoFrenado.ino` solo incluye `Banco.h`. Los archivos `Sensor.h`, `Actuadores.h`, `Ensayos.h`, `Registro.h`, `Referencia.h`, `Control.h` y `Antibloqueo.h` son la plantilla modular inicial y **no se compilan**; el PID que se usa es `control::PID` en `ControlCore.h`.
+
+V3.6 agrega el modo de **motor sostenido** (`SOSTEN1`): el motor queda con PWM constante durante el frenado porque, cortado, la caja reductora detiene la rueda en ~0,15 s. Comandos y pasos en [`documentacion/ensayos/Procedimiento_V36.md`](documentacion/ensayos/Procedimiento_V36.md).
 
 ## Formato del registro de ensayos
 
-El puerto serie usa 115200 baudios. Cada CSV contiene un solo ensayo y
-comienza con `t_ms,modo,ref,w,e,u,pwm,nueva`, precedido opcionalmente por
-comentarios. Cada fila registra el tiempo real desde el inicio del ensayo en
-milisegundos, el modo `OA` o `PID`, la referencia, la velocidad y el error
-`w - ref` en rad/s, la acción de frenado entre 0 y 1 y el PWM del motor.
-En `OA` se registra una referencia de 0. `nueva` vale 1 cuando el sensor
-ha actualizado la velocidad y 0 cuando el valor sigue retenido.
+El puerto serie usa 115200 baudios y cada CSV contiene un solo ensayo. El
+firmware V3.x escribe 23 columnas:
 
-Las líneas con `#` conservan el estado y los eventos en el mismo archivo.
-Para un evento con tiempo de ensayo, usar `# EVENT t_ms=<ms> <nombre>`,
-por ejemplo al cortar el motor o cambiar la acción de frenado. El registro
-devuelve `false` si no pudo enviar una línea. El código del ensayo puede
-reintentar el encabezado antes de empezar el muestreo, sin esperar dentro
-del lazo de control.
+`t_ms,ref,w,e,u,rpm,pulsos,periodo_us,nuevo,edad_ms,valido,cota,pwm,servo_us,estado,modo,huecos,descartes,atraso_us,log_perdido,t_us,edad_us,ppr`
+
+`ref`, `w` y `e = w - ref` en rad/s; `u` entre 0 y 1; `pwm` del motor;
+`nuevo=1` cuando llegó una marca; `cota=1` cuando `w` es solo una cota (marca
+atrasada); `t_us - edad_us` es el instante de la última marca. Las líneas
+`#` son eventos (`# ESCALON`, `# FRENO_SOSTENIDO`, `# PID_ORDEN`, `# FIN`...).
+`leer_ensayo.py` acepta este formato y también el de 8 columnas de `Registro.h`.
 
 Desde `Proyecto3`, con `pyserial` instalado, iniciar la captura con
 `python scripts/python/capturar.py --port COM4 --salida datos/identificacion/oa_u050_w120_r1.csv`.

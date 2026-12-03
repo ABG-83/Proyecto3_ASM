@@ -38,10 +38,9 @@ constexpr float HOLD_U_MAX=.75f;               // maximo verificado (1305 us)
 constexpr uint32_t HOLD_MAX_MS=3000; // limite provisional; no protege corriente
 uint32_t motorSinceUs=0,activeSinceUs=0,pidCycles=0;
 // V3.7/V3.8 PID EXPERIMENTAL (PIDEXP1). Solo afecta al PID con motor sostenido (SOSTEN1).
-// Motivo: con MPWM110 y U fijo la rueda cae ~70->31..38 rpm y luego se recupera
-// a 52..76 rpm con el freno puesto (efecto transitorio, ganancia estatica ~0).
-// Permite: MPWM80..110, UMAX hasta 1.0 (1326 us, bajo contacto calibrado 1350),
+// Permite: MPWM80..110, mapa continuo u: I-15 -> P (V3.9), UMAX0.25..1.0,
 // UFF (freno inicial/integral precargado) y omitir intervalos sucios sin abortar.
+// Ver documentacion/ensayos/Procedimiento_PID_EXP.md (hallazgos y plan de corridas).
 bool expMode=false;
 float holdUmax=HOLD_U_MAX,holdUff=0;
 constexpr float EXP_U_MAX=1.0f;                // V3.8: u=1 -> P calibrado (contacto firme)
@@ -191,16 +190,18 @@ void servoOff() {
   servoOn=false;servoUs=0;
 }
 void pidSummary(const char *reason){
-  if(expSummaryDone)return;expSummaryDone=true;
+  if(expSummaryDone)return;
+  expSummaryDone=true;
   float rmse=expN?sqrtf(expSumE2/expN):NAN;
   logf("# PID_RESULTADO ciclos=%lu actualizaciones=%u omitidas=%u sucios_omitidos=%lu razon=%s\n",(unsigned long)pidCycles,pidUpdates,holdSkipped,(unsigned long)expSkipDirty,reason);
   logf("# PID_METRICAS exp=%d n=%lu rmse_rpm=%.2f max_err_rpm=%.2f u_media=%.3f saturado_pct=%.1f kp=%.4f ki=%.4f kd=%.4f uff=%.2f umax=%.2f mpwm=%d\n",
     expMode,(unsigned long)expN,rmse,expMaxE,expN?expSumU/expN:NAN,expN?100.0f*expSat/expN:NAN,pid.kp,pid.ki,pid.kd,holdUff,holdUmax,pilotPwm);
 }
 void emergency(const char *why) {
-  if(mode==Mode::PID&&holdRun&&expN)pidSummary(why);
+  const bool summary=mode==Mode::PID&&holdRun&&expN;   // se decide antes de cambiar el modo
   if(ready)setMotor(0);
   else{ledc_stop(PWM_MODE,MOTOR_CH,0);digitalWrite(IN1,LOW);digitalWrite(IN2,LOW);motorPwm=0;}
+  if(summary)pidSummary(why);                             // primero se corta el motor, luego se registra
   servoOff();state=State::IDLE;mode=Mode::NONE;u=0;
   logf("# PARADA:%s; PWM0, no corta alimentacion fisica\n",why);
 }
@@ -219,8 +220,9 @@ void changeState(State s) {state=s;stateSince=millis();
   if(mode!=Mode::PILOTO)logf("# V3.5_EVENT t_us=%lu estado=%s pwm=%d u=%.4f\n",(unsigned long)(micros()-runSinceUs),stateName(),motorPwm,u);
   logf("# EVENT t_ms=%lu estado=%s modo=%s pwm=%d u=%.4f\n",(unsigned long)(millis()-runSince),stateName(),modeName(),motorPwm,u);}
 void normalStop(const char *why) {
-  if(mode==Mode::PID&&holdRun&&expN)pidSummary(why);
+  const bool summary=mode==Mode::PID&&holdRun&&expN;
   if(!setMotor(0)){emergency(why);return;}
+  if(summary)pidSummary(why);
   u=0;
   if(freeUs>=1200&&freeUs<=1800) {if(!setServo(freeUs)){emergency("LIBERAR");return;}changeState(State::RELEASE);}
   else {servoOff();state=State::IDLE;mode=Mode::NONE;}
@@ -300,7 +302,7 @@ bool saveCalibration() {
 void start(Mode wanted) {
   if(wanted==Mode::PID&&!PID_PHYSICAL_ENABLED&&!(holdMode&&expMode)){logf("# PID_BLOQUEADO: usar SOSTEN1 + PIDEXP1 (experimental); PID sin SOSTEN sigue bloqueado\n");return;}
   if(holdMode && (wanted==Mode::PID||wanted==Mode::PILOTO) && (freeMs!=0||ppr!=8||kickPwm!=110||brakeMs>HOLD_MAX_MS||holdFloorRpm<30||(expMode?(pilotPwm<EXP_PWM_MIN||pilotPwm>EXP_PWM_MAX):pilotPwm!=110))){logf("# SOSTEN_BLOQUEADO: LIBRE0 PPR8 KICK110 FRENO<=3000 WMIN>=30; MPWM110 (con PIDEXP1: MPWM80..110 en OA y PID)\n");return;}
-  if(wanted==Mode::PID && holdMode && (freeMs!=0 || (expMode ? !expCalOk() : (freeUs!=1200 || onsetUs!=1240 || contactUs!=1350)) || ppr!=8 || pid.kp<=0 || pid.kp>3 || pid.ki>3 || pid.kd>.5f || brakeMs<uint32_t(holdRampS*1000)+500)){logf("# PID_SOSTENIDO_BLOQUEADO: requiere calibracion1200/1240/1350 PPR8 LIBRE0 0<KP<=3 KI<=3 KD<=.5 FRENO>=RAMPA+500ms\n");return;}
+  if(wanted==Mode::PID && holdMode && (freeMs!=0 || (expMode ? !expCalOk() : (freeUs!=1200 || onsetUs!=1240 || contactUs!=1350)) || ppr!=8 || pid.kp<=0 || pid.kp>3 || pid.ki>3 || pid.kd>.5f || brakeMs<uint32_t(holdRampS*1000)+500)){logf("# PID_SOSTENIDO_BLOQUEADO: requiere calibracion %s, PPR8 LIBRE0 0<KP<=3 KI<=3 KD<=.5 FRENO>=RAMPA+500ms\n",expMode?"L<I<P (calibracion_ok=1 en ?)":"1200/1240/1350");return;}
   if(wanted==Mode::PID && !holdMode && (!PID_PHYSICAL_ENABLED || freeMs!=0 || freeUs!=1200 || onsetUs!=1240 || contactUs!=1350 || ppr!=8 || pilotPwm!=110 || kickPwm!=110 || kickMs!=500 || brakeMs!=1000 || pid.kp<=0 || pid.kp>.1f || pid.ki>.05f || pid.kd>.005f)){logf("# PID_BLOQUEADO: requiere calibracion1200/1240/1350 PPR8 MPWM110 KICK110 KICKMS500 LIBRE0 FRENO1000 0<KP<=.1 KI<=.05 KD<=.005\n");return;}
   if(!ready||state!=State::IDLE||!freeUs||(wanted!=Mode::K&&!calibrated())) {logf("# BLOQUEADO: necesita reposo y L; PILOTO tambien P. ?:estado\n");return;}
   if(wanted!=Mode::TESTFRENO && kickPwm>PWM_MAX_COMMISSION && (wanted!=Mode::TESTMOTOR || ppr!=8)){logf("# BLOQUEADO: KICK alto solo TESTMOTOR con PPR8\n");return;}
@@ -454,7 +456,7 @@ void controlTick(float dt,uint32_t late) {
       pilotLastPulse=m.s.count;
     }
     // Motor sostenido contra el freno: si no llegan pulsos la rueda pudo detenerse.
-    if(elapsed>=brakeMs || (holdRun&&elapsed>=HOLD_MAX_MS)){if(mode==Mode::PID)pidSummary("TIEMPO_MAXIMO");normalStop("TIEMPO_FRENO");return;}
+    if(elapsed>=brakeMs || (holdRun&&elapsed>=HOLD_MAX_MS)){normalStop("TIEMPO_FRENO");return;}   // normalStop corta el motor y luego imprime PID_RESULTADO/PID_METRICAS
     else if(mode==Mode::PID&&holdRun){
       // PID periodico cada Ts=20 ms. La velocidad se retiene entre marcas y solo
       // se actualiza con un intervalo completo y limpio entre dos marcas.
@@ -476,8 +478,7 @@ void controlTick(float dt,uint32_t late) {
         }else ++holdSkipped;
       }
       if(uint32_t(m.observedAt-wHeldAt)>=control::pulseDeadline(m.s.period)){
-        pidSummary("SIN_PULSOS_RECIENTES_rueda_posiblemente_detenida");
-        normalStop("PID_SIN_PULSOS");return;
+        normalStop("PID_SIN_PULSOS");return;   // sin pulsos recientes: rueda posiblemente detenida
       }
       refW=control::rampRef(pidStartW,holdFloorRpm*TWO_PI_F/60,float(m.observedAt-pidStartUs)*1e-6f,holdRampS);
       u=pid.step(refW,wHeld,dt);

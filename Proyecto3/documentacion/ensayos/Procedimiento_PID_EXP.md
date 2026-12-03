@@ -83,12 +83,12 @@ UMAX0.4
 | D2 | `KP0.012 KI0.06 UFF0.12` | 5–7 rpm |
 | D3 | `KP0.015 KI0.08 UFF0.1` | 6–7 rpm |
 
-`UFF0.1` (1237 µs) deja la zapata justo antes del contacto desde el inicio, así el
+`UFF0.1` (≈1238 µs) deja la zapata justo antes del contacto desde el inicio, así el
 integral no pierde tiempo subiendo de 0. `UMAX0.4` (1275 µs) limita el freno para que no
 bloquee la rueda (que es justo lo que un ABS evita).
 
 **Antes del PID, caracterizar el freno con OA** (opcional, pero da la curva estática para el
-informe): `U0.10`, `U0.12`, `U0.15` y `U0.20`, que son 1237, 1240, 1244 y 1250 µs.
+informe): `U0.10`, `U0.12`, `U0.15` y `U0.20`, que son ≈1238, 1240, 1244 y 1250 µs.
 Una corrida de cada una.
 
 ## V3.8 (histórico): corridas del 03/12 01:05–01:16, con el cable del servo suelto

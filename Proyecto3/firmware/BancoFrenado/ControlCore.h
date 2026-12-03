@@ -117,9 +117,10 @@ struct LimitedPID {
 };
 // V3.6, motor sostenido: u en [0,.75] sobre los puntos verificados
 // 0.25->1262, 0.50->1283, 0.75->1305 us; u<=0 vuelve a la preposicion 1225 us.
-inline int heldPulse(float u){
+inline int heldPulse(float u,float umax=.75f){
   if(!std::isfinite(u)||u<=0)return 1225;
-  return int(std::lround(1240+86*clamp(u,0,.75f)));
+  if(!std::isfinite(umax))umax=.75f;
+  return int(std::lround(1240+86*clamp(u,0,clamp(umax,0,1.0f))));
 }
 // Rampa decreciente alcanzable: de w0 a wFloor en rampS segundos y luego constante.
 inline float rampRef(float w0,float wFloor,float t,float rampS){
@@ -158,6 +159,7 @@ inline const char* selftest() {
   if(a.rpm()<=120||a.rawWithinLimit(120))return "window_overspeed";
   a.reset(8);a.add(75000);if(a.quality())return "window_incomplete";
   if(heldPulse(0)!=1225||heldPulse(.25f)!=1262||heldPulse(.5f)!=1283||heldPulse(.75f)!=1305||heldPulse(1)!=1305||heldPulse(NAN)!=1225)return "held_mapping";
+  if(heldPulse(1,1)!=1326||heldPulse(2,1)!=1326||heldPulse(.75f,1)!=1305||heldPulse(1,NAN)!=1305)return "exp_mapping";
   if(rampRef(10,4,0,2)!=10||std::fabs(rampRef(10,4,1,2)-7)>1e-5f||rampRef(10,4,5,2)!=4||rampRef(3,4,1,2)!=3)return "held_ramp";
   PID h;h.kp=1;h.ki=1;h.umax=.75f;h.reset(10);
   for(int k=0;k<100;++k)if(std::fabs(h.step(0,10,.02f)-.75f)>1e-6f)return "held_saturation";

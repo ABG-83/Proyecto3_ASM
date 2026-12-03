@@ -64,5 +64,23 @@ int main(){try{
   require(p.integral==0,"pid_antiwindup");require(p.step(0,10,NAN)==0&&p.integral==0,"pid_invalid_dt");
   require(p.step(0,NAN,.02f)==0&&p.integral==0,"pid_invalid_measurement");
   prepare();logf("%0600d",0);require(logLost.load()>0&&logs.empty(),"log_truncation_counted");
-  std::cout<<"PASS: motor_before_release stop_commands servo_failure_cuts_motor motor_pwm_failure sensor_loss_without_hasPulse overspeed low_speed_blockage sensor_gap rejected_pulse invalid_period timeout_spacing timeout_before timeout_at pid_hold_between_marks cross_state_interval_excluded complete_interval_update pid_used_speed_logged unvalidated_pid_locked pid_saturation pid_antiwindup pid_invalid_dt\n";
+  // V3.7 PIDEXP: experimental, apagado por defecto y acotado.
+  require(!expMode&&holdUmax==HOLD_U_MAX&&holdUff==0,"exp_default_off");
+  prepare();state=State::IDLE;{char c[]="UMAX1";command(c);}require(holdUmax==HOLD_U_MAX,"exp_umax_requires_pidexp");
+  prepare();state=State::IDLE;{char c[]="PIDEXP1";command(c);}require(expMode,"exp_on");
+  {char c[]="UMAX1.1";command(c);}require(holdUmax==HOLD_U_MAX,"exp_umax_range");
+  {char c[]="UMAX1";command(c);}require(holdUmax==1.0f,"exp_umax_set");
+  {char c[]="UFF0.6";command(c);}require(holdUff==0,"exp_uff_range");
+  {char c[]="UFF0.2";command(c);}require(std::fabs(holdUff-.2f)<1e-6f,"exp_uff_set");
+  prepare();state=State::IDLE;motorPwm=0;freeMs=0;brakeMs=500;pilotPwm=90;
+  start(Mode::PILOTO);require(state==State::SETTLE&&motorPwm==0,"exp_pwm90_allowed");
+  prepare();state=State::IDLE;motorPwm=0;freeMs=0;brakeMs=500;pilotPwm=75;
+  start(Mode::PILOTO);require(state==State::IDLE&&actions.empty(),"exp_pwm75_locked");
+  prepare();state=State::IDLE;motorPwm=0;freeMs=0;brakeMs=3000;holdRampS=1.5f;pid.kp=.04f;pid.ki=.25f;
+  start(Mode::PID);require(state==State::SETTLE,"exp_hold_pid_starts");
+  prepare();state=State::IDLE;motorPwm=0;holdMode=false;freeMs=0;brakeMs=1000;pid.kp=.04f;
+  start(Mode::PID);require(state==State::IDLE&&actions.empty(),"exp_pid_without_hold_locked");
+  require(control::heldPulse(1,1)==1326&&control::heldPulse(1,.75f)==1305,"exp_mapping");
+  {prepare();state=State::IDLE;char c[]="PIDEXP0";command(c);}require(!expMode&&holdUmax==HOLD_U_MAX&&holdUff==0,"exp_off_resets");
+  std::cout<<"PASS: motor_before_release stop_commands servo_failure_cuts_motor motor_pwm_failure sensor_loss_without_hasPulse overspeed low_speed_blockage sensor_gap rejected_pulse invalid_period timeout_spacing timeout_before timeout_at pid_hold_between_marks cross_state_interval_excluded complete_interval_update pid_used_speed_logged unvalidated_pid_locked pid_saturation pid_antiwindup pid_invalid_dt exp_pidexp(default_off ranges pwm80..110 hold_only mapping reset)\n";
 }catch(const std::exception &e){std::cerr<<"FAIL: "<<e.what()<<'\n';return 1;}}

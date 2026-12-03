@@ -4,6 +4,7 @@
 #include <driver/ledc.h>
 #include <esp_timer.h>
 #include <cstdarg>
+#include <atomic>
 #include <ctype.h>
 #include "ControlCore.h"
 #if !defined(CONFIG_IDF_TARGET_ESP32S3)
@@ -18,18 +19,37 @@ constexpr ledc_mode_t PWM_MODE=LEDC_LOW_SPEED_MODE;
 constexpr ledc_channel_t MOTOR_CH=LEDC_CHANNEL_0,SERVO_CH=LEDC_CHANNEL_2;
 constexpr uint32_t TS_US=20000;
 constexpr float TWO_PI_F=6.28318530718f;
-struct LogMessage {char text[256];};
+struct LogMessage {char text[512];bool experiment=false;};
 QueueHandle_t logQueue=nullptr;
-volatile uint32_t logLost=0;
+std::atomic<uint32_t> logLost{0},usbLost{0};
 bool ready=false,servoOn=false;
 int servoUs=0,motorPwm=0,freeUs=0,contactUs=0,onsetUs=0;
 uint32_t manualSince=0,servoSince=0;
 uint32_t ppr=1;
 float stepU=.25f,targetRpm=80,refW=0,u=0;
 control::PID pid;
-// V2: bounded motor-only, brake-only and coast tests; no powered braking.
+// V3.6 MOTOR SOSTENIDO: con el motor cortado la caja reductora detiene la rueda en
+// ~0,15 s (estimacion por ajuste de desplazamientos, no medicion directa). En este modo el motor queda con PWM constante
+// (MPWM) durante el frenado y el freno trabaja contra el; el enunciado permite
+// "reducir o desconectar" la alimentacion. Solo aplica con LIBRE0 en PILOTO/OA y PID.
+bool holdMode=false,holdRun=false;
+float holdRampS=1.5f,holdFloorRpm=30;
+constexpr float HOLD_U_MAX=.75f;               // maximo verificado (1305 us)
+constexpr uint32_t HOLD_MAX_MS=3000; // limite provisional; no protege corriente
+uint32_t motorSinceUs=0,activeSinceUs=0,pidCycles=0;
+// V3.7/V3.8 PID EXPERIMENTAL (PIDEXP1). Solo afecta al PID con motor sostenido (SOSTEN1).
+// Permite: MPWM80..110, mapa continuo u: I-15 -> P (V3.9), UMAX0.25..1.0,
+// UFF (freno inicial/integral precargado) y omitir intervalos sucios sin abortar.
+// Ver documentacion/ensayos/Procedimiento_PID_EXP.md (hallazgos y plan de corridas).
+bool expMode=false;
+float holdUmax=HOLD_U_MAX,holdUff=0;
+constexpr float EXP_U_MAX=1.0f;                // V3.8: u=1 -> P calibrado (contacto firme)
+constexpr int EXP_PWM_MIN=80,EXP_PWM_MAX=110;
+float expSumE2=0,expMaxE=0,expSumU=0;uint32_t expN=0,expSat=0,expSkipDirty=0;bool expSummaryDone=true;
+float wHeld=0;uint32_t wHeldAt=0,holdRejected=0;unsigned holdSkipped=0;
+// Legacy V2 commissioning modes remain; sustained braking has separate guards.
 float pilotRpm=100; bool autoRpm=true;
-constexpr float RPM_MIN=70, RPM_MAX=120; // provisional bench limits, not certified safety limits
+constexpr float RPM_MIN=30, RPM_MAX=120; // provisional bench limits, not certified safety limits
 // V3.5: conservative commissioning limits for this bench, not hardware safety ratings.
 constexpr int PWM_MAX_COMMISSION=160;
 constexpr int KICK_MAX_COMMISSION=200;
@@ -38,7 +58,7 @@ constexpr int PREPOSITION_US=1225;
 uint32_t kickMs=500;
 uint32_t effectiveKickMs(){return kickPwm>PWM_MAX_COMMISSION ? min(kickMs, uint32_t(200)) : kickMs;}
 // PID candidate is intentionally locked until coast/plant identification is reviewed.
-constexpr bool PID_PHYSICAL_ENABLED=true; // exploratory, not identified
+constexpr bool PID_PHYSICAL_ENABLED=false; // abrir solo tras identificacion y revision experimental
 constexpr float PID_RAMP_S=.25f;
 constexpr float PID_BASE=.25f, PID_MAX_U=.50f;
 control::LimitedPID trialPID;
@@ -62,7 +82,7 @@ enum class State {IDLE,SETTLE,KICK,WARM,FREE,ACTIVE,RELEASE};
 Mode mode=Mode::NONE;State state=State::IDLE;
 uint32_t stateSince=0,runSince=0,nextTick=0,lastTick=0,missedTicks=0,maxLate=0;
 float initialW=0;
-uint32_t loggedPulse=0;
+uint32_t loggedPulse=0,rowSequence=0;
 portMUX_TYPE sensorMux=portMUX_INITIALIZER_UNLOCKED;
 struct SensorData {
   uint32_t count=0,last=0,period=0,changed=0,sampled=0,rawEdges=0,rejected=0,gaps=0;
@@ -78,15 +98,67 @@ struct Measurement {SensorData s;uint32_t age=0,timeout=0,observedAt=0;float w=0
 
 void logf(const char *fmt,...) {
   if(!logQueue)return;
-  LogMessage msg;va_list args;va_start(args,fmt);vsnprintf(msg.text,sizeof(msg.text),fmt,args);va_end(args);
+  LogMessage msg;va_list args;va_start(args,fmt);int n=vsnprintf(msg.text,sizeof(msg.text),fmt,args);va_end(args);
+  if(n<0||size_t(n)>=sizeof(msg.text)){++logLost;return;}
+  // Mode is selected before INICIO and cleared only after FIN is queued.
+  msg.experiment=mode!=Mode::NONE;
   if(xQueueSend(logQueue,&msg,0)!=pdTRUE)++logLost;
 }
 void loggerTask(void*) {
+  // CDC has a 256-byte ring in this core: a whole log message need not fit.
+  // All waits stay in this low-priority task; logf keeps its zero-wait enqueue.
+  constexpr size_t USB_CHUNK=64;
+  constexpr uint32_t USB_MESSAGE_TIMEOUT_MS=250;
+  Serial.setTxTimeoutMs(5); // bound a driver lock/write, not the control period
+  auto usbWriteAll=[&](const char *text,size_t length) {
+    size_t offset=0;
+    const uint32_t since=millis();
+    while(offset<length) {
+      if(!Serial)return false; // never feed the driver's disconnected FIFO
+      const int available=Serial.availableForWrite();
+      if(available>0) {
+        const size_t chunk=min(length-offset,min(size_t(available),USB_CHUNK));
+        const size_t written=Serial.write((const uint8_t*)text+offset,chunk);
+        // Retain the unsent suffix after a partial or zero-length write.
+        offset+=min(written,chunk);
+      }
+      // Give the USB ISR/host a frame to drain, including between messages.
+      delay(1);
+      if(offset==length)return true;
+      if(uint32_t(millis()-since)>=USB_MESSAGE_TIMEOUT_MS)return false;
+    }
+    return true;
+  };
+  uint32_t reported=0;
+  bool resync=false;
   LogMessage msg;
   for(;;)if(xQueueReceive(logQueue,&msg,portMAX_DELAY)==pdTRUE) {
-    size_t n=strlen(msg.text);Serial0.write((const uint8_t*)msg.text,n);
-    // Native USB is optional; do not let a closed second monitor block the UART log.
-    if(Serial && Serial.availableForWrite()>=int(n))Serial.write((const uint8_t*)msg.text,n);
+    size_t n=strlen(msg.text);
+    if(Serial0.write((const uint8_t*)msg.text,n)!=n)++logLost;
+    if(!Serial) {
+      // One frame permits a new CDC connection to complete its handshake.
+      delay(1);
+      if(!Serial) {
+        // USB is optional when logging by UART. Do not wait indefinitely.
+        if(msg.experiment){++usbLost;resync=true;}
+        continue;
+      }
+    }
+    const uint32_t lost=usbLost.load();
+    if(lost!=reported || resync) {
+      char warning[80];
+      const int size=snprintf(warning,sizeof(warning),"%s# LOG_USB_PERDIDO total=%lu\n",resync?"\n":"",(unsigned long)lost);
+      // Send the warning separately; never require warning+payload to fit.
+      if(!usbWriteAll(warning,size_t(size))) {
+        ++usbLost;resync=true;continue;
+      }
+      reported=lost;resync=false;
+    }
+    if(!usbWriteAll(msg.text,n)) {
+      // Count real timeout/disconnection losses, including status messages.
+      // A newline before the next warning isolates any truncated prefix.
+      ++usbLost;resync=true;
+    }
   }
 }
 const char *modeName() {
@@ -97,47 +169,71 @@ const char *stateName() {
 }
 bool setMotor(int pwm) {
   pwm=constrain(pwm,0,255);
-  if(!ready)return false;
+  if(!ready && pwm)return false;
   // At zero: disable first, then both directions LOW (coast).
   if(pwm) {digitalWrite(IN2,LOW);digitalWrite(IN1,HIGH);}
   esp_err_t e=ledc_set_duty_and_update(PWM_MODE,MOTOR_CH,pwm,0);
   if(!pwm){digitalWrite(IN1,LOW);digitalWrite(IN2,LOW);}
   if(e!=ESP_OK) {ledc_stop(PWM_MODE,MOTOR_CH,0);digitalWrite(IN1,LOW);digitalWrite(IN2,LOW);ready=false;motorPwm=0;logf("# ERROR_PWM_MOTOR:%d\n",e);return false;}
+  if(pwm && !motorPwm)motorSinceUs=micros();
   motorPwm=pwm;return true;
 }
 bool setServo(int us) {
   if(!ready||us<1200||us>1800)return false;
   uint32_t duty=(uint32_t(us)*16384UL+10000)/20000;
   esp_err_t e=ledc_set_duty_and_update(PWM_MODE,SERVO_CH,duty,0);
-  if(e!=ESP_OK) {ledc_stop(PWM_MODE,SERVO_CH,0);ready=false;servoOn=false;logf("# ERROR_PWM_SERVO:%d\n",e);return false;}
+  if(e!=ESP_OK) {setMotor(0);ledc_stop(PWM_MODE,SERVO_CH,0);ready=false;servoOn=false;logf("# ERROR_PWM_SERVO:%d\n",e);return false;}
   if(!servoOn)servoSince=millis();servoOn=true;servoUs=us;return true;
 }
 void servoOff() {
-  if(ledc_set_duty_and_update(PWM_MODE,SERVO_CH,0,0)!=ESP_OK)ledc_stop(PWM_MODE,SERVO_CH,0);
+  if(ledc_set_duty_and_update(PWM_MODE,SERVO_CH,0,0)!=ESP_OK){setMotor(0);ledc_stop(PWM_MODE,SERVO_CH,0);ready=false;}
   servoOn=false;servoUs=0;
 }
+void pidSummary(const char *reason){
+  if(expSummaryDone)return;
+  expSummaryDone=true;
+  float rmse=expN?sqrtf(expSumE2/expN):NAN;
+  logf("# PID_RESULTADO ciclos=%lu actualizaciones=%u omitidas=%u sucios_omitidos=%lu razon=%s\n",(unsigned long)pidCycles,pidUpdates,holdSkipped,(unsigned long)expSkipDirty,reason);
+  logf("# PID_METRICAS exp=%d n=%lu rmse_rpm=%.2f max_err_rpm=%.2f u_media=%.3f saturado_pct=%.1f kp=%.4f ki=%.4f kd=%.4f uff=%.2f umax=%.2f mpwm=%d\n",
+    expMode,(unsigned long)expN,rmse,expMaxE,expN?expSumU/expN:NAN,expN?100.0f*expSat/expN:NAN,pid.kp,pid.ki,pid.kd,holdUff,holdUmax,pilotPwm);
+}
 void emergency(const char *why) {
+  const bool summary=mode==Mode::PID&&holdRun&&expN;   // se decide antes de cambiar el modo
   if(ready)setMotor(0);
   else{ledc_stop(PWM_MODE,MOTOR_CH,0);digitalWrite(IN1,LOW);digitalWrite(IN2,LOW);motorPwm=0;}
+  if(summary)pidSummary(why);                             // primero se corta el motor, luego se registra
   servoOff();state=State::IDLE;mode=Mode::NONE;u=0;
   logf("# PARADA:%s; PWM0, no corta alimentacion fisica\n",why);
 }
 bool calibrated() {return freeUs>=1200&&freeUs<=1800&&contactUs>=1200&&contactUs<=1800&&abs(contactUs-freeUs)>=20&&abs(contactUs-freeUs)<=400;}
-void brake(float command) {u=control::clamp(command,0,1);if(!setServo(control::brakePulse(u,freeUs,onsetUs,contactUs)))emergency("SERVO");}
+// V3.8/V3.9 PIDEXP1: u se mapea sobre la calibracion real: u=0 -> I-15 (preposicion),
+// u=1 -> P (contacto firme), sin saltos. Sin PIDEXP1 sigue 1240+86u.
+bool expCalOk(){return calibrated()&&freeUs<contactUs&&control::onsetValid(freeUs,onsetUs,contactUs)&&contactUs-onsetUs>=10;}
+int expPrepos(){return max(freeUs,onsetUs-15);}
+// V3.9: mapa CONTINUO desde la preposicion (I-15) hasta P. En V3.8 habia un salto de
+// 15 us entre u=0 (1225) y u>0 (>=1240): el PID golpeaba la zapata contra la rueda.
+int expPulse(float v){if(!std::isfinite(v)||v<=0)return expPrepos();return control::pulse(control::clamp(v,0,1),expPrepos(),contactUs);}
+int holdPulseUs(float v){return expMode?expPulse(v):control::heldPulse(v,pid.umax);}
+void brake(float command) {if(!std::isfinite(command)){emergency("ACCION_INVALIDA");return;}u=control::clamp(command,0,HOLD_U_MAX);if(!setServo(control::brakePulse(u,freeUs,onsetUs,contactUs)))emergency("SERVO");}
 void changeState(State s) {state=s;stateSince=millis();
   if(mode==Mode::PILOTO)logf("# PILOTO_EVENT t_us=%lu estado=%s pwm=%d u=%.4f\n",(unsigned long)(micros()-runSinceUs),stateName(),motorPwm,u);
   if(mode!=Mode::PILOTO)logf("# V3.5_EVENT t_us=%lu estado=%s pwm=%d u=%.4f\n",(unsigned long)(micros()-runSinceUs),stateName(),motorPwm,u);
   logf("# EVENT t_ms=%lu estado=%s modo=%s pwm=%d u=%.4f\n",(unsigned long)(millis()-runSince),stateName(),modeName(),motorPwm,u);}
 void normalStop(const char *why) {
+  const bool summary=mode==Mode::PID&&holdRun&&expN;
   if(!setMotor(0)){emergency(why);return;}
+  if(summary)pidSummary(why);
   u=0;
   if(freeUs>=1200&&freeUs<=1800) {if(!setServo(freeUs)){emergency("LIBERAR");return;}changeState(State::RELEASE);}
   else {servoOff();state=State::IDLE;mode=Mode::NONE;}
   logf("# DETENIDO:%s\n",why);
 }
 void sampleSensor(void*) {
-  uint32_t now=micros();int level=digitalRead(SENSOR);
   portENTER_CRITICAL(&sensorMux);
+  // Serialize the clock and GPIO snapshot with resetSensor. A timestamp read
+  // before locking could precede a concurrent reset's sampled timestamp and
+  // turn unsigned subtraction into a false sensor gap (also across rollover).
+  uint32_t now=micros();int level=digitalRead(SENSOR);
   if(now-sensor.sampled>3000) {
     ++sensor.gaps;sensor.raw=level;sensor.stable=level;sensor.changed=now;
     sensor.armed=false;sensor.hasPulse=false;sensor.hasPeriod=false;sensor.haveRawWidth=false;
@@ -179,6 +275,8 @@ Measurement measure() {
   return m;
 }
 void resetSensor() {
+  // Full raw/filter history plus the control-thread revolution estimator.
+  // start() calls this with motor=0 before SETTLE; manual use is idle-only.
   portENTER_CRITICAL(&sensorMux);
   sensor=SensorData{};sensor.raw=digitalRead(SENSOR);sensor.stable=sensor.raw;
   sensor.changed=micros();sensor.sampled=sensor.changed;minInterval=100000/ppr;
@@ -190,9 +288,11 @@ void status() {
   logf("# PILOTO_AJUSTES rpm_obj=%.2f pwm_preparacion=%d libre_ms=%lu freno_ms=%lu\n",pilotRpm,pilotPwm,(unsigned long)freeMs,(unsigned long)brakeMs);
   logf("# V3.5 auto=%d min_rpm=%.0f max_rpm=%.0f inicio_contacto=%d compensado=%d\n",autoRpm,RPM_MIN,RPM_MAX,onsetUs,control::onsetValid(freeUs,onsetUs,contactUs));
   logf("# RPM_DIAG estado=%s rpm_grupo=%.2f grupo_valido=%d grupos_malos=%u\n",stateName(),windowRpm,windowGood,badWindows);
-  logf("# INMEDIATO libre0=1 prepos_us=%d freno_us=%d U=%.3f opciones_U=0.25/0.50/0.75 PID_exploratorio=1\n",PREPOSITION_US,control::immediateBrakePulse(stepU),stepU);
+  logf("# INMEDIATO libre0=1 prepos_us=%d freno_us=%d U=%.3f opciones_U=%s PID_exploratorio=0\n",expMode&&holdMode?expPrepos():PREPOSITION_US,expMode&&holdMode?expPulse(stepU):control::immediateBrakePulse(stepU),stepU,expMode&&holdMode?"0..1_sobre_I..P":"0.25/0.50/0.75");
   logf("# ARRANQUE kick_pwm=%d kick_ms=%lu max_pwm_continuo=%d pid_habilitado=%d\n",kickPwm,(unsigned long)effectiveKickMs(),PWM_MAX_COMMISSION,PID_PHYSICAL_ENABLED);
-  logf("# AJUSTES kp=%.6f ki=%.6f kd=%.6f ref_rpm=%.2f U=%.3f atrasos=%lu max_us=%lu log_perdido=%lu huecos_sensor=%lu\n",pid.kp,pid.ki,pid.kd,targetRpm,stepU,(unsigned long)missedTicks,(unsigned long)maxLate,(unsigned long)logLost,(unsigned long)m.s.gaps);
+  logf("# V3.6_SOSTEN modo=%d pwm=%d rampa_s=%.3f wmin_rpm=%.2f umax=%.2f\n",holdMode,pilotPwm,holdRampS,holdFloorRpm,HOLD_U_MAX);
+  logf("# V3.9_PIDEXP exp=%d umax=%.2f uff=%.2f mpwm_permitido=%d..%d intervalos_sucios=%s calibracion_ok=%d mapa_u0_us=%d mapa_u1_us=%d inicio_contacto_us=%d u_inicio_contacto=%.3f\n",expMode,holdUmax,holdUff,expMode?EXP_PWM_MIN:110,expMode?EXP_PWM_MAX:110,expMode?"omitir":"abortar",expCalOk(),expPrepos(),contactUs,onsetUs,contactUs>expPrepos()?float(onsetUs-expPrepos())/float(contactUs-expPrepos()):NAN);
+  logf("# AJUSTES kp=%.6f ki=%.6f kd=%.6f ref_rpm=%.2f U=%.3f atrasos=%lu max_us=%lu log_perdido=%lu huecos_sensor=%lu\n",pid.kp,pid.ki,pid.kd,targetRpm,stepU,(unsigned long)missedTicks,(unsigned long)maxLate,(unsigned long)logLost.load(),(unsigned long)m.s.gaps);
 }
 bool saveCalibration() {
   Preferences prefs;if(!prefs.begin("banco_freno",false))return false;
@@ -200,30 +300,48 @@ bool saveCalibration() {
   prefs.end();resetSensor();return ok;
 }
 void start(Mode wanted) {
-  if(wanted==Mode::PID && (!PID_PHYSICAL_ENABLED || freeMs!=0 || freeUs!=1200 || onsetUs!=1240 || contactUs!=1350 || ppr!=8 || pilotPwm!=110 || kickPwm!=110 || kickMs!=500 || brakeMs!=1000 || pid.kp<=0 || pid.kp>.1f || pid.ki>.05f || pid.kd>.005f)){logf("# PID_BLOQUEADO: requiere calibracion1200/1240/1350 PPR8 MPWM110 KICK110 KICKMS500 LIBRE0 FRENO1000 0<KP<=.1 KI<=.05 KD<=.005\n");return;}
+  if(wanted==Mode::PID&&!PID_PHYSICAL_ENABLED&&!(holdMode&&expMode)){logf("# PID_BLOQUEADO: usar SOSTEN1 + PIDEXP1 (experimental); PID sin SOSTEN sigue bloqueado\n");return;}
+  if(holdMode && (wanted==Mode::PID||wanted==Mode::PILOTO) && (freeMs!=0||ppr!=8||kickPwm!=110||brakeMs>HOLD_MAX_MS||holdFloorRpm<30||(expMode?(pilotPwm<EXP_PWM_MIN||pilotPwm>EXP_PWM_MAX):pilotPwm!=110))){logf("# SOSTEN_BLOQUEADO: LIBRE0 PPR8 KICK110 FRENO<=3000 WMIN>=30; MPWM110 (con PIDEXP1: MPWM80..110 en OA y PID)\n");return;}
+  if(wanted==Mode::PID && holdMode && (freeMs!=0 || (expMode ? !expCalOk() : (freeUs!=1200 || onsetUs!=1240 || contactUs!=1350)) || ppr!=8 || pid.kp<=0 || pid.kp>3 || pid.ki>3 || pid.kd>.5f || brakeMs<uint32_t(holdRampS*1000)+500)){logf("# PID_SOSTENIDO_BLOQUEADO: requiere calibracion %s, PPR8 LIBRE0 0<KP<=3 KI<=3 KD<=.5 FRENO>=RAMPA+500ms\n",expMode?"L<I<P (calibracion_ok=1 en ?)":"1200/1240/1350");return;}
+  if(wanted==Mode::PID && !holdMode && (!PID_PHYSICAL_ENABLED || freeMs!=0 || freeUs!=1200 || onsetUs!=1240 || contactUs!=1350 || ppr!=8 || pilotPwm!=110 || kickPwm!=110 || kickMs!=500 || brakeMs!=1000 || pid.kp<=0 || pid.kp>.1f || pid.ki>.05f || pid.kd>.005f)){logf("# PID_BLOQUEADO: requiere calibracion1200/1240/1350 PPR8 MPWM110 KICK110 KICKMS500 LIBRE0 FRENO1000 0<KP<=.1 KI<=.05 KD<=.005\n");return;}
   if(!ready||state!=State::IDLE||!freeUs||(wanted!=Mode::K&&!calibrated())) {logf("# BLOQUEADO: necesita reposo y L; PILOTO tambien P. ?:estado\n");return;}
   if(wanted!=Mode::TESTFRENO && kickPwm>PWM_MAX_COMMISSION && (wanted!=Mode::TESTMOTOR || ppr!=8)){logf("# BLOQUEADO: KICK alto solo TESTMOTOR con PPR8\n");return;}
   const bool immediate=(wanted==Mode::PILOTO || wanted==Mode::PID) && freeMs==0;
   if(freeMs==0 && wanted==Mode::COAST){logf("# BLOQUEADO: COAST requiere LIBRE100..5000\n");return;}
-  if(immediate && wanted==Mode::PILOTO && (freeUs!=1200 || onsetUs!=1240 || contactUs!=1350 || ppr!=8 || pilotPwm!=110 || kickPwm!=110 || control::immediateBrakePulse(stepU)==0)){
-    logf("# BLOQUEADO: LIBRE0 requiere L1200 I1240 P1350 PPR8 MPWM110 KICK110 U0.25/0.50/0.75\n");return;
+  if(immediate && wanted==Mode::PILOTO && (expMode&&holdMode ? (!expCalOk()||ppr!=8||stepU<=0||stepU>1) : (freeUs!=1200 || onsetUs!=1240 || contactUs!=1350 || ppr!=8 || (!holdMode && (pilotPwm!=110 || kickPwm!=110)) || control::immediateBrakePulse(stepU)==0))){
+    logf("# BLOQUEADO: LIBRE0 requiere L1200 I1240 P1350 PPR8 U0.25/0.50/0.75 (sin SOSTEN1 tambien MPWM110 KICK110). Con PIDEXP1+SOSTEN1: L<I<P calibrados y U0..1\n");return;
   }
-  if(!setMotor(0)||!setServo(immediate?PREPOSITION_US:freeUs)){emergency("LIBERAR");return;}
+  if(!setMotor(0)||!setServo(immediate?(expMode&&holdMode?expPrepos():PREPOSITION_US):freeUs)){emergency("LIBERAR");return;}
   resetSensor();pid.reset(0);u=0;refW=0;mode=wanted;runSince=millis();runSinceUs=micros();missedTicks=0;maxLate=0;
   resetWindow();pilotLastPulse=0;pilotLastGap=0;overSpeed=0;freeIntervals=0;pidLastPulse=0;pidLastAt=0;pidStartUs=0;freeStartUs=0;pidStartW=0;pidUpdates=0;pidCut=0;pidFeedbackAt=0;
+  rowSequence=0;pidCycles=0;activeSinceUs=0;holdRun=false;wHeld=0;wHeldAt=0;holdRejected=0;holdSkipped=0;
   logf("# V3.5_CONFIG modo=%s auto=%d inicio_contacto=%d limite_rpm=%.0f..%.0f\n",modeName(),autoRpm,onsetUs,RPM_MIN,RPM_MAX);
   logf("# PILOTO_CONFIG rpm_obj=%.2f tolerancia_rpm=5 pwm_preparacion=%d U=%.4f libre_ms=%lu freno_ms=%lu ppr=%lu\n",pilotRpm,pilotPwm,stepU,(unsigned long)freeMs,(unsigned long)brakeMs,(unsigned long)ppr);
-  if(wanted==Mode::PID)logf("# PID_EXPLORATORIO kp=%.6f ki=%.6f kd=%.6f base=.25 max=.50 rampa_s=.25; sin planta identificada\n",pid.kp,pid.ki,pid.kd);
-  if(immediate && wanted==Mode::PILOTO)logf("# INMEDIATO prepos_us=%d freno_us=%d; U nominal, no fuerza medida\n",PREPOSITION_US,control::immediateBrakePulse(stepU));
+  if(wanted==Mode::PID&&!holdMode)logf("# PID_EXPLORATORIO kp=%.6f ki=%.6f kd=%.6f base=.25 max=.50 rampa_s=.25; sin planta identificada\n",pid.kp,pid.ki,pid.kd);
+  if(wanted==Mode::PID&&holdMode)logf("# PID_EXP kp=%.6f ki=%.6f kd=%.6f umax=%.2f uff=%.2f mapa_us=%d..%d prepos_us=%d\n",pid.kp,pid.ki,pid.kd,holdUmax,holdUff,expPulse(1e-6f),expPulse(holdUmax),expPrepos());
+  if(immediate && wanted==Mode::PILOTO)logf("# INMEDIATO prepos_us=%d freno_us=%d; U nominal, no fuerza medida\n",expMode&&holdMode?expPrepos():PREPOSITION_US,expMode&&holdMode?expPulse(stepU):control::immediateBrakePulse(stepU));
   logf("# ESTIMADOR grupos_no_solapados=%lu tolerancia_periodo_pct=35 grupos_estables=3; CSV conserva periodo bruto\n",(unsigned long)ppr);
   logf("# ARRANQUE kick_pwm=%d kick_ms=%lu max_pwm_continuo=%d\n",kickPwm,(unsigned long)effectiveKickMs(),PWM_MAX_COMMISSION);
-  logf("# INICIO modo=%s PPR=%lu; motor deshabilitado durante frenado\n",modeName(),(unsigned long)ppr);
+  const bool holdPlanned=holdMode&&freeMs==0&&(wanted==Mode::PID||wanted==Mode::PILOTO);
+  logf("# V3.6_SOSTEN activo=%d pwm_sostenido=%d rampa_s=%.3f wmin_rpm=%.2f umax=%.2f\n",holdPlanned,holdPlanned?pilotPwm:0,holdRampS,holdFloorRpm,HOLD_U_MAX);
+  logf("# INICIO modo=%s PPR=%lu secuencias=1; motor %s durante frenado\n",modeName(),(unsigned long)ppr,holdPlanned?"SOSTENIDO":"deshabilitado");
   logf("t_ms,ref,w,e,u,rpm,pulsos,periodo_us,nuevo,edad_ms,valido,cota,pwm,servo_us,estado,modo,huecos,descartes,atraso_us,log_perdido,t_us,edad_us,ppr\n");
   changeState(State::SETTLE);
 }
 void controlTick(float dt,uint32_t late) {
   Measurement m=measure();uint32_t elapsed=millis()-stateSince;
   if(!ready){if(state!=State::IDLE)emergency("PERIFERICOS");return;}
+  if(state!=State::IDLE&&state!=State::RELEASE&&millis()-runSince>=15000){normalStop("TIEMPO_TOTAL_15S");return;}
+  if(motorPwm){
+    const char *fault=control::poweredFault(m.s.hasPulse,m.s.hasPeriod,m.s.period,m.age,
+      uint32_t(m.observedAt-motorSinceUs),m.s.gaps!=pilotLastGap,m.s.rejected!=0,
+      ppr,holdRun&&state==State::ACTIVE);
+    if(fault){normalStop(fault);return;}
+  }
+  if(state==State::RELEASE&&motorPwm!=0){
+    if(!setMotor(0)){emergency("CORTE_MOTOR");return;}
+    logf("# CORTE_MOTOR_FIN t_us=%lu pwm=0\n",(unsigned long)(micros()-runSinceUs));
+  }
   // Inspect fresh raw periods during BOTH powered stages. No averaging of
   // overspeed readings and no use of retained/absence-derived speed.
   if(state==State::KICK||state==State::WARM){
@@ -235,7 +353,7 @@ void controlTick(float dt,uint32_t late) {
       bool observed=m.s.hasPeriod&&m.s.period>0;
       float rpm=observed?60000000.0f/(float(ppr)*m.s.period):0;
       overSpeed=observed&&rpm>RPM_MAX?min(int(overSpeed)+1,2):0;
-      if(overSpeed>=2){normalStop("LIMITE_RPM_SUPERADO");return;}
+      if(overSpeed>=1){normalStop("LIMITE_RPM_SUPERADO");return;}
       if(observed&&m.valid&&!m.bound){
         // The raw guard above is never replaced by this average.
         if(rpm>RPM_MAX){stability.reset();windowGood=false;}
@@ -274,8 +392,22 @@ void controlTick(float dt,uint32_t late) {
     else if(elapsed>=5000&&stability.stable()&&windowGood&&m.valid&&!m.bound&&uint32_t(m.observedAt-windowAt)<=uint32_t(60000000.0f/windowRpm)+250000) {
       initialW=windowRpm*TWO_PI_F/60;refW=0;
       logf("# RPM_INICIAL=%.2f modo=%s\n",initialW*60/TWO_PI_F,modeName());
-      if(!setMotor(0)){emergency("CORTE_MOTOR");return;}
-      if(mode==Mode::PID){
+      const bool holdNow=holdMode&&freeMs==0&&(mode==Mode::PID||mode==Mode::PILOTO);
+      if(!holdNow&&!setMotor(0)){emergency("CORTE_MOTOR");return;}
+      holdRun=holdNow;
+      if(holdNow&&mode==Mode::PID){
+        // Pulsos crudos cortos ya los descarta el filtro de 5 ms: no abortan.
+        if(m.s.rejected||m.s.gaps!=pilotLastGap){normalStop("PID_SENSOR_RUIDOSO");return;}
+        pidStartUs=micros();activeSinceUs=pidStartUs;pidFeedbackAt=pidStartUs;pidLastPulse=m.s.count;holdRejected=m.s.rejected;
+        pidStartW=initialW;refW=initialW;wHeld=TWO_PI_F*1000000.0f/(float(ppr)*m.s.period);wHeldAt=m.s.last;
+        pid.umax=expMode?holdUmax:HOLD_U_MAX;pid.reset(wHeld);u=0;if(expMode&&holdUff>0){pid.integral=control::clamp(holdUff,0,pid.umax);u=pid.integral;}
+        expSumE2=0;expMaxE=0;expSumU=0;expN=0;expSat=0;expSkipDirty=0;expSummaryDone=false;
+        if(!setServo(holdPulseUs(u))){emergency("SERVO_PID");return;}
+        logf("# FRENO_SOSTENIDO t_us=%lu pwm=%d\n",(unsigned long)(pidStartUs-runSinceUs),motorPwm);
+        logf("# PID_SOSTENIDO_INICIO t_us=%lu w0=%.4f wmin=%.4f rampa_s=%.3f kp=%.6f ki=%.6f kd=%.6f umax=%.2f uff=%.2f exp=%d mpwm=%d ts_ms=%lu\n",
+          (unsigned long)(pidStartUs-runSinceUs),pidStartW,holdFloorRpm*TWO_PI_F/60,holdRampS,pid.kp,pid.ki,pid.kd,pid.umax,u,expMode,pilotPwm,(unsigned long)(TS_US/1000));
+        changeState(State::ACTIVE);
+      }else if(mode==Mode::PID){
         if(m.s.shortRaw||m.s.rejected||m.s.gaps!=pilotLastGap){normalStop("PID_SENSOR_RUIDOSO");return;}
         pidCut=micros();pidStartUs=pidCut;pidStartW=initialW;refW=initialW;
         pidLastPulse=m.s.count;pidFeedbackAt=pidCut;trialPID.reset(initialW);
@@ -287,10 +419,13 @@ void controlTick(float dt,uint32_t late) {
         changeState(State::ACTIVE);
       }else if(mode==Mode::PILOTO && freeMs==0){
         uint32_t cut=micros()-runSinceUs;
-        const int brakeUs=control::immediateBrakePulse(stepU);
+        activeSinceUs=micros();
+        const int brakeUs=expMode&&holdRun?expPulse(stepU):control::immediateBrakePulse(stepU);
         if(!brakeUs || !setServo(brakeUs)){emergency("SERVO_INMEDIATO");return;}
         u=stepU;
-        logf("# CORTE_MOTOR t_us=%lu pwm=0\n",(unsigned long)cut);
+        if(holdNow)logf("# FRENO_SOSTENIDO t_us=%lu pwm=%d\n",(unsigned long)cut,motorPwm);
+        else logf("# CORTE_MOTOR t_us=%lu pwm=0\n",(unsigned long)cut);
+        logf("# ESCALON t_us=%lu u=%.4f pwm=%d servo_us=%d\n",(unsigned long)cut,u,motorPwm,servoUs);
         changeState(State::ACTIVE);
       }else{
         brake(0);
@@ -314,8 +449,44 @@ void controlTick(float dt,uint32_t late) {
       }else{brake(stepU);if(state==State::FREE)changeState(State::ACTIVE);}
     }
   }else if(state==State::ACTIVE) {
-    if(motorPwm!=0){emergency("PILOTO_PWM_DISTINTO_CERO");return;}
-    if(elapsed>=brakeMs){if(mode==Mode::PID)logf("# PID_RESULTADO actualizaciones=%u razon=TIEMPO_MAXIMO\n",pidUpdates);brake(0);if(state==State::ACTIVE)changeState(State::RELEASE);}
+    if(motorPwm!=0&&!holdRun){emergency("PILOTO_PWM_DISTINTO_CERO");return;}
+    if(holdRun&&motorPwm!=pilotPwm){emergency("PWM_SOSTENIDO_ALTERADO");return;}
+    if(holdRun){
+      if(uint32_t(m.s.count-pilotLastPulse)>1){normalStop("PULSOS_NO_PROCESADOS_CON_MOTOR_ACTIVO");return;}
+      pilotLastPulse=m.s.count;
+    }
+    // Motor sostenido contra el freno: si no llegan pulsos la rueda pudo detenerse.
+    if(elapsed>=brakeMs || (holdRun&&elapsed>=HOLD_MAX_MS)){normalStop("TIEMPO_FRENO");return;}   // normalStop corta el motor y luego imprime PID_RESULTADO/PID_METRICAS
+    else if(mode==Mode::PID&&holdRun){
+      // PID periodico cada Ts=20 ms. La velocidad se retiene entre marcas y solo
+      // se actualiza con un intervalo completo y limpio entre dos marcas.
+      if(m.s.gaps!=pilotLastGap){normalStop("PID_HUECO_SENSOR");return;}
+      bool fresh=false;
+      if(m.s.count!=pidLastPulse){
+        uint32_t diff=m.s.count-pidLastPulse;pidLastPulse=m.s.count;
+        bool clean=diff==1&&m.valid&&m.s.period&&!m.bound&&m.s.rejected==holdRejected;
+        holdRejected=m.s.rejected;
+        if(!clean&&!expMode){normalStop("PID_INTERVALO_INVALIDO");return;}
+        // PIDEXP1: un intervalo sucio no aborta; se conserva la ultima velocidad buena.
+        // Si no llega ninguna buena, el corte SIN_PULSOS_RECIENTES de abajo sigue activo.
+        if(!clean)++expSkipDirty;
+        // Excluir el intervalo que cruza la entrada a ACTIVE. No es una actualizacion.
+        else if(uint32_t(m.s.last-activeSinceUs)<0x80000000UL && uint32_t(m.s.last-activeSinceUs)>=m.s.period){
+          float w=TWO_PI_F*1000000.0f/(float(ppr)*m.s.period);
+          if(w*60/TWO_PI_F>RPM_MAX){normalStop("PID_RPM_INVALIDA");return;}
+          wHeld=w;wHeldAt=m.s.last;++pidUpdates;fresh=true;
+        }else ++holdSkipped;
+      }
+      if(uint32_t(m.observedAt-wHeldAt)>=control::pulseDeadline(m.s.period)){
+        normalStop("PID_SIN_PULSOS");return;   // sin pulsos recientes: rueda posiblemente detenida
+      }
+      refW=control::rampRef(pidStartW,holdFloorRpm*TWO_PI_F/60,float(m.observedAt-pidStartUs)*1e-6f,holdRampS);
+      u=pid.step(refW,wHeld,dt);
+      if(!setServo(holdPulseUs(u))){emergency("SERVO_PID");return;}
+      {float er=(wHeld-refW)*60/TWO_PI_F;expSumE2+=er*er;expMaxE=max(expMaxE,fabsf(er));expSumU+=u;++expN;if(u>=pid.umax-1e-4f)++expSat;}
+      ++pidCycles;
+      logf("# PID_CICLO t_us=%lu w_usada=%.4f e=%.4f ref=%.4f u=%.4f nuevo=%d ciclos=%lu actualizaciones=%u\n",(unsigned long)(m.observedAt-runSinceUs),wHeld,wHeld-refW,refW,u,fresh,(unsigned long)pidCycles,pidUpdates);
+    }
     else if(mode==Mode::PID){
       refW=pidStartW*control::clamp(1-float(m.observedAt-pidStartUs)*1e-6f/PID_RAMP_S,0,1);
       if(!m.valid||m.s.gaps!=pilotLastGap||m.s.rejected||m.s.shortRaw||uint32_t(m.observedAt-pidFeedbackAt)>PID_STALE_US){
@@ -342,24 +513,27 @@ void controlTick(float dt,uint32_t late) {
 
     }
   }else if(state==State::RELEASE&&elapsed>=2000) {
-    setMotor(0);servoOff();logf("# FIN modo=%s perdidas=%lu\n",modeName(),(unsigned long)logLost);state=State::IDLE;mode=Mode::NONE;refW=0;u=0;
+    setMotor(0);servoOff();logf("# FIN modo=%s perdidas=%lu filas=%lu\n",modeName(),(unsigned long)logLost.load(),(unsigned long)rowSequence);state=State::IDLE;mode=Mode::NONE;refW=0;u=0;
   }
   // No automatic signal cuts during an experiment. Manual calibration has a 60s watchdog.
   if(state==State::IDLE&&servoOn&&millis()-manualSince>=60000){servoOff();logf("# FIN_CALIBRACION_60S\n");}
   static uint32_t lastLog=0;
   if(state!=State::IDLE&&(millis()-lastLog>=100||m.s.count!=loggedPulse)) {
     lastLog=millis();m=measure();bool fresh=m.s.count!=loggedPulse;loggedPulse=m.s.count;
-    logf("%lu,%.4f,%.4f,%.4f,%.4f,%.2f,%lu,%lu,%d,%ld,%d,%d,%d,%d,%s,%s,%lu,%lu,%lu,%lu,%lu,%lu,%lu\n",(unsigned long)(millis()-runSince),refW,m.valid?m.w:NAN,m.valid?m.w-refW:NAN,u,m.valid?m.w*60/TWO_PI_F:NAN,(unsigned long)m.s.count,(unsigned long)m.s.period,fresh,m.s.hasPulse?long(m.age/1000):-1L,m.valid,m.bound,motorPwm,servoUs,stateName(),modeName(),(unsigned long)m.s.gaps,(unsigned long)m.s.rejected,(unsigned long)late,(unsigned long)logLost,(unsigned long)(m.observedAt-runSinceUs),(unsigned long)m.age,(unsigned long)ppr);
+    logf("# FILA seq=%lu\n%lu,%.4f,%.4f,%.4f,%.4f,%.2f,%lu,%lu,%d,%ld,%d,%d,%d,%d,%s,%s,%lu,%lu,%lu,%lu,%lu,%lu,%lu\n",(unsigned long)++rowSequence,(unsigned long)(millis()-runSince),refW,m.valid?m.w:NAN,m.valid?m.w-refW:NAN,u,m.valid?m.w*60/TWO_PI_F:NAN,(unsigned long)m.s.count,(unsigned long)m.s.period,fresh,m.s.hasPulse?long(m.age/1000):-1L,m.valid,m.bound,motorPwm,servoUs,stateName(),modeName(),(unsigned long)m.s.gaps,(unsigned long)m.s.rejected,(unsigned long)late,(unsigned long)logLost.load(),(unsigned long)(m.observedAt-runSinceUs),(unsigned long)m.age,(unsigned long)ppr);
   }
 }
 bool number(const char *s,float &v) {if(!*s)return false;char *end;v=strtof(s,&end);return end!=s&&!*end&&std::isfinite(v);}
 void help() {
-  logf("# PILOTO/COAST/TESTMOTOR: AUTO o RPM100; MPWM80..160; LIBRE0 o 100..5000; FRENO500..6000; U0..1; PPR1..20\n");
+  logf("# PILOTO/COAST/TESTMOTOR: AUTO o RPM100; MPWM80..160; LIBRE0 o 100..5000; FRENO500..6000; U0..0.75; PPR1..20\n");
   logf("# LIBRE0: PILOTO inmediato solo calibracion 1200/1240/1350, PPR8, MPWM110 KICK110 U0.25/0.50/0.75\n");
   logf("# KICK80..200 independiente de MPWM; >160 solo TESTMOTOR PPR8 max 200ms; KICKMS100..500; SENSORRESET / SENSOR? en reposo; PID exploratorio LIBRE0 FRENO1000; KP/KI/KD limitados\n");
   logf("# RPM_GRUPO: promedio de PPR periodos; no sustituye limites brutos; diagnostico de anchuras\n");
   logf("# TESTFRENO motor apagado; I guarda inicio de contacto entre L y P; P guarda maximo suave comprobado\n");
   logf("# C/V/F+/F-/L/P calibracion; ? estado; S para/libera; X/! corta. Ningun arranque automatico\n");
+  logf("# V3.6: SOSTEN1/SOSTEN0 motor sostenido solo MPWM110 KICK110 PPR8 FRENO<=3000; RAMPA0.5..5 s; WMIN30..100 rpm; PID u<=.75\n");
+  logf("# V3.9 EXPERIMENTAL: PIDEXP1/PIDEXP0; con PIDEXP1+SOSTEN1: OA y PID usan u=0->I-15 y u=1->P (continuo), U0..1, MPWM80..110, UMAX0.25..1.0, UFF0..0.5; ver Procedimiento_PID_EXP.md\n");
+  logf("# PID sin SOSTEN bloqueado; PID con SOSTEN1 solo con PIDEXP1 (experimental). Protecciones software no limitan corriente\n");
 }
 void command(char *s) {
   while(isspace((unsigned char)*s))++s;
@@ -374,7 +548,10 @@ void command(char *s) {
   if(!strcmp(s,"SELFTEST")){const char *err=control::selftest();logf("# SELFTEST %s %s; sin mover actuadores\n",err?"FAIL":"PASS",err?err:"inverse_error underspeed_releases upper_saturation conditional_antiwindup no_reference_derivative_kick reversed_servo_mapping servo_clamping period_windows");return;}
   if(!strcmp(s,"PILOTO")||!strcmp(s,"OA")){start(Mode::PILOTO);return;}
   if(!strcmp(s,"PID")){start(Mode::PID);return;}
-  if(!strcmp(s,"SENSORRESET")){resetSensor();logf("# SENSOR_RESET; motor fisicamente desconectado para prueba manual\n");return;}
+  if(!strcmp(s,"SENSORRESET")){
+    if(motorPwm!=0){logf("# SENSOR_RESET_BLOQUEADO: requiere motor=0 y reposo\n");return;}
+    resetSensor();logf("# SENSOR_RESET; reinicio logico en reposo, no verifica desconexion fisica\n");return;
+  }
   if(!strcmp(s,"SENSOR?")){Measurement m=measure();logf("# SENSOR_ANCHOS cortos=%lu min_high_us=%lu min_low_us=%lu; muestreo 1ms filtro 5ms\n",(unsigned long)m.s.shortRaw,(unsigned long)m.s.minHigh,(unsigned long)m.s.minLow);logf("# SENSOR pulsos=%lu flancos=%lu descartes=%lu huecos=%lu periodo_us=%lu\n",(unsigned long)m.s.count,(unsigned long)m.s.rawEdges,(unsigned long)m.s.rejected,(unsigned long)m.s.gaps,(unsigned long)m.s.period);return;}
   if(!strcmp(s,"TESTFRENO")){start(Mode::TESTFRENO);return;}
   if(!strcmp(s,"TESTMOTOR")){start(Mode::TESTMOTOR);return;}
@@ -382,7 +559,7 @@ void command(char *s) {
   if(!strcmp(s,"AUTO")){autoRpm=true;status();return;}
   int wanted=-1;float val;
   if(!strncmp(s,"RPM",3)&&number(s+3,val)&&val>=RPM_MIN&&val<=RPM_MAX){autoRpm=false;pilotRpm=val;logf("# RPM_OBJ=%.2f tolerancia=5\n",pilotRpm);return;}
-  if(!strncmp(s,"MPWM",4)&&number(s+4,val)&&val>=80&&val<=PWM_MAX_COMMISSION&&val==floorf(val)){pilotPwm=int(val);logf("# PWM_PREPARACION=%d\n",pilotPwm);return;}
+  if(!strncmp(s,"MPWM",4)&&number(s+4,val)&&val>=40&&val<=PWM_MAX_COMMISSION&&val==floorf(val)){pilotPwm=int(val);logf("# PWM_PREPARACION=%d\n",pilotPwm);return;}
   if(!strncmp(s,"KICKMS",6)&&number(s+6,val)&&val>=100&&val<=500&&val==floorf(val)){kickMs=uint32_t(val);status();return;}
   if(!strncmp(s,"KICK",4)&&number(s+4,val)&&val>=80&&val<=KICK_MAX_COMMISSION&&val==floorf(val)){kickPwm=int(val);status();return;}
   if(!strncmp(s,"LIBRE",5)&&number(s+5,val)&&(val==0||(val>=100&&val<=5000))&&val==floorf(val)){freeMs=uint32_t(val);logf("# LIBRE_MS=%lu\n",(unsigned long)freeMs);return;}
@@ -409,9 +586,15 @@ void command(char *s) {
     }
     bool ok=saveCalibration();manualSince=millis();logf("# CALIBRACION libre=%d contacto=%d inicio=%d guardado=%d\n",freeUs,contactUs,onsetUs,ok);return;
   }
+  if(!strcmp(s,"PIDEXP1")||!strcmp(s,"PIDEXP0")){expMode=s[6]=='1';if(!expMode){holdUmax=HOLD_U_MAX;holdUff=0;}logf("# PIDEXP=%d umax=%.2f uff=%.2f (experimental, solo PID con SOSTEN1)\n",expMode,holdUmax,holdUff);return;}
+  if(!strncmp(s,"UMAX",4)&&number(s+4,val)){if(!expMode||val<.25f||val>EXP_U_MAX){logf("# UMAX_INVALIDO: requiere PIDEXP1 y 0.25..1.0 (1.0 = P calibrado)\n");return;}holdUmax=val;if(holdUff>holdUmax)holdUff=holdUmax;logf("# UMAX=%.2f servo_max_us=%d\n",holdUmax,expPulse(holdUmax));return;}
+  if(!strncmp(s,"UFF",3)&&number(s+3,val)){if(!expMode||val<0||val>.5f||val>holdUmax){logf("# UFF_INVALIDO: requiere PIDEXP1 y 0..0.5<=UMAX\n");return;}holdUff=val;logf("# UFF=%.2f freno inicial al arrancar el PID\n",holdUff);return;}
+  if(!strcmp(s,"SOSTEN1")||!strcmp(s,"SOSTEN0")){holdMode=s[6]=='1';logf("# SOSTEN=%d: motor %s durante el frenado de PILOTO/OA y PID con LIBRE0\n",holdMode,holdMode?"SOSTENIDO con MPWM":"cortado");return;}
+  if(!strncmp(s,"RAMPA",5)&&number(s+5,val)&&val>=.5f&&val<=5){holdRampS=val;logf("# RAMPA_S=%.3f\n",holdRampS);return;}
+  if(!strncmp(s,"WMIN",4)&&number(s+4,val)&&val>=30&&val<=100){holdFloorRpm=val;logf("# WMIN_RPM=%.2f\n",holdFloorRpm);return;}
   if(!strncmp(s,"PPR",3)&&number(s+3,val)&&val>=1&&val<=20&&val==floorf(val)){ppr=(uint32_t)val;resetSensor();logf("# PPR=%lu debe coincidir con marcas reales\n",(unsigned long)ppr);return;}
   if(!strncmp(s,"REF",3)&&number(s+3,val)&&val>=10&&val<=500){targetRpm=val;status();return;}
-  if(s[0]=='U'&&number(s+1,val)&&val>=0&&val<=1){stepU=val;status();return;}
+  if(s[0]=='U'&&number(s+1,val)&&val>=0&&val<=(expMode?1.0f:HOLD_U_MAX)){stepU=val;status();return;}
   if(!strncmp(s,"KP",2)&&number(s+2,val)&&val>=0&&val<=5){pid.kp=val;status();return;}
   if(!strncmp(s,"KI",2)&&number(s+2,val)&&val>=0&&val<=5){pid.ki=val;status();return;}
   if(!strncmp(s,"KD",2)&&number(s+2,val)&&val>=0&&val<=1){pid.kd=val;status();return;}
@@ -443,7 +626,9 @@ void setup() {
   for(int pin:{ENA,IN1,IN2,SERVO}){digitalWrite(pin,LOW);pinMode(pin,OUTPUT);}
   Serial0.setTxBufferSize(2048);Serial0.begin(115200);Serial.begin(115200);
   logQueue=xQueueCreate(48,sizeof(LogMessage));
-  if(!logQueue||xTaskCreatePinnedToCore(loggerTask,"log_banco",4096,nullptr,1,nullptr,0)!=pdPASS)while(true)delay(1000);
+  // HWCDC installs its ISR in Serial.begin() on this core. Keep its FIFO
+  // flushes and ISR copies serialized on one core; logger waits always yield.
+  if(!logQueue||xTaskCreatePinnedToCore(loggerTask,"log_banco",4096,nullptr,1,nullptr,ARDUINO_RUNNING_CORE)!=pdPASS)while(true)delay(1000);
   esp_err_t e=configurePwm();ready=e==ESP_OK;
   pinMode(SENSOR,INPUT_PULLUP);resetSensor();
   esp_timer_create_args_t args={};args.callback=sampleSensor;args.name="rpm_banco";args.dispatch_method=ESP_TIMER_TASK;args.skip_unhandled_events=true;
@@ -455,7 +640,7 @@ void setup() {
   if(contactUs&&!calibrated())contactUs=0;
   if(!control::onsetValid(freeUs,onsetUs,contactUs))onsetUs=0;
   const char *test=control::selftest();if(test)ready=false;
-  logf("# BANCO_PILOTO_V35 listo=%d error=%d SELFTEST=%s. MOTOR PWM0 y SERVO SIN PULSOS al arrancar\n",ready,e,test?test:"PASS");
+  logf("# BANCO_PILOTO_V39_PIDEXP listo=%d error=%d SELFTEST=%s. MOTOR PWM0 y SERVO SIN PULSOS al arrancar\n",ready,e,test?test:"PASS");
   help();status();lastTick=micros();nextTick=lastTick+TS_US;
 }
 void loop() {

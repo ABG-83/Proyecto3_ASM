@@ -1,0 +1,60 @@
+# FILA seq=59
+# ENCABEZADO_RECUPERADO esquema=23; verificar inicio y fin
+t_ms,ref,w,e,u,rpm,pulsos,periodo_us,nuevo,edad_ms,valido,cota,pwm,servo_us,estado,modo,huecos,descartes,atraso_us,log_perdido,t_us,edad_us,ppr
+67017,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1200,RELEASE,NONE,0,0,860,0,67016960,0,8
+# FILA seq=60
+67117,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1200,RELEASE,NONE,0,0,794,0,67116892,0,8
+# FIN modo=NONE perdidas=0 filas=60
+# PPR=8 debe coincidir con marcas reales
+# ESTADO V3.5 listo=1 modo=NONE estado=IDLE pwm=0 servo_us=0 libre=1200 contacto=1350 calibrado=1 ppr=8 rpm=0.00 valido=0
+# PILOTO_AJUSTES rpm_obj=100.00 pwm_preparacion=110 libre_ms=0 freno_ms=1000
+# V3.5 auto=1 min_rpm=30 max_rpm=120 inicio_contacto=1240 compensado=1
+# RPM_DIAG estado=IDLE rpm_grupo=0.00 grupo_valido=0 grupos_malos=0
+# INMEDIATO libre0=1 prepos_us=1225 freno_us=1262 U=0.250 opciones_U=0.25/0.50/0.75 PID_exploratorio=0
+# ARRANQUE kick_pwm=110 kick_ms=500 max_pwm_continuo=160 pid_habilitado=0
+# V3.6_SOSTEN modo=1 pwm=110 rampa_s=1.500 wmin_rpm=30.00 umax=0.75
+# AJUSTES kp=0.000000 ki=0.000000 kd=0.000000 ref_rpm=80.00 U=0.250 atrasos=0 max_us=990 log_perdido=0 huecos_sensor=0
+# LIBRE_MS=0
+# SOSTEN=1: motor SOSTENIDO con MPWM durante el frenado de PILOTO/OA y PID con LIBRE0
+# PWM_PREPARACION=110
+# ESTADO V3.5 listo=1 modo=NONE estado=IDLE pwm=0 servo_us=0 libre=1200 contacto=1350 calibrado=1 ppr=8 rpm=0.00 valido=0
+# PILOTO_AJUSTES rpm_obj=100.00 pwm_preparacion=110 libre_ms=0 freno_ms=1000
+# V3.5 auto=1 min_rpm=30 max_rpm=120 inicio_contacto=1240 compensado=1
+# RPM_DIAG estado=IDLE rpm_grupo=0.00 grupo_valido=0 grupos_malos=0
+# INMEDIATO libre0=1 prepos_us=1225 freno_us=1262 U=0.250 opciones_U=0.25/0.50/0.75 PID_exploratorio=0
+# ARRANQUE kick_pwm=110 kick_ms=500 max_pwm_continuo=160 pid_habilitado=0
+# V3.6_SOSTEN modo=1 pwm=110 rampa_s=1.500 wmin_rpm=30.00 umax=0.75
+# AJUSTES kp=0.000000 ki=0.000000 kd=0.000000 ref_rpm=80.00 U=0.250 atrasos=0 max_us=990 log_perdido=0 huecos_sensor=0
+# ESTADO V3.5 listo=1 modo=NONE estado=IDLE pwm=0 servo_us=0 libre=1200 contacto=1350 calibrado=1 ppr=8 rpm=0.00 valido=0
+# PILOTO_AJUSTES rpm_obj=100.00 pwm_preparacion=110 libre_ms=0 freno_ms=1000
+# V3.5 auto=1 min_rpm=30 max_rpm=120 inicio_contacto=1240 compensado=1
+# RPM_DIAG estado=IDLE rpm_grupo=0.00 grupo_valido=0 grupos_malos=0
+# INMEDIATO libre0=1 prepos_us=1225 freno_us=1262 U=0.250 opciones_U=0.25/0.50/0.75 PID_exploratorio=0
+# ARRANQUE kick_pwm=110 kick_ms=500 max_pwm_continuo=160 pid_habilitado=0
+# V3.6_SOSTEN modo=1 pwm=110 rampa_s=1.500 wmin_rpm=30.00 umax=0.75
+# AJUSTES kp=0.000000 ki=0.000000 kd=0.000000 ref_rpm=80.00 U=0.250 atrasos=0 max_us=990 log_perdido=0 huecos_sensor=0
+# FRENO_MS=1000
+# WMIN_RPM=30.00
+# ESTADO V3.5 listo=1 modo=NONE estado=IDLE pwm=0 servo_us=0 libre=1200 contacto=1350 calibrado=1 ppr=8 rpm=0.00 valido=0
+# PILOTO_AJUSTES rpm_obj=100.00 pwm_preparacion=110 libre_ms=0 freno_ms=1000
+# V3.5 auto=1 min_rpm=30 max_rpm=120 inicio_contacto=1240 compensado=1
+# RPM_DIAG estado=IDLE rpm_grupo=0.00 grupo_valido=0 grupos_malos=0
+# INMEDIATO libre0=1 prepos_us=1225 freno_us=1262 U=0.250 opciones_U=0.25/0.50/0.75 PID_exploratorio=0
+# ARRANQUE kick_pwm=110 kick_ms=500 max_pwm_continuo=160 pid_habilitado=0
+# V3.6_SOSTEN modo=1 pwm=110 rampa_s=1.500 wmin_rpm=30.00 umax=0.75
+# AJUSTES kp=0.000000 ki=0.000000 kd=0.000000 ref_rpm=80.00 U=0.250 atrasos=0 max_us=990 log_perdido=0 huecos_sensor=0
+# ESTADO V3.5 listo=1 modo=NONE estado=IDLE pwm=0 servo_us=0 libre=1200 contacto=1350 calibrado=1 ppr=8 rpm=0.00 valido=0
+# PILOTO_AJUSTES rpm_obj=100.00 pwm_preparacion=110 libre_ms=0 freno_ms=1000
+# V3.5 auto=1 min_rpm=30 max_rpm=120 inicio_contacto=1240 compensado=1
+# RPM_DIAG estado=IDLE rpm_grupo=0.00 grupo_valido=0 grupos_malos=0
+# INMEDIATO libre0=1 prepos_us=1225 freno_us=1262 U=0.250 opciones_U=0.25/0.50/0.75 PID_exploratorio=0
+# ARRANQUE kick_pwm=110 kick_ms=500 max_pwm_continuo=160 pid_habilitado=0
+# V3.6_SOSTEN modo=1 pwm=110 rampa_s=1.500 wmin_rpm=30.00 umax=0.75
+# AJUSTES kp=0.000000 ki=0.000000 kd=0.000000 ref_rpm=80.00 U=0.250 atrasos=0 max_us=990 log_perdido=0 huecos_sensor=0
+# V3.5_CONFIG modo=PILOTO auto=1 inicio_contacto=1240 limite_rpm=30..120
+# PILOTO_CONFIG rpm_obj=100.00 tolerancia_rpm=5 pwm_preparacion=110 U=0.2500 libre_ms=0 freno_ms=1000 ppr=8
+# INMEDIATO prepos_us=1225 freno_us=1262; U nominal, no fuerza medida
+# ESTIMADOR grupos_no_solapados=8 tolerancia_periodo_pct=35 grupos_estables=3; CSV conserva periodo bruto
+# ARRANQUE kick_pwm=110 kick_ms=500 max_pwm_continuo=160
+# V3.6_SOSTEN activo=1 pwm_sostenido=110 rampa_s=1.500 wmin_rpm=30.00 umax=0.75
+# INICIO modo=PILOTO PPR=8 secuencias=1; motor SOSTENIDO durante frenado

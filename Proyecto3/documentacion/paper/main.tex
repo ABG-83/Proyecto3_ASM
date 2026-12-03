@@ -1,21 +1,28 @@
 % =============================================================================
-% Paper del Proyecto Grupal 2 (CE-1110) - formato IEEE, maximo 4 paginas
+% Paper del Proyecto3_ASM (CE-1110) - formato IEEE, maximo 4 paginas
 % con referencias incluidas. Cada quien escribe SOLO su archivo de secciones/.
 % Prohibido poner codigo fuente: usar pseudocodigo o diagramas.
 % =============================================================================
+\RequirePackage[T1]{fontenc}
 \documentclass[conference]{IEEEtran}
+\ifdefined\XeTeXversion\else
 \usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
+\fi
 \usepackage[spanish]{babel}
+\addto\captionsspanish{\renewcommand{\tablename}{Tabla}}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,babel}
 \usepackage{cite}
+\usepackage{balance}
 \usepackage{url}
 \graphicspath{{figuras/}}
+\renewcommand{\IEEEkeywordsname}{Palabras clave}
 
 \begin{document}
 
-\title{Control PID digital de un banco de frenado}
+\title{Identificación y control exploratorio de un banco de frenado}
 
 \author{
 \IEEEauthorblockN{Aldo Alessandro Bagliano G\'omez, Jos\'e Pablo Fern\'andez Rojas,\\
@@ -32,6 +39,7 @@ Jos\'e Andr\'es Solano Mora y Joan Jes\'us Ugalde Z\'arate}
 \input{secciones/identificacion}  % Integrante B
 \input{secciones/controlador}     % Integrante C
 \input{secciones/experimentos}    % Integrante D
+\balance
 \input{secciones/conclusiones}    % Todos
 
 \bibliographystyle{IEEEtran}

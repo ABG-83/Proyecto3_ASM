@@ -81,7 +81,14 @@ resultado = analizar_escalon('ensayo_OA.csv', 1)   % 1 = marcas por vuelta
 
 ## Estado
 
-Según `VERIFICACION.json`: el firmware compila, se cargó y pasa las pruebas internas. Aún **no** se han calibrado físicamente el freno ni las ganancias del PID, ni se ha medido el escalón real.
+La descripción anterior corresponde a Tarea2. El firmware oficial de Proyecto3
+es `Proyecto3/firmware/BancoFrenado/BancoFrenado.ino`. El candidato V3.6 conserva
+SOSTEN0 al arrancar, limita el frenado sostenido a U0.75 y bloquea PID físico
+hasta identificación y revisión experimental. Las posiciones del servo provienen
+de las comprobaciones físicas de V3.5; no son calibración de fuerza o corriente.
+Esta revisión compila y ejecuta pruebas de software, sin cargar firmware.
+Consultar el [procedimiento vigente](Proyecto3/documentacion/ensayos/Procedimiento_V36.md)
+y el [informe de verificación](Proyecto3/documentacion/ensayos/Informe_V36.md).
 
 ## Licencia
 

@@ -1,3 +1,8 @@
+> Documento histórico V3.5. Sus comandos y ganancias no están autorizados
+> para el candidato V3.6. PID físico está bloqueado. Usar el
+> [procedimiento vigente](Procedimiento_V36.md), que requiere identificación
+> y validación experimental antes de revisar ganancias.
+
 # V3.5: PID exploratorio de frenado con motor deshabilitado
 
 No hay una función de transferencia identificada. Los registros recientes contienen cero intervalos completos durante los tres frenados inmediatos. COAST V3.2 contiene uno completo tras el corte. Por tanto, el PID es una hipótesis de diseño, no ajuste experimental validado.

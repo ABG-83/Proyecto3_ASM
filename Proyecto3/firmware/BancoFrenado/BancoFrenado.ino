@@ -1,2 +1,4 @@
-// Banco piloto V3.5. Leer LEEME_PILOTO.txt antes de alimentar el motor.
+
+// Banco piloto V3.9 (motor sostenido + PID experimental PIDEXP1). Leer documentacion/ensayos/Procedimiento_V36.md
+// y documentacion/ensayos/Procedimiento_PID_EXP.md antes de alimentar el motor.
 #include "Banco.h"

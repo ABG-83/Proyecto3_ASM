@@ -1,0 +1,145 @@
+# Captura 2026-12-02T21:45:53.017227
+# CAPTURADOR eventos_del_ensayo_en_csv=1
+# ENVIADO SENSORRESET
+# LOG_USB_PERDIDO total=298
+# SENSOR_RESET; motor fisicamente desconectado para prueba manual
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=0 min_high_us=0 min_low_us=0; muestreo 1ms filtro 5ms
+# SENSOR pulsos=0 flancos=0 descartes=0 huecos=1 periodo_us=0
+# ENVIADO SENSORRESET
+# SENSOR_RESET; motor fisicamente desconectado para prueba manual
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=5 min_high_us=2000 min_low_us=1000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=28 flancos=32 descartes=0 huecos=0 periodo_us=95000
+# ENVIADO SENSORRESET
+# SENSOR_RESET; motor fisicamente desconectado para prueba manual
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=0 min_high_us=0 min_low_us=0; muestreo 1ms filtro 5ms
+# SENSOR pulsos=0 flancos=0 descartes=0 huecos=0 periodo_us=0
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=41 min_high_us=1000 min_low_us=1000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=9 flancos=37 descartes=0 huecos=0 periodo_us=44000
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=53 min_high_us=1000 min_low_us=1000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=17 flancos=53 descartes=0 huecos=0 periodo_us=60000
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=59 min_high_us=1000 min_low_us=1000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=20 flancos=60 descartes=0 huecos=0 periodo_us=298000
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=61 min_high_us=1000 min_low_us=1000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=22 flancos=64 descartes=0 huecos=0 periodo_us=152000
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=67 min_high_us=1000 min_low_us=1000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=24 flancos=71 descartes=0 huecos=0 periodo_us=160000
+# ENVIADO SENSORRESET
+# SENSOR_RESET; motor fisicamente desconectado para prueba manual
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=0 min_high_us=0 min_low_us=0; muestreo 1ms filtro 5ms
+# SENSOR pulsos=0 flancos=0 descartes=0 huecos=0 periodo_us=0
+# ENVIADO SENSORRESET
+# SENSOR_RESET; motor fisicamente desconectado para prueba manual
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=0 min_high_us=0 min_low_us=0; muestreo 1ms filtro 5ms
+# SENSOR pulsos=0 flancos=0 descartes=0 huecos=0 periodo_us=0
+# ENVIADO SENSORRESET
+# SENSOR_RESET; motor fisicamente desconectado para prueba manual
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=5 min_high_us=1000 min_low_us=2000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=1 flancos=5 descartes=0 huecos=0 periodo_us=0
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=5 min_high_us=1000 min_low_us=2000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=3 flancos=7 descartes=0 huecos=0 periodo_us=1002000
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=5 min_high_us=1000 min_low_us=2000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=4 flancos=8 descartes=0 huecos=0 periodo_us=4525000
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=5 min_high_us=1000 min_low_us=2000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=8 flancos=12 descartes=0 huecos=0 periodo_us=230000
+# ENVIADO SENSORRESET
+# SENSOR_RESET; motor fisicamente desconectado para prueba manual
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=0 min_high_us=0 min_low_us=0; muestreo 1ms filtro 5ms
+# SENSOR pulsos=0 flancos=0 descartes=0 huecos=0 periodo_us=0
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=0 min_high_us=0 min_low_us=0; muestreo 1ms filtro 5ms
+# SENSOR pulsos=0 flancos=0 descartes=0 huecos=0 periodo_us=0
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=0 min_high_us=106000 min_low_us=65000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=2 flancos=2 descartes=0 huecos=0 periodo_us=171000
+# ENVIADO SENSORRESET
+# SENSOR_RESET; motor fisicamente desconectado para prueba manual
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=0 min_high_us=0 min_low_us=0; muestreo 1ms filtro 5ms
+# SENSOR pulsos=1 flancos=1 descartes=0 huecos=0 periodo_us=0
+# ENVIADO SENSORRESET
+# SENSOR_RESET; motor fisicamente desconectado para prueba manual
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=0 min_high_us=0 min_low_us=0; muestreo 1ms filtro 5ms
+# SENSOR pulsos=0 flancos=0 descartes=0 huecos=0 periodo_us=0
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=0 min_high_us=516000 min_low_us=0; muestreo 1ms filtro 5ms
+# SENSOR pulsos=1 flancos=1 descartes=0 huecos=0 periodo_us=0
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=2 min_high_us=1000 min_low_us=2000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=4 flancos=5 descartes=0 huecos=0 periodo_us=97000
+# ENVIADO SENSORRESET
+# SENSOR_RESET; motor fisicamente desconectado para prueba manual
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=0 min_high_us=35000 min_low_us=6000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=8 flancos=8 descartes=0 huecos=0 periodo_us=681000
+# ENVIADO SENSORRESET
+# SENSOR_RESET; motor fisicamente desconectado para prueba manual
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=0 min_high_us=0 min_low_us=0; muestreo 1ms filtro 5ms
+# SENSOR pulsos=0 flancos=0 descartes=0 huecos=0 periodo_us=0
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=0 min_high_us=21000 min_low_us=7000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=4 flancos=4 descartes=0 huecos=0 periodo_us=111000
+# ENVIADO SENSORRESET
+# SENSOR_RESET; motor fisicamente desconectado para prueba manual
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=0 min_high_us=208000 min_low_us=45000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=1 flancos=1 descartes=0 huecos=0 periodo_us=0
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=0 min_high_us=208000 min_low_us=45000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=2 flancos=2 descartes=0 huecos=0 periodo_us=3191000
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=0 min_high_us=39000 min_low_us=45000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=4 flancos=4 descartes=0 huecos=0 periodo_us=1253000
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=0 min_high_us=39000 min_low_us=45000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=5 flancos=5 descartes=0 huecos=0 periodo_us=2387000
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=0 min_high_us=39000 min_low_us=45000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=7 flancos=7 descartes=0 huecos=0 periodo_us=1053000
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=0 min_high_us=39000 min_low_us=45000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=8 flancos=8 descartes=0 huecos=0 periodo_us=1650000
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=0 min_high_us=39000 min_low_us=45000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=9 flancos=9 descartes=0 huecos=0 periodo_us=2233000
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=0 min_high_us=39000 min_low_us=27000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=11 flancos=11 descartes=0 huecos=0 periodo_us=77000
+# ENVIADO SENSORRESET
+# SENSOR_RESET; motor fisicamente desconectado para prueba manual
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=0 min_high_us=0 min_low_us=0; muestreo 1ms filtro 5ms
+# SENSOR pulsos=0 flancos=0 descartes=0 huecos=0 periodo_us=0
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=3 min_high_us=4000 min_low_us=1000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=12 flancos=15 descartes=0 huecos=0 periodo_us=121000
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=3 min_high_us=4000 min_low_us=1000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=14 flancos=17 descartes=0 huecos=0 periodo_us=93000
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=3 min_high_us=4000 min_low_us=1000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=16 flancos=19 descartes=0 huecos=0 periodo_us=129000
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=3 min_high_us=4000 min_low_us=1000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=22 flancos=25 descartes=0 huecos=0 periodo_us=169000
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=3 min_high_us=4000 min_low_us=1000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=24 flancos=27 descartes=0 huecos=0 periodo_us=151000
+
+# CAPTURA_INCOMPLETA

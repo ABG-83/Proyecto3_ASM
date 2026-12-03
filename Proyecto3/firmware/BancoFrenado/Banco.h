@@ -200,8 +200,11 @@ void normalStop(const char *why) {
   logf("# DETENIDO:%s\n",why);
 }
 void sampleSensor(void*) {
-  uint32_t now=micros();int level=digitalRead(SENSOR);
   portENTER_CRITICAL(&sensorMux);
+  // Serialize the clock and GPIO snapshot with resetSensor. A timestamp read
+  // before locking could precede a concurrent reset's sampled timestamp and
+  // turn unsigned subtraction into a false sensor gap (also across rollover).
+  uint32_t now=micros();int level=digitalRead(SENSOR);
   if(now-sensor.sampled>3000) {
     ++sensor.gaps;sensor.raw=level;sensor.stable=level;sensor.changed=now;
     sensor.armed=false;sensor.hasPulse=false;sensor.hasPeriod=false;sensor.haveRawWidth=false;
@@ -243,6 +246,8 @@ Measurement measure() {
   return m;
 }
 void resetSensor() {
+  // Full raw/filter history plus the control-thread revolution estimator.
+  // start() calls this with motor=0 before SETTLE; manual use is idle-only.
   portENTER_CRITICAL(&sensorMux);
   sensor=SensorData{};sensor.raw=digitalRead(SENSOR);sensor.stable=sensor.raw;
   sensor.changed=micros();sensor.sampled=sensor.changed;minInterval=100000/ppr;
@@ -507,7 +512,10 @@ void command(char *s) {
   if(!strcmp(s,"SELFTEST")){const char *err=control::selftest();logf("# SELFTEST %s %s; sin mover actuadores\n",err?"FAIL":"PASS",err?err:"inverse_error underspeed_releases upper_saturation conditional_antiwindup no_reference_derivative_kick reversed_servo_mapping servo_clamping period_windows");return;}
   if(!strcmp(s,"PILOTO")||!strcmp(s,"OA")){start(Mode::PILOTO);return;}
   if(!strcmp(s,"PID")){start(Mode::PID);return;}
-  if(!strcmp(s,"SENSORRESET")){resetSensor();logf("# SENSOR_RESET; motor fisicamente desconectado para prueba manual\n");return;}
+  if(!strcmp(s,"SENSORRESET")){
+    if(motorPwm!=0){logf("# SENSOR_RESET_BLOQUEADO: requiere motor=0 y reposo\n");return;}
+    resetSensor();logf("# SENSOR_RESET; reinicio logico en reposo, no verifica desconexion fisica\n");return;
+  }
   if(!strcmp(s,"SENSOR?")){Measurement m=measure();logf("# SENSOR_ANCHOS cortos=%lu min_high_us=%lu min_low_us=%lu; muestreo 1ms filtro 5ms\n",(unsigned long)m.s.shortRaw,(unsigned long)m.s.minHigh,(unsigned long)m.s.minLow);logf("# SENSOR pulsos=%lu flancos=%lu descartes=%lu huecos=%lu periodo_us=%lu\n",(unsigned long)m.s.count,(unsigned long)m.s.rawEdges,(unsigned long)m.s.rejected,(unsigned long)m.s.gaps,(unsigned long)m.s.period);return;}
   if(!strcmp(s,"TESTFRENO")){start(Mode::TESTFRENO);return;}
   if(!strcmp(s,"TESTMOTOR")){start(Mode::TESTMOTOR);return;}

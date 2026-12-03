@@ -1,6 +1,28 @@
-% Responsable: Integrante D (enunciado, secciones 2.5 y 2.6)
-% Ajuste de Kp, Ki y Kd con graficas intermedias; comparacion OA contra PID
-% (3 repeticiones x 2 velocidades); IAE/RMSE, tiempo de frenado, saturacion,
-% variabilidad; por que frenar mas rapido no demuestra un mejor ABS.
-\section{Resultados experimentales}
-% TODO (D)
+\section{Resultados, métricas y verificación}
+\subsection{Evidencia experimental}
+TESTMOTOR promedia 78.50 RPM en seis grupos válidos. Los PILOTO parten de 69.04/69.12 RPM, alcanzan 38.46/31.25 y terminan bajo frenado en 51.72/63.56 RPM. R1 registra cero transiciones cortas WARM; R2, seis y ocho en la consulta final. Cero huecos, descartes o pérdidas no certifica geometría óptica exacta. Se preserva el aborto a 133.93 RPM nominales.
+
+La correlación módulo 8 llega a 0.968 tras elegir un desplazamiento circular. Es descriptiva y optimista: sin índice absoluto ni referencia independiente no separa geometría, excentricidad, velocidad intra-vuelta y ruido (Fig.~\ref{fig:evidencia}). No calibra ángulos.
+
+\subsection{Definición y comparación de métricas}
+Para las simulaciones, $E(t)=\omega(t)-r(t)$ es error de velocidad verdadera, $t_0=1$ s y $t_f=16$ s. Con $N$ muestras uniformes,
+\begin{equation}
+\begin{aligned}
+ \mathrm{RMSE}&=\sqrt{\frac1N\sum_{k=1}^{N}E_k^2},&
+ \mathrm{IAE}&=\int_{t_0}^{t_f}|E|\,dt,\\
+ \mathrm{ISE}&=\int_{t_0}^{t_f}E^2\,dt,&
+ \mathrm{ITAE}&=\int_{t_0}^{t_f}(t-t_0)|E|\,dt.
+\end{aligned}
+\end{equation}
+Sus unidades son, respectivamente, rad/s, rad, rad$^2$/s y rad$\,$s.
+
+Las integrales se evalúan por trapecios. En identificación, RMSE usa error de predicción respecto de cada observación nominal y pondera por igual los intervalos. OA\_U0 denota lazo abierto sin frenado ($u=0$); OA\_FF es lazo abierto con anticipación nominal, $u=\mathrm{sat}[(\omega_0-r)/8]$. No conoce la planta perturbada.
+
+La Tabla~\ref{tab:control} usa la nominal hipotética: la referencia cae 1 rad/s entre 1 y 3 s y retorna entre 12 y 14 s. El asentamiento exige banda de 0.02 rad/s durante toda la meseta posterior a la primera rampa; si no se cumple se registra nulo.
+\input{generados/control_simulado}
+OA\_FF es favorable en la nominal porque conoce su ganancia supuesta. P deja error estacionario. PI/PID asientan aproximadamente en 3.03/2.95 s tras la rampa, con exceso de caída 0.24\%/0.26\%. Los máximos módulos de polo del sustituto discreto nominal son 0.8874/0.9800/0.9770 para P/PI/PID.
+
+En 60 escenarios por estrategia, los peores RMSE son 0.825/0.762/0.770 rad/s para P/PI/PID. PI logra asentamiento en 28 casos y PID en 29, sin superioridad general. En la planta de ganancia estacionaria nula, la integral conserva un modo interno marginal y una entrada constante no sostiene la reducción de velocidad. El barrido supuesto no certifica robustez física. La diferencia de RMSE PI entre pasos de 2, 1 y 0.5 ms es inferior a $2\times10^{-4}$ rad/s: comprueba sensibilidad numérica, no fidelidad experimental.
+
+\subsection{Verificación reproducible}
+El cierre registra 136 pruebas Python y cuatro arneses C++ aprobados, y 300 simulaciones (cinco estrategias por 60 escenarios). Se cotejaron JUnit, JSON, reporte y manifiesto: 20 artefactos con SHA256 idénticos entre ejecuciones y 116 archivos CSV/TXT preservados, no ensayos independientes. La compilación ESP32-S3 no incluyó carga; el PID físico sigue bloqueado.

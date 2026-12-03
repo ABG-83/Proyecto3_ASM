@@ -1,56 +1,31 @@
-% Responsable: Integrante B (enunciado, seccion 2.3)
-% Ensayos, modelo con condiciones de validez, validacion con datos nuevos,
-% polos y ceros, frecuencia de muestreo justificada.
-\section{Identificaci\'on del modelo}
+\section{Identificación y selección de modelos}
+Cuatro capturas previas (dos U0.25 y dos U0.50) forman la cohorte inicial. Las nuevas R1/R2 U0.25 tienen 106/113 filas y se destinan a ajuste/selección. Las capturas usadas para elegir modelos ya no son confirmación independiente. TESTMOTOR sólo diagnostica otra condición de carga.
 
-% Condiciones de cada escalón y resolución de la medición.
-El protocolo contempla dos velocidades iniciales y tres niveles de
-frenado normalizado $u\in[0,1]$ por velocidad. En cada ensayo a lazo
-abierto se corta la alimentaci\'on del motor, se observa la
-desaceleraci\'on libre y se aplica un escal\'on de frenado. El registro
-conserva el tiempo, la orden $u$, la velocidad angular $\omega$ y
-los eventos del ensayo. El periodo nominal del lazo es de
-$20\,\mathrm{ms}$, igual al periodo del PWM del servo. La resoluci\'on
-efectiva de la velocidad depende del tiempo entre marcas del disco.
-El ajuste usa \'unicamente mediciones nuevas y compara la velocidad
-registrada con el promedio predicho en cada intervalo entre marcas.
+Los extremos físicos, en segundos respecto de ESCALON $t_0$, son $b_i=(t_{\rm us}-{\rm edad}_{\rm us})10^{-6}-t_0$ y $a_i=b_i-{\rm periodo}_{\rm us}10^{-6}$. Se excluyen cruces, cotas, inválidas y repetidas. Corregir la frontera basada en filas recupera tres posteriores y un previo antiguos, y un posterior adicional en R2. Quedan 18/6 intervalos previos/posteriores en R1 y 17/6 en R2; cada ensayo excluye un cruce.
 
-% La transferencia describe el aporte del freno respecto a la caída libre.
-Para cada velocidad inicial se ajusta por m\'inimos cuadrados el modelo
-incremental
+Se ajustan promedios analíticos por intervalo:
 \begin{equation}
-  G(s)=\frac{\Delta\Omega(s)}{\Delta U(s)}
-       =-\frac{K e^{-Ls}}{\tau s+1},
-  \label{eq:planta-frenado}
+ \hat\omega_i=B_j-d(a_i+b_i)/2-u_j\bar f_i .
 \end{equation}
-donde $K$ es la magnitud de la ganancia, $\tau$ es la constante de
-tiempo y $L$ es el retardo efectivo. El signo negativo representa la
-reducci\'on de velocidad al aumentar el frenado. El modelo tiene un
-polo en $-1/\tau$ y carece de ceros finitos. Se estima una pendiente
-com\'un de desaceleraci\'on libre para las capturas de cada velocidad
-inicial y se ajusta una velocidad de partida por ensayo. Las ca\'idas
-estimadas por nivel permiten buscar indicios de zona muerta y
-saturaci\'on. El retardo estimado incluye el efecto de la resoluci\'on
-temporal de la medici\'on.
+$B_j$ es la base, $d$ una tendencia local auxiliar y $\bar f_i$ la pérdida media por unidad de $u$ predicha por el candidato. En selección sólo se ancla la base con datos previos. Se minimiza SSE sin ponderación y se exporta sensibilidad por duración. La deriva no es fricción demostrada ni permite extrapolación ilimitada.
 
-% Las repeticiones reservadas se usan solo para evaluar las predicciones.
-La validaci\'on conserva los par\'ametros identificados y fija la
-velocidad de partida de cada repetici\'on con los datos previos a
-aplicar el freno. Las predicciones se comparan con las mediciones
-posteriores al escal\'on mediante el error absoluto medio (MAE) y la
-ra\'iz del error cuadr\'atico medio (RMSE). La comparaci\'on se limita
-al rango de frenado ensayado, con el motor apagado y el disco a\'un
-en giro.
+M0 omite el freno; M1 usa $G=-Ke^{-Ls}/(\tau s+1)$ y M1c corrige la extracción. M2 fija $L=0$; M3, $\tau=0$; M4 acota $\tau$ por resolución sólo como sensibilidad; M5 restringe a U0.25; M6 admite ganancias por nivel. Con un único nivel nuevo, M1c/M5/M6 son equivalentes. M1 conserva los parámetros antiguos como prueba de transferencia.
 
-% Ajuste angular con las capturas de ocho marcas por vuelta.
-Con las capturas de ocho marcas por vuelta se ajust\'o un modelo
-cinem\'atico de desaceleraci\'on constante por tramos. Cada intervalo
-\'optico aporta un desplazamiento nominal de $45^\circ$. La predicci\'on
-se integra sobre la ventana de cada medici\'on usando los instantes de
-corte y orden de frenado. El intervalo completo de giro libre dio
-$41{,}38\,\mathrm{rad/s^2}$ y el intervalo que cruza el inicio del
-frenado a $u=0{,}25$ dio $48{,}98\,\mathrm{rad/s^2}$ de desaceleraci\'on
-total. Al extrapolar linealmente el incremento a los ensayos reservados
-con $u=0{,}50$ y $0{,}75$, los errores angulares fueron $-0{,}47^\circ$
-y $-10{,}11^\circ$, respectivamente. El error al nivel alto delimita
-el uso del modelo a las condiciones de ajuste.
+En la cohorte antigua M1c obtiene $\tau=0.0555$ s frente a resolución mediana de 0.103 s. El perfil admite $10^{-5}$ a 90.18 s con aumento de SSE menor a 0.6\% y grandes cambios de $K$. Su RMSE conjunto de selección es 1.682 rad/s frente a 1.417 de M0: no queda identificado un modelo predictivo global.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.95\textwidth]{evidencia_v36.png}
+\caption{Cohorte posterior a ajustar sensibilidad. Izquierda: observaciones nominales y predicciones promediadas de M7; trazos discontinuos unen predicciones. Derecha: periodos previos por contador módulo 8, sin índice angular absoluto.}
+\label{fig:evidencia}
+\end{figure*}
+
+La recuperación bajo freno constante motiva dos hipótesis:
+\begin{align}
+ G_7(s)&=-\frac{A\tau s\,e^{-Ls}}{(\tau s+1)^2},\\
+ G_8(s)&=-\frac{[(D+A)\tau s+D]e^{-Ls}}{(\tau s+1)^2}.
+\end{align}
+M7 impone ganancia estacionaria nula; M8 admite $D\geq0$. Para $x=(t-L)/\tau\geq0$, el escalón es $-Ax e^{-x}$ o $-D(1-e^{-x})-Ax e^{-x}$. Sus polos dobles son $-1/\tau$ y sus ceros, 0 o $-D/[(D+A)\tau]$. No identifican un mecanismo mecánico.
+
+\input{generados/modelos_nuevos}
+M5 da $K=10.852$, $\tau\simeq14\,\mu$s y $L=0.372$ s, con jacobiano de rango 4/5. M7 estima $A=37.648$, $\tau=0.231$ s y $L=0.330$ s. M8 lleva $D$ casi a cero sin mejorar predicción. Invirtiendo repeticiones, M7 estima $\tau=0.158$ s y $L=0.187$ s, y predice R1 con RMSE 2.079 rad/s. Mejor ajuste individual no demuestra repetibilidad ni ganancia estacionaria nula.

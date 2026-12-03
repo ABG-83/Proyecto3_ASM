@@ -206,3 +206,22 @@ todas las protecciones de la máquina de estados y no sustituye el ensayo físic
 Ver `tests/README.md` para comandos reproducibles y
 `documentacion/ensayos/Informe_V36.md` para auditoría, archivos y resultados.
 No hay carga automática, modificación física, push, fusión ni cambios de tags.
+
+## Reinicio y captura: revisión de cierre
+
+El arranque ya limpia todo el sensor con motor ordenado a cero antes de SETTLE.
+La corrección de cierre serializa reloj y GPIO del muestreador con ese reset;
+no borra incidencias durante WARM ni cambia umbrales. Se requieren dos pulsos
+nuevos para un periodo válido. El reset lógico no certifica rueda detenida.
+SENSORRESET manual sólo se admite en reposo y motor=0; para diagnóstico manual
+se mantiene la condición previa de fuentes de actuadores desconectadas.
+No es necesario añadir un reset manual para sustituir el automático de arranque.
+
+Cada repetición exige un CSV/TXT nuevo: terminar con SALIR y abrir otro nombre.
+El capturador bloquea otro inicio antes de enviarlo y conserva el primer ensayo
+si llega un INICIO externo tras FIN. Los abortos se conservan; no se reanuda
+una captura abortada ni se elimina su evidencia para repetir.
+
+Consultar `CIERRE_PROYECTO3_ASM.md` para los ensayos ya disponibles, la carrera
+demostrada y las limitaciones causales. Esta revisión documenta y compila una
+corrección local; no autoriza carga, repetición física ni desbloqueo del PID.

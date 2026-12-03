@@ -840,7 +840,12 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--datos',type=Path,default=ROOT/'datos/modelado_v36')
     p.add_argument('--salida',type=Path)
+    p.add_argument('--cierre',action='store_true',help='Reevaluar cohortes y recuperación; conserva la comparación anterior')
     args=p.parse_args()
+    if args.cierre:
+        from analisis_cierre_v36 import ejecutar_cierre
+        ejecutar_cierre()
+        return
     salida=args.salida or args.datos/'comparacion_modelos'
     ejecutar(args.datos,salida)
     print(f'Comparación offline guardada en {salida}; ningún modelo validado.')

@@ -111,3 +111,14 @@ físico permanece bloqueado. El procedimiento vigente es
 [Procedimiento_V36.md](../documentacion/ensayos/Procedimiento_V36.md).
 `comprobar_piloto.py` y `ajustar_pulsos.py` conservan su finalidad histórica de
 motor cortado; no aceptan ni validan el protocolo sostenido actual.
+
+## Cohortes de cierre
+
+`modelado_v36/cierre_v36/` referencia explícitamente las capturas posteriores
+al ajuste de sensibilidad de `validacion_seguridad/`: R1 `220357` para ajuste,
+R2 `220819` para selección y TESTMOTOR `215747` sólo para diagnóstico. TESTMOTOR
+usa 1200 us y PILOTO 1225 us; no se fusionan como un mismo punto U0.
+Los cuatro ensayos aprobados anteriores y los abortados permanecen intactos.
+Los manifests SHA256 y decisiones están en los JSON del cierre.
+La selección de modelos sobre R2 consume su independencia confirmatoria.
+Ver [informe de cierre](../documentacion/ensayos/CIERRE_PROYECTO3_ASM.md).

@@ -80,4 +80,17 @@ devuelve las filas con sus tipos numéricos, el campo `t` en segundos y los
 comentarios del registro. El procedimiento de ajuste en Python está en
 [`datos/README.md`](datos/README.md).
 
-La auditoría de una captura V3.6 se ejecuta con `scripts/python/auditar_captura.py`. Las secuencias y el total de filas de FIN detectan pérdidas sin modificar las 23 columnas. Véase [Informe V3.6](documentacion/ensayos/Informe_V36.md) para las condiciones pendientes de la primera prueba física.
+La auditoría de una captura V3.6 se ejecuta con `scripts/python/auditar_captura.py`. Las secuencias y el total de filas de FIN detectan pérdidas sin modificar las 23 columnas. Véase [Informe V3.6](documentacion/ensayos/Informe_V36.md) para el registro histórico de preparación.
+
+## Cierre local V3.6
+
+El [informe de cierre](documentacion/ensayos/CIERRE_PROYECTO3_ASM.md) reúne la
+corrección de la carrera de reset, el capturador de un ensayo por archivo,
+las nuevas capturas separadas por sensibilidad y las simulaciones P/PI/PID.
+Los modelos siguen sin validación física; PID permanece bloqueado.
+
+Desde `Proyecto3`, `& .\scripts\Verificar-CierreV36.ps1` regenera análisis,
+tablas, figuras, pruebas, compilación sin carga y el
+[paper de cuatro páginas](documentacion/paper/Proyecto3_ASM_cierre.pdf).
+Los resultados posteriores están en `datos/modelado_v36/cierre_v36/` y los
+anteriores se conservan en `datos/modelado_v36/comparacion_modelos/`.

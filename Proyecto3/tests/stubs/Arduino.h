@@ -20,8 +20,12 @@ using std::min;using std::max;
 #define pdPASS 1
 #define portMAX_DELAY 0
 #define portMUX_INITIALIZER_UNLOCKED 0
-#define portENTER_CRITICAL(x) ((void)0)
-#define portEXIT_CRITICAL(x) ((void)0)
+// Optional deterministic interleaving immediately before acquiring the lock.
+inline std::function<void()> criticalEnterHook;
+inline unsigned criticalDepth=0;
+inline void enterCritical(){if(criticalEnterHook){auto fn=criticalEnterHook;criticalEnterHook=nullptr;fn();}++criticalDepth;}
+#define portENTER_CRITICAL(x) enterCritical()
+#define portEXIT_CRITICAL(x) (--criticalDepth)
 #define CONFIG_IDF_TARGET_ESP32S3 1
 #define ARDUINO_USB_MODE 1
 #define ARDUINO_USB_CDC_ON_BOOT 1
@@ -37,7 +41,8 @@ inline std::function<void(int)> delayHook;
 inline void delay(int ms){if(delayHook)delayHook(ms);}
 inline void digitalWrite(int,int){}
 inline void pinMode(int,int){}
-inline int digitalRead(int){return HIGH;}
+inline int sensorLevel=HIGH;
+inline int digitalRead(int){return sensorLevel;}
 struct Stream {
   std::string input;
   std::function<bool()> connectedHook;

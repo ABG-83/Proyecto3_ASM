@@ -1,0 +1,51 @@
+% Original vector diagram. Solid gray: constructed acquisition/actuation chain.
+% Dashed blue: feedback connections studied only in offline simulation.
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize, >=Latex,
+  fisico/.style={draw=black!65,fill=black!4,rounded corners=2pt,
+    minimum height=.85cm,text width=1.65cm,align=center,line width=.65pt},
+  simulado/.style={draw=blue!65!black,fill=blue!4,dashed,rounded corners=2pt,
+    minimum height=.95cm,text width=1.85cm,align=center,line width=.8pt},
+  real/.style={->,draw=black!75,line width=.75pt},
+  virtual/.style={->,draw=blue!65!black,dashed,line width=.85pt}]
+  \node[draw=blue!65!black,fill=blue!4,dashed,circle,minimum size=.6cm,inner sep=0pt] (suma) at (1.2,.5) {$\Sigma$};
+  \node[simulado] (control) at (3.7,.5) {Control digital PI\\para ESP32-S3};
+  \node[simulado] (sat) at (6.4,.5) {Saturación\\$0\leq u\leq0.25$};
+  \node[fisico] (servo) at (9.0,.5) {Servo\\posición de freno};
+  \node[fisico] (freno) at (11.8,.5) {Freno\\mecánico};
+  \node[fisico] (disco) at (14.6,.5) {Rueda y eje\\$\omega$};
+  \node[fisico] (pwm) at (9.0,2.3) {PWM del motor\\ESP32-S3};
+  \node[fisico] (driver) at (11.8,2.3) {L298N\\etapa de potencia};
+  \node[fisico] (motor) at (14.6,2.3) {Motor DC\\y transmisión};
+  \node[fisico] (sensor) at (14.6,-1.2) {Sensor óptico\\ocho marcas};
+  \node[fisico,text width=2.05cm] (adq) at (9.0,-1.2) {ESP32-S3: adquisición\\promedio y retención};
+  \draw[virtual] (-.15,.5) node[left,text=black] {$r$} -- (suma.west);
+  \node at (.74,.82) {$-$};
+  \node at (1.55,.03) {$+$};
+  \node at (1.25,1.22) {$e=\hat\omega-r$};
+  \draw[virtual] (suma) -- node[above] {$e$} (control);
+  \draw[virtual] (control) -- node[above] {$v$} (sat);
+  \draw[virtual] (sat) -- node[above] {$u$} (servo);
+  \draw[virtual] (sat.north) -- ++(0,.55) -| node[pos=.25,above] {anti-windup} (control.north);
+  \draw[real] (servo) -- node[above] {posición} (freno);
+  \draw[real] (freno) -- node[above] {$-\tau_b$} (disco);
+  \draw[real] (pwm) -- node[above] {110} (driver);
+  \draw[real] (driver) -- (motor);
+  \draw[real] (motor) -- node[right] {$+\tau_m$} (disco);
+  \draw[real] (disco.east) -- (16.25,.5) node[right] {$\omega$};
+  \draw[real] (15.95,.5) -- (15.95,-1.2) -- (sensor.east);
+  \fill[black!75] (15.95,.5) circle (1.2pt);
+  \draw[real] (sensor) -- node[above] {flancos $t_i$} (adq);
+  \draw[virtual] (adq.west) -- node[above,pos=.55] {$\hat\omega$: muestra retenida} (1.2,-1.2) -- (suma.south);
+  \begin{scope}[on background layer]
+    \node[draw=black!35,fill=black!1,rounded corners=3pt,
+      fit=(servo)(pwm)(driver)(motor)(disco)(sensor)(adq),inner sep=9pt] (banco) {};
+  \end{scope}
+  \node[above=3pt of banco.north] {Banco construido: bloques grises y trazos continuos};
+  \node[align=center,text=blue!65!black] at (4.5,2.35) {Lazo estudiado sólo en simulación\\trazo azul discontinuo; PID físico bloqueado};
+\end{tikzpicture}
+\caption{Arquitectura funcional: el ESP32-S3 se desglosa por funciones. El motor recibe PWM sostenido y el freno reduce el par neto sobre la rueda. En los ensayos físicos la orden de freno es constante (lazo abierto); el camino azul representa exclusivamente el cierre exploratorio. El límite $u\leq0.25$ pertenece a esa simulación.}
+\label{fig:arquitectura}
+\end{figure*}

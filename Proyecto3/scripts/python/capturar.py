@@ -20,12 +20,26 @@ class EstadoSesion(Enum):
     FINALIZADA = 'ensayo finalizado'
 
 
+class EnsayoAdicional(ValueError):
+    """A second start after FIN must not invalidate the already complete CSV."""
+
+
+ORDENES_INICIO = {'PILOTO', 'OA', 'PID', 'TESTMOTOR', 'TESTFRENO', 'COAST', 'K'}
+
+
+def permitir_orden(orden, sesion):
+    """Block a second physical start BEFORE sending it, retaining one trial/file."""
+    return not (orden.strip().upper() in ORDENES_INICIO and
+                (sesion.estado != EstadoSesion.ESPERA or sesion.arranque_enviado))
+
+
 @dataclass
 class SesionCaptura:
     estado: EstadoSesion = EstadoSesion.ESPERA
     modo: str | None = None
     encabezado: list | None = None
     secuencia_pendiente: str | None = None
+    arranque_enviado: bool = False
 
     def volcar_secuencia(self, salida):
         if self.secuencia_pendiente is not None:
@@ -57,6 +71,8 @@ def guardar_linea(linea, salida, sesion):
                 raise ValueError('INICIO ambiguo dentro del ensayo.')
             return sesion
         if sesion.estado != EstadoSesion.ESPERA:
+            if sesion.estado == EstadoSesion.FINALIZADA:
+                raise EnsayoAdicional('Usa un archivo distinto para cada ensayo.')
             raise ValueError('Usa un archivo distinto para cada ensayo.')
         sesion.modo = modo
         sesion.estado = EstadoSesion.ACTIVA
@@ -155,7 +171,12 @@ def main():
                 while not pending.empty():
                     cmd=pending.get()
                     if cmd.strip().upper()=='SALIR':return
+                    if not permitir_orden(cmd, sesion):
+                        print('Arranque no enviado: un ensayo por archivo. SALIR y abre otro nombre de captura.')
+                        raw.write('# ORDEN_RECHAZADA archivo_unico '+cmd+'\n');raw.flush()
+                        continue
                     port.write((cmd+'\n').encode('ascii',errors='strict'))
+                    if cmd.strip().upper() in ORDENES_INICIO:sesion.arranque_enviado=True
                     raw.write('# ENVIADO '+cmd+'\n');raw.flush()
                 # Una lectura con timeout puede terminar en mitad de una fila.
                 fragmento = port.readline()
@@ -168,8 +189,14 @@ def main():
                 fragmentos.clear()
                 if not line:continue
                 print(line);raw.write(line+'\n');raw.flush()
+                if sesion.estado == EstadoSesion.ESPERA and line.startswith(('# BLOQUEADO:', '# PID_BLOQUEADO:', '# SOSTEN_BLOQUEADO:', '# PID_SOSTENIDO_BLOQUEADO:')):
+                    sesion.arranque_enviado=False  # firmware explicitly rejected, no trial began
                 guardar_linea(line, out, sesion)
                 out.flush()
+        except EnsayoAdicional:
+            # Raw already contains the extra INICIO. Preserve the first complete
+            # trial, close normally, and stop any externally started second run.
+            print('Se recibio otro INICIO tras FIN. Primer ensayo conservado; usa otro archivo. Se enviara S.')
         except Exception:
             fallo = True
             raise

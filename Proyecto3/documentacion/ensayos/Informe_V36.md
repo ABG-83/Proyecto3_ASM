@@ -165,3 +165,17 @@ No hay capturas nuevas, planta sostenida identificada ni ganancias autorizadas.
 
 Estas condiciones están detalladas en `Procedimiento_V36.md`. La entrega de
 software no constituye autorización para alimentar el ensayo sostenido.
+
+## Actualización posterior: cierre con capturas existentes
+
+Las condiciones y pendientes anteriores reflejan su etapa histórica. El cierre
+posterior se documenta en [CIERRE_PROYECTO3_ASM.md](CIERRE_PROYECTO3_ASM.md):
+cuatro capturas aprobadas previas conservadas; TESTMOTOR de seis grupos y dos
+PILOTO U0.25 después de ajustar sensibilidad, con 18/6 y 17/6 intervalos físicos.
+La recuperación bajo freno constante persiste. R2 se usa para selección de
+modelos, por lo que no se presenta como confirmación independiente.
+
+Se demuestra y corrige una carrera entre reset y lectura de reloj, sin atribuirle
+todos los abortos. Se conserva el aborto de 133.93 RPM y la evidencia del segundo
+PILOTO enviado en el mismo archivo. Las simulaciones P/PI/PID usan hipótesis
+explícitas y no habilitan actuación física. El paper y su PDF incorporan este cierre.

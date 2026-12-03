@@ -73,6 +73,10 @@ def main(argv=None):
     ap.add_argument('--salida', default=None)
     ap.add_argument('--rpm-operacion', type=float, default=55.0, help='velocidad tipica para el retardo del sensor')
     a = ap.parse_args(argv)
+    try:
+        sys.stdout.reconfigure(errors='replace')      # consolas de Windows sin UTF-8: no fallar por τ, θ, µ, ±
+    except (AttributeError, ValueError):
+        pass
     M = json.loads(Path(a.modelo).read_text(encoding='utf-8'))
     out = Path(a.salida) if a.salida else Path(a.modelo).parent
     out.mkdir(parents=True, exist_ok=True)

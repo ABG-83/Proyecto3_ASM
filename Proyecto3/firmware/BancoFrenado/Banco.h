@@ -209,7 +209,7 @@ void pidSummary(const char *reason){
   float rmse=expN?sqrtf(expSumE2/expN):NAN;
   logf("# PID_RESULTADO ciclos=%lu actualizaciones=%u omitidas=%u sucios_omitidos=%lu razon=%s\n",(unsigned long)pidCycles,pidUpdates,holdSkipped,(unsigned long)expSkipDirty,reason);
   logf("# PID_METRICAS exp=%d n=%lu rmse_rpm=%.2f max_err_rpm=%.2f u_media=%.3f saturado_pct=%.1f kp=%.4f ki=%.4f kd=%.4f uff=%.2f umax=%.2f mpwm=%d\n",
-    expMode,(unsigned long)expN,rmse,expMaxE,expN?expSumU/expN:NAN,expN?100.0f*expSat/expN:NAN,pid.kp,pid.ki,pid.kd,holdUff,holdUmax,pilotPwm);
+    expMode,(unsigned long)expN,rmse,expMaxE,expN?expSumU/expN:NAN,expN?100.0f*expSat/expN:NAN,gainsSaved?kpA:pid.kp,gainsSaved?kiA:pid.ki,gainsSaved?kdA:pid.kd,holdUff,holdUmax,pilotPwm);   // con REG1: ganancias del usuario (juego ALTA)
 }
 void extrasEnd(const char *why){
   if(holdRun&&extrasOn()&&(mode==Mode::PID||mode==Mode::PILOTO))

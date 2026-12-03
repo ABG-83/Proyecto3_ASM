@@ -74,6 +74,10 @@ def main(argv=None):
     ap.add_argument('--grupo', nargs='+', action='append', required=True, metavar=('NOMBRE', 'CSV'))
     ap.add_argument('--salida', default='comparacion_finales')
     a = ap.parse_args(argv)
+    try:
+        sys.stdout.reconfigure(errors='replace')      # consolas de Windows sin UTF-8: no fallar por τ, θ, µ, ±
+    except (AttributeError, ValueError):
+        pass
     out = Path(a.salida); out.mkdir(parents=True, exist_ok=True)
     grupos = [(g[0], [metricas(f) for f in g[1:]]) for g in a.grupo]
     f = lambda x, n=1: '—' if x is None or (isinstance(x, float) and not np.isfinite(x)) else f'{x:.{n}f}'

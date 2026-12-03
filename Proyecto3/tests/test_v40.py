@@ -132,3 +132,13 @@ def test_lote_contra_simulador_y_antibloqueo(tmp_path):
     assert con['fin'] == 'TIEMPO_FRENO' and con['antibloqueo_n'] >= 1            # con antibloqueo termina girando
     assert 'TS_INVALIDO' in (tmp_path / 'rechazada_r1.txt').read_text(encoding='utf-8')
     assert '# ENVIADO PID\n' not in (tmp_path / 'rechazada_r1.txt').read_text(encoding='utf-8')   # nunca arranco
+
+
+def test_generar_graficas_reproduce_las_figuras(tmp_path):
+    r = subprocess.run([sys.executable, str(ROOT / 'scripts' / 'python' / 'generar_graficas.py'), '--salida', str(tmp_path)],
+                       capture_output=True, text=True, env=dict(os.environ, MPLBACKEND='Agg'))
+    assert r.returncode == 0, r.stderr[-2000:]
+    figs = sorted(p.name for p in tmp_path.glob('*.png'))
+    assert len(figs) == 10 and figs[0].startswith('01_') and figs[-1].startswith('10_')
+    R = json.loads((tmp_path / 'resumen.json').read_text())
+    assert R['d'] == round(R['theta'] / .02) and len(R['repetibilidad']) == 4

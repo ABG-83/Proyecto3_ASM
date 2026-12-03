@@ -181,6 +181,10 @@ def main(argv=None):
     ap.add_argument('--salida', default='identificacion_auto')
     ap.add_argument('--sin-graficas', action='store_true')
     a = ap.parse_args(argv)
+    try:
+        sys.stdout.reconfigure(errors='replace')      # consolas de Windows sin UTF-8: no fallar por τ, θ, µ, ±
+    except (AttributeError, ValueError):
+        pass
     out = Path(a.salida); out.mkdir(parents=True, exist_ok=True)
 
     corridas = [ajustar(preparar(f)) for f in a.oa]

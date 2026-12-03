@@ -38,6 +38,11 @@ python disenar_v40.py ../../datos/extras/identificacion/modelo_auto.json
 python comparar_finales.py --grupo "OA U0.27 sin ABS" ../../datos/extras/x1_oa_u027_abs0_r1.csv ../../datos/extras/x1_oa_u027_abs0_r2.csv ../../datos/extras/x1_oa_u027_abs0_r3.csv --grupo "OA U0.27 con ABS" ../../datos/extras/x1_oa_u027_abs1_r1.csv ../../datos/extras/x1_oa_u027_abs1_r2.csv ../../datos/extras/x1_oa_u027_abs1_r3.csv --salida ../../datos/extras/x1
 ```
 
+**Gráficas de la defensa y el informe:** `python generar_graficas.py` regenera las 10 figuras
+(lazo abierto, curva estática, polos y ceros, Bode, PID D4, ajuste de ganancias, validación, repetibilidad,
+identificación y polos SIMC/D4/viejas) en `documentacion/figuras`, con el mismo modelo identificado. Para usar
+corridas nuevas, se cambian las listas `OA`, `PID` y `REP` al inicio del script.
+
 Para los demás extras se usa el mismo `comparar_finales.py`, con un `--grupo` por configuración:
 
 - `x3_reg0` contra `x3_reg1`;

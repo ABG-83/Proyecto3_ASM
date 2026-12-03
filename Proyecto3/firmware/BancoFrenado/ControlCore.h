@@ -9,8 +9,9 @@ inline uint32_t pulseDeadline(uint32_t period) {
   uint64_t t=uint64_t(period)*3;
   return uint32_t(t<300000?300000:(t>800000?800000:t));
 }
+// minRpm: corte por baja velocidad al frenar (30 rpm; 20 rpm solo con el antibloqueo V4.0 activo).
 inline const char* poweredFault(bool hasPulse,bool hasPeriod,uint32_t period,
-    uint32_t age,uint32_t poweredAge,bool gap,bool rejected,unsigned ppr,bool braking) {
+    uint32_t age,uint32_t poweredAge,bool gap,bool rejected,unsigned ppr,bool braking,float minRpm=30) {
   if(gap)return "HUECO_SENSOR_CON_MOTOR_ACTIVO";
   if(rejected)return "PULSO_RECHAZADO_CON_MOTOR_ACTIVO";
   if(!ppr || (hasPeriod&&!period))return "MEDICION_INVALIDA_CON_MOTOR";
@@ -20,7 +21,7 @@ inline const char* poweredFault(bool hasPulse,bool hasPeriod,uint32_t period,
   if(hasPeriod){
     float rpm=60000000.0f/(float(ppr)*period);
     if(rpm>120)return "LIMITE_RPM_SUPERADO";
-    if(braking&&rpm<30)return "BAJA_VELOCIDAD_POSIBLE_BLOQUEO";
+    if(braking&&rpm<minRpm)return "BAJA_VELOCIDAD_POSIBLE_BLOQUEO";
   }
   return nullptr;
 }
@@ -127,6 +128,41 @@ inline float rampRef(float w0,float wFloor,float t,float rampS){
   if(!std::isfinite(w0)||!std::isfinite(t)||rampS<=0||w0<=wFloor)return w0;
   return w0-(w0-wFloor)*clamp(t/rampS,0,1);
 }
+// V4.0 EXTRA "antibloqueo simplificado" (NO es medicion de deslizamiento vehicular).
+// Detecta una desaceleracion anormal comparando cada intervalo entre marcas con el
+// intervalo ESPERADO a velocidad constante. Las 8 marcas no estan igual espaciadas
+// (+-15 %), asi que el esperado usa la MISMA marca una vuelta antes:
+//   esperado(p[k+1]) = p[k] * p[k-7] / p[k-8]
+// Con los datos del 03/12: marcha estable -> razon max 1.07; frenado normal con PID
+// -> max 1.38; bloqueos reales -> 1.91 y 2.42. Umbral por defecto 1.6 (ver docs).
+struct LockDetector {
+  uint32_t h[9]={};unsigned n=0;
+  void reset(){n=0;}
+  void push(uint32_t p){
+    if(p==0){n=0;return;}
+    if(n<9){h[n++]=p;return;}
+    for(unsigned i=0;i<8;++i)h[i]=h[i+1];
+    h[8]=p;
+  }
+  bool ready() const {return n>=9;}
+  // Intervalo esperado para el siguiente hueco; 0 si no hay una vuelta completa de historia.
+  float expected() const {
+    if(!ready()||h[0]==0)return 0;
+    return float(h[8])*float(h[1])/float(h[0]);
+  }
+  // Razon intervalo/esperado (para un intervalo completo o el tiempo transcurrido sin marca).
+  float ratio(uint32_t interval) const {float e=expected();return e>0?float(interval)/e:0;}
+  // Velocidad [rpm] corregida por geometria si el siguiente hueco dura 'interval' us:
+  // fraccion de vuelta del hueco (medida la vuelta anterior) / tiempo. Con el tiempo
+  // transcurrido sin marca da una COTA SUPERIOR de la velocidad actual.
+  float rpmFor(uint32_t interval) const {
+    if(!ready()||!interval)return 0;
+    uint64_t rev=0;for(unsigned i=1;i<9;++i)rev+=h[i];
+    return float(60000000.0*double(h[1])/double(rev)/double(interval));
+  }
+};
+// Decimacion del PID: el lazo y el servo corren cada 20 ms; el PID calcula cada N ticks.
+inline bool pidDue(uint32_t tick,unsigned every){return every<=1||tick%every==0;}
 // Pure assertions: no pins, PWM, NVS or simulated claims about the physical plant.
 inline const char* selftest() {
   if(trialPulse(0)!=1225||trialPulse(.25f)!=1262||trialPulse(.5f)!=1283||trialPulse(1)!=1283)return "trial_pulse";
@@ -165,6 +201,15 @@ inline const char* selftest() {
   for(int k=0;k<100;++k)if(std::fabs(h.step(0,10,.02f)-.75f)>1e-6f)return "held_saturation";
   if(h.integral!=0)return "held_antiwindup";
   if(h.step(12,10,.02f)!=0)return "held_release";
+  // Antibloqueo: marcas desiguales en regimen estable no disparan; un intervalo largo si.
+  {LockDetector d;const uint32_t g[8]={85,105,110,102,106,115,103,105};
+   for(int r=0;r<2;++r)for(int i=0;i<8;++i)d.push(g[i]*1000);
+   if(!d.ready()||std::fabs(d.ratio(85000)-1)>1e-4f)return "lock_geometry";       // siguiente marca = la corta
+   if(d.ratio(85000*16/10+1000)<1.6f)return "lock_detect";
+   if(std::fabs(d.rpmFor(85000)-60000000.0f/831000.0f)>.01f)return "lock_rpm_geometry";
+   d.push(0);if(d.ready()||d.expected()!=0)return "lock_reset";}
+  if(!poweredFault(true,true,280000,1000,1000000,false,false,8,true)||poweredFault(true,true,280000,1000,1000000,false,false,8,true,20))return "lock_min_rpm";
+  if(!pidDue(0,3)||pidDue(1,3)||pidDue(2,3)||!pidDue(3,3)||!pidDue(7,1))return "pid_decimation";
   return nullptr;
 }
 }

@@ -1,0 +1,18 @@
+# PLAN BASICO (enunciado 2.5 y 2.6). Firmware V4.0. Correr ANTES que los extras.
+# Uso: python scripts/python/capturar_lote.py --port COM3 --plan documentacion/ensayos/planes/plan_basico_v40.txt --carpeta datos/finales
+# Bateria nueva o fuente. Antes de empezar: SELFTEST y ? (calibracion_ok=1).
+
+# --- Velocidad inicial 1: ~73 rpm (MPWM110) ---
+COMUN: PPR8 LIBRE0 FRENO3000 SOSTEN1 PIDEXP1 ABS0 REG0 PERT0 TS20 KD0 MPWM110 RAMPA2.5 WMIN40 UMAX0.3 UFF0.1
+v1_oa_u020 x3: U0.20 -> OA
+v1_pid_d4 x3: KP0.015 KI0.12 -> PID
+
+# --- Estudio del termino derivativo (2.5): mismo D4 con KD > 0 ---
+v1_pid_d4_kd001 x1: KP0.015 KI0.12 KD0.001 -> PID
+v1_pid_d4_kd003 x1: KP0.015 KI0.12 KD0.003 -> PID
+
+# --- Velocidad inicial 2: MPWM90 (~45-55 rpm segun bateria) ---
+# Si con MPWM90 no estabiliza (NO_ALCANZO_RPM_ESTABLE / PERIODOS_IRREGULARES) cambiar a MPWM100 en esta linea.
+COMUN: PPR8 LIBRE0 FRENO3000 SOSTEN1 PIDEXP1 ABS0 REG0 PERT0 TS20 KD0 MPWM90 RAMPA2.5 WMIN35 UMAX0.3 UFF0.1
+v2_oa_u015 x3: U0.15 -> OA
+v2_pid_d4 x3: KP0.015 KI0.12 -> PID

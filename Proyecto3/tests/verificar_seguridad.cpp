@@ -12,6 +12,7 @@ void prepare(Mode m=Mode::PILOTO){
   wHeld=pidStartW=7.0f;wHeldAt=900000;holdRejected=0;
   pid.kp=.1f;pid.ki=pid.kd=0;pid.umax=.75f;pid.reset(wHeld);
   sensor=SensorData{};sensor.hasPulse=sensor.hasPeriod=true;sensor.period=100000;sensor.last=900000;sensor.count=1;
+  lockDet.reset();absArmed=true;absReleasing=false;absCount=0;absOaScale=1;pidTick=0;pidDtAcc=0;pertDone=false;regLow=false;regSwitches=0;gainsSaved=false;
 }
 void stopped(const char *name){require(motorPwm==0 && (state==State::RELEASE||state==State::IDLE),name);}
 void reason(const char *text){require(std::any_of(logs.begin(),logs.end(),[&](const std::string &l){return l.find(text)!=std::string::npos;}),text);}
@@ -90,5 +91,58 @@ int main(){try{
   expMode=false;prepare();state=State::IDLE;motorPwm=0;freeMs=0;brakeMs=500;onsetUs=1300;contactUs=1340;stepU=.25f;
   start(Mode::PILOTO);require(state==State::IDLE,"v36_still_requires_1240_1350");expMode=true;
   {prepare();state=State::IDLE;char c[]="PIDEXP0";command(c);}require(!expMode&&holdUmax==HOLD_U_MAX&&holdUff==0,"exp_off_resets");
-  std::cout<<"PASS: motor_before_release stop_commands servo_failure_cuts_motor motor_pwm_failure sensor_loss_without_hasPulse overspeed low_speed_blockage sensor_gap rejected_pulse invalid_period timeout_spacing timeout_before timeout_at pid_hold_between_marks cross_state_interval_excluded complete_interval_update pid_used_speed_logged unvalidated_pid_locked pid_saturation pid_antiwindup pid_invalid_dt exp_pidexp(default_off ranges pwm80..110 hold_only mapping reset)\n";
+  // ===== V4.0 puntos extra: apagados por defecto, acotados y sin tocar lo demas =====
+  auto cmd=[](const char *t){char b[64];std::strcpy(b,t);command(b);};
+  auto servoWrites=[](){return std::count_if(actions.begin(),actions.end(),[](const std::string &a){return a.rfind("servo:",0)==0;});};
+  auto has=[](const char *t){return std::any_of(logs.begin(),logs.end(),[&](const std::string &l){return l.find(t)!=std::string::npos;});};
+  require(!absMode&&pidEvery==1&&!regMode&&pertPwm==0&&!extrasOn(),"v40_extras_off_by_default");
+  prepare();state=State::IDLE;expMode=false;
+  cmd("ABS1");cmd("TS60");cmd("REG1");cmd("PERT120");
+  require(!absMode&&pidEvery==1&&!regMode&&pertPwm==0,"v40_extras_require_pidexp");
+  cmd("PIDEXP1");cmd("TS50");require(pidEvery==1,"v40_ts_multiple_of_20");
+  cmd("TS60");require(pidEvery==3,"v40_ts60");cmd("TS220");require(pidEvery==3,"v40_ts_range");
+  cmd("ABSR0.5");cmd("ABSV20");cmd("ABSMS10");cmd("ABSK0.1");require(absThr==1.6f&&absFloorRpm==34&&absRelMs==200&&absKeep==.8f,"v40_abs_ranges");
+  cmd("PERT150");cmd("KPB4");require(pertPwm==0&&kpB==0,"v40_pert_gain_ranges");
+  cmd("ABS1");cmd("REG1");cmd("PERT120");cmd("KPB0.01");require(absMode&&regMode&&pertPwm==120&&kpB==.01f,"v40_extras_set");
+  cmd("PIDEXP0");require(!absMode&&pidEvery==1&&!regMode&&pertPwm==0&&!expMode,"v40_pidexp0_resets_extras");
+  // Antibloqueo, causa DESACELERACION_ESPERA: historia uniforme de 100 ms y 180 ms sin marca.
+  prepare(Mode::PID);expMode=absMode=true;lockDet.reset();for(int i=0;i<9;++i)lockDet.push(100000);
+  sensor.period=100000;sensor.last=fakeNow-180000;wHeldAt=sensor.last;controlTick(.02f,0);
+  require(state==State::ACTIVE&&absReleasing&&absCount==1&&servoUs==expPrepos()&&u==0,"v40_abs_release_on_slow_mark");
+  require(has("ANTIBLOQUEO_LIBERA")&&has("DESACELERACION_ESPERA"),"v40_abs_logged");
+  {const size_t before=actions.size();fakeNow+=20000;controlTick(.02f,0);require(absReleasing&&absCount==1&&u==0,"v40_abs_holds_release");(void)before;}
+  fakeNow+=200000;sensor.count=2;sensor.last=fakeNow;sensor.period=230000;wHeldAt=sensor.last;controlTick(.02f,0);
+  require(!absReleasing&&has("ANTIBLOQUEO_REAPLICA")&&absCount==1,"v40_abs_reapply_once_per_interval");
+  // Antibloqueo, causa VELOCIDAD_BAJA: ~35,7 rpm estables y un intervalo de 225 ms (33 rpm < 34).
+  prepare(Mode::PID);expMode=absMode=true;lockDet.reset();for(int i=0;i<9;++i)lockDet.push(210000);
+  sensor.period=210000;sensor.last=fakeNow;sensor.count=1;fakeNow+=225000;sensor.count=2;sensor.last=fakeNow;sensor.period=225000;wHeldAt=sensor.last;
+  controlTick(.02f,0);require(state==State::ACTIVE&&absCount==1&&has("VELOCIDAD_BAJA"),"v40_abs_speed_floor");
+  // Marcas desiguales a velocidad constante: no dispara.
+  prepare(Mode::PID);expMode=absMode=true;lockDet.reset();
+  {const uint32_t g[8]={85,105,110,102,106,115,103,105};for(int r=0;r<2;++r)for(int i=0;i<8;++i)lockDet.push(g[i]*1000);
+   sensor.last=fakeNow;fakeNow+=85000;sensor.count=2;sensor.last=fakeNow;sensor.period=85000;wHeldAt=sensor.last;controlTick(.02f,0);}
+  require(state==State::ACTIVE&&absCount==0,"v40_abs_ignores_mark_geometry");
+  // Con ABS1 el corte por baja velocidad baja a 20 rpm; sin ABS sigue en 30 (prueba low_speed_blockage).
+  prepare(Mode::PID);expMode=absMode=true;sensor.period=260000;controlTick(.02f,0);require(state==State::ACTIVE,"v40_abs_min_rpm_20");
+  prepare(Mode::PID);expMode=true;absMode=false;sensor.period=260000;controlTick(.02f,0);stopped("v40_no_abs_min_rpm_30");
+  // Perturbacion: cambia el PWM esperado solo cuando se aplica.
+  prepare(Mode::PID);expMode=true;pertPwm=125;pertMs=300;pertDone=false;activeSinceUs=fakeNow-300000;controlTick(.02f,0);
+  require(state==State::ACTIVE&&motorPwm==125&&pertDone&&has("PERTURBACION"),"v40_perturbation_applied");
+  fakeNow+=20000;controlTick(.02f,0);require(state==State::ACTIVE,"v40_perturbation_no_false_alarm");
+  prepare(Mode::PID);expMode=true;pertPwm=0;motorPwm=125;controlTick(.02f,0);require(state==State::IDLE&&motorPwm==0,"v40_pwm_change_still_alarms");
+  pertPwm=0;
+  // Periodo de muestreo: con TS60 el servo solo se actualiza cada 3 ticks.
+  prepare(Mode::PID);expMode=true;pidEvery=3;pidTick=0;actions.clear();
+  for(int k=0;k<6;++k){fakeNow+=20000;sensor.last=fakeNow-1000;wHeldAt=sensor.last;controlTick(.02f,0);}
+  require(state==State::ACTIVE&&servoWrites()==2,"v40_ts_decimation");
+  prepare(Mode::PID);expMode=true;pidEvery=1;pidTick=0;actions.clear();
+  for(int k=0;k<6;++k){fakeNow+=20000;sensor.last=fakeNow-1000;wHeldAt=sensor.last;controlTick(.02f,0);}
+  require(servoWrites()==6,"v40_ts20_every_tick");
+  // Regiones: usa el juego BAJA bajo WREG y restaura KP/KI/KD del usuario al terminar.
+  prepare(Mode::PID);expMode=regMode=true;kpB=.01f;kiB=.02f;kdB=0;kpA=pid.kp;kiA=pid.ki;kdA=pid.kd;gainsSaved=true;regSplitRpm=100;
+  controlTick(.02f,0);require(pid.kp==.01f&&pid.ki==.02f&&regLow&&has("REGION"),"v40_regions_low_set");
+  normalStop("TEST");require(pid.kp==.1f&&pid.ki==0&&!gainsSaved,"v40_regions_restore_gains");
+  require(has("EXTRAS_FIN"),"v40_extras_summary");
+  regMode=false;expMode=false;pidEvery=1;
+  std::cout<<"PASS: motor_before_release stop_commands servo_failure_cuts_motor motor_pwm_failure sensor_loss_without_hasPulse overspeed low_speed_blockage sensor_gap rejected_pulse invalid_period timeout_spacing timeout_before timeout_at pid_hold_between_marks cross_state_interval_excluded complete_interval_update pid_used_speed_logged unvalidated_pid_locked pid_saturation pid_antiwindup pid_invalid_dt exp_pidexp(default_off ranges pwm80..110 hold_only mapping reset) v40_extras(off_by_default ranges abs_release abs_floor abs_geometry abs_min_rpm perturbation ts_decimation regions)\n";
 }catch(const std::exception &e){std::cerr<<"FAIL: "<<e.what()<<'\n';return 1;}}

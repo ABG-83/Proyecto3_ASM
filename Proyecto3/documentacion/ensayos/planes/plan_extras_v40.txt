@@ -1,0 +1,24 @@
+# PLAN EXTRAS (enunciado seccion 4). Firmware V4.0. Correr DESPUES del plan basico.
+# Uso: python scripts/python/capturar_lote.py --port COM3 --plan documentacion/ensayos/planes/plan_extras_v40.txt --carpeta datos/extras
+# Orden por puntos: antibloqueo (5), regiones (3), muestreo (3), perturbacion (2). Si falta tiempo, x2.
+
+COMUN: PPR8 LIBRE0 FRENO3000 SOSTEN1 PIDEXP1 ABS0 ABSR1.6 ABSV34 ABSMS200 ABSK0.8 REG0 PERT0 TS20 KD0 MPWM110 RAMPA2.5 WMIN40 UMAX0.3 UFF0.1
+
+# EXTRA 1 - antibloqueo simplificado: freno fijo fuerte (1259 us) sin y con ABS
+x1_oa_u027_abs0 x3: U0.27 ABS0 -> OA
+x1_oa_u027_abs1 x3: U0.27 ABS1 -> OA
+# ... y PID agresivo (las ganancias viejas, que bloqueaban) sin y con ABS
+x1_pid_agresivo_abs0 x2: UMAX0.6 KP0.04 KI0.25 ABS0 -> PID
+x1_pid_agresivo_abs1 x2: UMAX0.6 KP0.04 KI0.25 ABS1 -> PID
+
+# EXTRA 3 - control por regiones: D4 arriba de 55 rpm, ganancias menores abajo
+x3_reg0 x3: KP0.015 KI0.12 REG0 -> PID
+x3_reg1 x3: KP0.015 KI0.12 REG1 WREG55 KPB0.010 KIB0.08 KDB0 -> PID
+
+# EXTRA 2 - periodo de muestreo del PID (lazo y servo siguen a 20 ms); TS20 = x3_reg0
+x2_ts100 x3: KP0.015 KI0.12 TS100 -> PID
+x2_ts200 x2: KP0.015 KI0.12 TS200 -> PID
+
+# EXTRA 4 - perturbacion reproducible: el motor sube de PWM110 a 125 a los 1,8 s del frenado
+x4_pert_oa x3: RAMPA1.5 WMIN45 U0.15 PERT125 PERTMS1800 -> OA
+x4_pert_pid x3: RAMPA1.5 WMIN45 KP0.015 KI0.12 PERT125 PERTMS1800 -> PID

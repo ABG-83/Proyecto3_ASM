@@ -36,6 +36,7 @@ def leer(ruta):
         if p.exists():
             lineas += p.read_text(encoding="utf-8", errors="replace").splitlines()
     ciclos, inicio, metricas, fin = {}, {}, {}, ""
+    abs_n = sum(1 for l in set(lineas) if l.startswith("# ANTIBLOQUEO_LIBERA"))
     for l in lineas:
         if l.startswith("# PID_CICLO"):
             c = campos(l)
@@ -47,6 +48,7 @@ def leer(ruta):
         elif l.startswith("# DETENIDO:"):
             fin = l.split(":", 1)[1].strip()
     filas = [ciclos[k] for k in sorted(ciclos)]
+    metricas["antibloqueo_n"] = abs_n
     return filas, inicio, metricas, fin
 
 
@@ -60,7 +62,7 @@ def resumen(nombre, filas, inicio, metricas, fin):
             f"uff={g(inicio,'uff',' {:.2f}')} umax={g(inicio,'umax','{:.2f}')} mpwm={g(inicio,'mpwm','{:.0f}')} "
             f"| ciclos={len(filas)} rmse={rmse:.1f} rpm max|e|={max(abs(x) for x in e):.1f} rpm "
             f"u_media={sum(f['u'] for f in filas)/len(filas):.2f} "
-            f"sat={g(metricas,'saturado_pct','{:.0f}')}% fin={fin or '?'}")
+            f"sat={g(metricas,'saturado_pct','{:.0f}')}% antibloqueo={metricas.get('antibloqueo_n', 0)} fin={fin or '?'}")
 
 
 def graficar(ruta, filas):

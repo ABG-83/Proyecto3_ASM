@@ -1,0 +1,89 @@
+{
+  "created": "2026-12-02T18:48:56.056524-06:00",
+  "actuators_disconnected_confirmed": true,
+  "manual_rotation_not_yet_requested": false,
+  "port": "COM3",
+  "baudrate": 115200,
+  "status": {
+    "listo": "1",
+    "modo": "NONE",
+    "estado": "IDLE",
+    "pwm": "0",
+    "servo_us": "0",
+    "libre": "1200",
+    "contacto": "1350",
+    "calibrado": "1",
+    "ppr": "8",
+    "rpm": "0.00",
+    "valido": "0"
+  },
+  "hold": {
+    "modo": "0",
+    "pwm": "110",
+    "rampa_s": "1.500",
+    "wmin_rpm": "30.00",
+    "umax": "0.75"
+  },
+  "baseline": [
+    {
+      "fecha": "2026-12-02T18:49:00.012465-06:00",
+      "etapa": "reposo_inicial",
+      "cortos": "0",
+      "min_high_us": "0",
+      "min_low_us": "0",
+      "pulsos": "0",
+      "flancos": "0",
+      "descartes": "0",
+      "huecos": "0",
+      "periodo_us": "0"
+    },
+    {
+      "fecha": "2026-12-02T18:49:05.673522-06:00",
+      "etapa": "reposo_5s",
+      "cortos": "0",
+      "min_high_us": "0",
+      "min_low_us": "0",
+      "pulsos": "0",
+      "flancos": "0",
+      "descartes": "0",
+      "huecos": "0",
+      "periodo_us": "0"
+    }
+  ],
+  "quiet_baseline": true,
+  "last_stage": "read",
+  "updated": "2026-12-02T18:50:41.113761-06:00",
+  "manual_reading": {
+    "fecha": "2026-12-02T18:50:41.113761-06:00",
+    "etapa": "despues_giro_manual",
+    "cortos": "66",
+    "min_high_us": "1000",
+    "min_low_us": "1000",
+    "pulsos": "22",
+    "flancos": "71",
+    "descartes": "0",
+    "huecos": "0",
+    "periodo_us": "513000"
+  },
+  "delta": {
+    "pulsos": 22,
+    "flancos": 71,
+    "descartes": 0,
+    "huecos": 0,
+    "cortos": 66
+  },
+  "manual_readings": [
+    {
+      "fecha": "2026-12-02T18:50:41.113761-06:00",
+      "etapa": "despues_giro_manual",
+      "cortos": "66",
+      "min_high_us": "1000",
+      "min_low_us": "1000",
+      "pulsos": "22",
+      "flancos": "71",
+      "descartes": "0",
+      "huecos": "0",
+      "periodo_us": "513000"
+    }
+  ]
+}

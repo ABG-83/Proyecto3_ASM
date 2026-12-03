@@ -4,7 +4,7 @@ Responsable: Integrante C  (enunciado, seccion 2.4)
 
 Pasos:
   1. Modelo identificado: modelo_planta.json (identificar_modelo.py).
-     Si no existe, usa el modelo supuesto de la Tarea 2 (solo para probar).
+     Si no existe, se detiene. No se sustituyen datos por una planta supuesta.
   2. Sintonia inicial SIMC (Skogestad, 2003). El retardo efectivo suma el
      retardo identificado, Ts/2 del retenedor y medio intervalo entre marcas,
      porque la velocidad solo se conoce al llegar cada marca.
@@ -18,7 +18,7 @@ Pasos:
 Instalar:  pip install control numpy scipy matplotlib
 Uso:       python disenar_controlador.py [--modelo modelo_planta.json]
                                          [--wmin 30] [--rampa 3] [--w0 RPM]
-Salidas:   figuras PNG en documentacion/paper/figuras/ y los comandos para el banco.
+Salidas: figuras de SIMULACION y ganancias candidatas, sin autorizacion fisica.
 """
 import argparse
 import json
@@ -32,7 +32,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from scipy.linalg import expm
 
-warnings.filterwarnings("ignore")   # avisos numericos de scipy/control sin efecto en el resultado
+# Los avisos numericos permanecen visibles para revisar el condicionamiento.
 
 AQUI = Path(__file__).resolve().parent
 FIGURAS = AQUI.parent.parent / "documentacion" / "paper" / "figuras"
@@ -45,17 +45,27 @@ PPR = 8             # marcas por vuelta
 # ---------------------------------------------------------------- 1. Modelo
 def cargar_modelo(ruta):
     """G(s) = dW/dU = -K e^(-L s) / ((tau s + 1)(tau_a s + 1))."""
-    if ruta.exists():
-        m = json.loads(ruta.read_text(encoding="utf-8"))
-        c = m.get("condiciones", {})
-        return dict(
-            K=float(m["K"]), tau=float(m["tau"]), tau_a=float(m.get("tau_a", 0.0)), L=float(m["L"]),
-            intervalo=float(m.get("intervalo_mediano_sensor_s", 0.0)),
-            w0=float(c.get("w_inicial_media_rad_s", 0.0)) or None,
-            pwm=c.get("pwm_durante_frenado"),
-        ), f"modelo identificado ({ruta.name})"
-    return dict(K=29.17, tau=5.0, tau_a=0.12, L=0.15, intervalo=0.0, w0=None, pwm=None), \
-        "modelo SUPUESTO de la Tarea 2 (no hay modelo_planta.json)"
+    if not ruta.is_file():
+        raise ValueError("Falta el modelo identificado; no se usa una planta predeterminada")
+    m = json.loads(ruta.read_text(encoding="utf-8"))
+    c = m.get("condiciones", {})
+    valores = [float(m[k]) for k in ("K", "tau", "L")]
+    if not np.isfinite(valores).all() or valores[0]<=0 or valores[1]<=0 or valores[2]<0:
+        raise ValueError("Parametros de planta invalidos")
+    pwm = c.get("pwm_durante_frenado")
+    if not isinstance(pwm, int) or not 1<=pwm<=160:
+        raise ValueError("El diseno sostenido requiere un modelo con PWM sostenido explicito")
+    if c.get('ppr') != PPR or c.get('ts_ms') != TS*1000:
+        raise ValueError('El diseno requiere condicion identificada PPR8 y Ts20 ms')
+    resultado = dict(
+        K=valores[0], tau=valores[1], L=valores[2], tau_a=float(m.get("tau_a", 0)),
+        intervalo=float(m["intervalo_mediano_sensor_s"]),
+        w0=float(c["w_inicial_media_rad_s"]), pwm=pwm,
+    )
+    if not np.isfinite([resultado[k] for k in ("tau_a","intervalo","w0")]).all() or resultado["tau_a"]<0 or resultado["intervalo"]<=0 or resultado["w0"]<=0:
+        raise ValueError("Resolucion, velocidad o dinamica auxiliar invalida")
+    return resultado, f"modelo identificado ({ruta.name}), PWM{pwm}; SOLO SIMULACION, sin autorizacion fisica"
+
 
 
 def planta_s(m):
@@ -189,7 +199,15 @@ def main():
     p.add_argument("--rampa", type=float, default=3.0, help="duracion de la rampa en s")
     args = p.parse_args()
 
-    m, fuente = cargar_modelo(args.modelo)
+    try:
+        m, fuente = cargar_modelo(args.modelo)
+        if not np.isfinite([args.wmin,args.rampa]).all() or args.wmin<30 or not .5<=args.rampa<=5:
+            raise ValueError("Rampa o WMIN invalidos")
+        if args.w0 is not None and (not np.isfinite(args.w0) or args.w0<=0):
+            raise ValueError("W0 invalida")
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        p.exit(1, f"Error: {exc}\n")
+    print("SIMULACION: ganancias candidatas; revisar validacion independiente antes de cualquier prueba fisica.")
     print(f"Planta: {fuente}")
     print("  G(s) = -{K:.3f} e^(-{L:.3f}s) / (({tau:.3f}s+1)({tau_a:.3f}s+1))  [rad/s por unidad de u]".format(**m))
     print(f"  Polos: {-1/m['tau']:.3f} rad/s" + (f", {-1/m['tau_a']:.3f} rad/s" if m["tau_a"] > 1e-9 else "")
@@ -228,7 +246,7 @@ def main():
         if fuera.size:
             eje.annotate("cero en z = " + ", ".join(f"{c.real:.1f}" for c in fuera), xy=(-1.28, -1.2), fontsize=8)
         eje.set_xlim(-1.3, 1.3); eje.set_ylim(-1.3, 1.3); eje.set_aspect("equal"); eje.grid(True)
-        eje.set_title(f"Plano z ({nombre})"); eje.set_xlabel("Re"); eje.set_ylabel("Im")
+        eje.set_title(f"SIMULACION: plano z ({nombre})"); eje.set_xlabel("Re"); eje.set_ylabel("Im")
     fig_pz.legend(*np.atleast_1d(ejes)[0].get_legend_handles_labels(), loc="lower center", ncol=3, fontsize=8)
     fig_pz.tight_layout(rect=(0, 0.08, 1, 1))
     fig_pz.savefig(FIGURAS / "polos_ceros_z.png", dpi=200)
@@ -254,13 +272,11 @@ def main():
     ax1.plot(t, r * rpm, "k--", label="referencia")
     ax1.set_ylabel("velocidad [rpm]"); ax1.grid(True); ax1.legend()
     ax2.set_ylabel("u"); ax2.set_xlabel("t [s]"); ax2.set_ylim(-0.05, 1.0); ax2.grid(True); ax2.legend()
+    fig.suptitle("SIMULACION; no es validacion experimental")
     fig.tight_layout()
     fig.savefig(FIGURAS / "simulacion_rampa.png", dpi=200)
 
-    g = casos["PI"]
-    freno_ms = int(np.ceil((args.rampa + 1.5) * 10)) * 100
-    print("\nComandos para el banco (PI, despues de SOSTEN1, MPWM, PPR8, LIBRE0):")
-    print(f"  KP{g['kp']:.4f}  KI{g['ki']:.4f}  KD0  RAMPA{args.rampa:g}  WMIN{args.wmin:g}  FRENO{min(freno_ms, 6000)}  PID")
+    print("\nNo se generan comandos para actuadores. El firmware candidato mantiene PID fisico bloqueado.")
     print(f"\nFiguras guardadas en {FIGURAS}")
 
 

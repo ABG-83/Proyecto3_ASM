@@ -1,0 +1,54 @@
+# Captura 2026-12-02T19:29:07.612960
+# ENVIADO SENSORRESET
+# LOG_USB_PERDIDO total=104
+# SENSOR_RESET; motor fisicamente desconectado para prueba manual
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=0 min_high_us=0 min_low_us=0; muestreo 1ms filtro 5ms
+# SENSOR pulsos=0 flancos=0 descartes=0 huecos=0 periodo_us=0
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=1 min_high_us=2000 min_low_us=14000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=11 flancos=12 descartes=0 huecos=0 periodo_us=718000
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=29 min_high_us=1000 min_low_us=1000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=17 flancos=37 descartes=0 huecos=0 periodo_us=96000
+# ENVIADO SENSORRESET
+# SENSOR_RESET; motor fisicamente desconectado para prueba manual
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=0 min_high_us=0 min_low_us=0; muestreo 1ms filtro 5ms
+# SENSOR pulsos=0 flancos=0 descartes=0 huecos=0 periodo_us=0
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=4 min_high_us=2000 min_low_us=2000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=10 flancos=14 descartes=0 huecos=0 periodo_us=85000
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=4 min_high_us=2000 min_low_us=2000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=17 flancos=21 descartes=0 huecos=0 periodo_us=133000
+# ENVIADO SENSORRESET
+# SENSOR_RESET; motor fisicamente desconectado para prueba manual
+# ENVIADO SENSORRESET
+# SENSOR_RESET; motor fisicamente desconectado para prueba manual
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=0 min_high_us=0 min_low_us=0; muestreo 1ms filtro 5ms
+# SENSOR pulsos=0 flancos=0 descartes=0 huecos=0 periodo_us=0
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=7 min_high_us=1000 min_low_us=1000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=10 flancos=15 descartes=0 huecos=0 periodo_us=277000
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=9 min_high_us=1000 min_low_us=1000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=17 flancos=24 descartes=0 huecos=0 periodo_us=109000
+# ENVIADO SENSORRESET
+# SENSOR_RESET; motor fisicamente desconectado para prueba manual
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=2 min_high_us=22000 min_low_us=3000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=18 flancos=20 descartes=0 huecos=0 periodo_us=94000
+# ENVIADO SENSORRESET
+# SENSOR_RESET; motor fisicamente desconectado para prueba manual
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=8 min_high_us=1000 min_low_us=1000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=21 flancos=29 descartes=0 huecos=0 periodo_us=165000
+# ENVIADO SENSORRESET
+# SENSOR_RESET; motor fisicamente desconectado para prueba manual
+# ENVIADO SENSOR?
+# SENSOR_ANCHOS cortos=4 min_high_us=6000 min_low_us=1000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=18 flancos=22 descartes=0 huecos=0 periodo_us=129000
+
+# CAPTURA_INCOMPLETA

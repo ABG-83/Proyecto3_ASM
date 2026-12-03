@@ -1,0 +1,49 @@
+{
+  "K": 4.668753414426322,
+  "tau": 0.04710572898526762,
+  "tau_a": 0.0,
+  "L": 0.6549490992198449,
+  "polos_rad_s": [
+    -21.22884034578366
+  ],
+  "ceros_rad_s": [],
+  "deriva_rad_s2": 0.28184505590863196,
+  "rmse_ajuste_rad_s": 0.6128075788801206,
+  "condicion_jacobiano_escalado": 27.697057664891425,
+  "intervalos_completos": [
+    {
+      "antes": 19,
+      "despues": 7
+    },
+    {
+      "antes": 19,
+      "despues": 6
+    }
+  ],
+  "intervalo_mediano_sensor_s": 0.10299999999999998,
+  "niveles": [
+    {
+      "u": 0.25,
+      "perdida_estimada_rad_s": 2.1909739840291373
+    },
+    {
+      "u": 0.5,
+      "perdida_estimada_rad_s": 1.729149096564495
+    }
+  ],
+  "condiciones": {
+    "w_objetivo_rpm": 100.0,
+    "u_min": 0.25,
+    "u_max": 0.5,
+    "archivos": [
+      "identificacion/v36_sosten_u025_20261202_200153.csv",
+      "identificacion/v36_sosten_u050_r2_20261202_201425.csv"
+    ],
+    "motor_durante_frenado": "sostenido con PWM 110",
+    "pwm_durante_frenado": 110,
+    "ppr": 8,
+    "ts_ms": 20,
+    "w_inicial_media_rad_s": 7.618035458717366,
+    "validado": false
+  }
+}

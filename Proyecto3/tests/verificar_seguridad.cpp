@@ -1,0 +1,68 @@
+#include <iostream>
+#include <stdexcept>
+#include "Banco.h"
+void require(bool ok,const char *name){if(!ok)throw std::runtime_error(name);}
+void prepare(Mode m=Mode::PILOTO){
+  fakeNow=1000000;actions.clear();logs.clear();failChannel=-1;logQueue=xQueueCreate(1,1);
+  ready=true;state=State::ACTIVE;mode=m;stateSince=millis();runSince=0;runSinceUs=0;
+  motorPwm=110;pilotPwm=kickPwm=110;motorSinceUs=100000;
+  holdRun=true;holdMode=true;servoOn=true;freeUs=1200;onsetUs=1240;contactUs=1350;
+  ppr=8;brakeMs=1000;u=.25f;pidLastPulse=pilotLastPulse=1;pilotLastGap=0;
+  pidUpdates=pidCycles=0;holdSkipped=0;activeSinceUs=pidStartUs=900000;
+  wHeld=pidStartW=7.0f;wHeldAt=900000;holdRejected=0;
+  pid.kp=.1f;pid.ki=pid.kd=0;pid.umax=.75f;pid.reset(wHeld);
+  sensor=SensorData{};sensor.hasPulse=sensor.hasPeriod=true;sensor.period=100000;sensor.last=900000;sensor.count=1;
+}
+void stopped(const char *name){require(motorPwm==0 && (state==State::RELEASE||state==State::IDLE),name);}
+void reason(const char *text){require(std::any_of(logs.begin(),logs.end(),[&](const std::string &l){return l.find(text)!=std::string::npos;}),text);}
+int main(){try{
+  require(!holdMode,"sosten0_default");
+  require(!control::selftest(),"selftest");
+  prepare();fakeNow+=1000000;sensor.last=fakeNow;controlTick(.02f,0);stopped("normal_finish");
+  reason("DETENIDO:TIEMPO_FRENO");
+  require(actions.size()>=2&&actions[0]=="motor:0"&&actions[1].find("servo:")==0,"motor_before_release");
+  for(const char *cmd:{"S","R","X","!"}){
+    prepare();char b[4];std::strcpy(b,cmd);command(b);stopped("stop_commands");
+    require(actions.front()=="motor:0","emergency_motor_first");
+  }
+  prepare();failChannel=2;require(!setServo(1305),"servo_failure_result");require(motorPwm==0&&!ready,"servo_failure_cuts_motor");
+  prepare();failChannel=0;normalStop("TEST");stopped("motor_pwm_failure");require(!ready,"motor_pwm_failure_latches");
+  prepare();fakeNow+=3000000;sensor.last=fakeNow;brakeMs=6000;
+  controlTick(.02f,0);stopped("held_time_ceiling");reason("DETENIDO:TIEMPO_FRENO");
+  prepare();runSince=millis()-15000;controlTick(.02f,0);stopped("global_time_limit");reason("DETENIDO:TIEMPO_TOTAL_15S");
+  prepare();lastTick=fakeNow-100001;nextTick=fakeNow;loop();stopped("control_lateness");reason("ATRASO_CONTROL_MAYOR100MS");
+  prepare();Serial.input="BAD!";char buffer[64]={};uint8_t length=0;bool discard=false;
+  readPort(Serial,buffer,length,discard);require(state==State::IDLE&&motorPwm==0,"immediate_emergency_partial_command");
+  for(Mode m:{Mode::PILOTO,Mode::PID}){
+    prepare(m);sensor.hasPulse=sensor.hasPeriod=false;controlTick(.02f,0);stopped("sensor_loss_without_hasPulse");reason("DETENIDO:SIN_PULSOS_CON_MOTOR");
+    prepare(m);sensor.period=60000;controlTick(.02f,0);stopped("overspeed");reason("DETENIDO:LIMITE_RPM_SUPERADO");
+    prepare(m);sensor.period=260000;controlTick(.02f,0);stopped("low_speed_blockage");reason("DETENIDO:BAJA_VELOCIDAD_POSIBLE_BLOQUEO");
+    prepare(m);sensor.gaps=1;controlTick(.02f,0);stopped("sensor_gap");reason("DETENIDO:HUECO_SENSOR_CON_MOTOR_ACTIVO");
+    prepare(m);sensor.rejected=1;controlTick(.02f,0);stopped("rejected_pulse");reason("DETENIDO:PULSO_RECHAZADO_CON_MOTOR_ACTIVO");
+    prepare(m);sensor.period=0;controlTick(.02f,0);stopped("invalid_period");reason("DETENIDO:MEDICION_INVALIDA_CON_MOTOR");
+    prepare(m);sensor.count+=2;controlTick(.02f,0);stopped("unprocessed_pulses");reason("DETENIDO:PULSOS_NO_PROCESADOS_CON_MOTOR_ACTIVO");
+  }
+  require(control::pulseDeadline(250000)==750000&&control::pulseDeadline(400000)==800000,"timeout_spacing");
+  require(!control::poweredFault(true,true,250000,749999,999999,false,false,8,true),"timeout_before");
+  require(control::poweredFault(true,true,250000,750000,999999,false,false,8,true),"timeout_at");
+  require(!control::poweredFault(false,false,0,0,799999,false,false,8,false),"startup_before_timeout");
+  require(control::poweredFault(false,false,0,0,800000,false,false,8,false),"startup_at_timeout");
+  prepare();fakeNow=100000;sensor.last=uint32_t(100000-400000);sensor.period=100000;
+  controlTick(.02f,0);stopped("sensor_age_rollover");
+  reason("DETENIDO:SIN_PULSOS_CON_MOTOR");
+  prepare(Mode::PID);controlTick(.02f,0);require(state==State::ACTIVE&&pidCycles==1&&pidUpdates==0&&wHeld==7,"pid_hold_between_marks");
+  prepare(Mode::PID);sensor.count=2;sensor.last=950000;controlTick(.02f,0);require(pidUpdates==0&&wHeld==7&&holdSkipped==1,"cross_state_interval_excluded");
+  prepare(Mode::PID);sensor.count=2;sensor.last=1000000;controlTick(.02f,0);require(pidUpdates==1&&std::fabs(wHeld-7.8539816f)<.0001,"complete_interval_update");
+  require(std::any_of(logs.begin(),logs.end(),[](const std::string &l){return l.find("# PID_CICLO")!=std::string::npos&&l.find("w_usada=")!=std::string::npos;}),"pid_used_speed_logged");
+  prepare();state=State::IDLE;char c[]="PID";command(c);require(state==State::IDLE&&actions.empty(),"unvalidated_pid_locked");
+  prepare();state=State::IDLE;motorPwm=0;freeMs=0;brakeMs=500;
+  start(Mode::PILOTO);require(state==State::SETTLE&&motorPwm==0,"hold_start_pwm110");
+  prepare();state=State::IDLE;motorPwm=0;freeMs=0;brakeMs=500;pilotPwm=90;
+  start(Mode::PILOTO);require(state==State::IDLE&&actions.empty(),"unverified_pwm_locked");
+  control::PID p;p.kp=1;p.ki=1;p.umax=.75f;p.reset(10);
+  for(int i=0;i<100;++i)require(p.step(0,10,.02f)==.75f,"pid_saturation");
+  require(p.integral==0,"pid_antiwindup");require(p.step(0,10,NAN)==0&&p.integral==0,"pid_invalid_dt");
+  require(p.step(0,NAN,.02f)==0&&p.integral==0,"pid_invalid_measurement");
+  prepare();logf("%0600d",0);require(logLost.load()>0&&logs.empty(),"log_truncation_counted");
+  std::cout<<"PASS: motor_before_release stop_commands servo_failure_cuts_motor motor_pwm_failure sensor_loss_without_hasPulse overspeed low_speed_blockage sensor_gap rejected_pulse invalid_period timeout_spacing timeout_before timeout_at pid_hold_between_marks cross_state_interval_excluded complete_interval_update pid_used_speed_logged unvalidated_pid_locked pid_saturation pid_antiwindup pid_invalid_dt\n";
+}catch(const std::exception &e){std::cerr<<"FAIL: "<<e.what()<<'\n';return 1;}}

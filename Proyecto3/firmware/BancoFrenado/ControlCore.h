@@ -3,6 +3,27 @@
 #include <cstdint>
 #include <initializer_list>
 namespace control {
+// At 30 rpm / 8 marks the interval is 250 ms. Three intervals = 750 ms.
+// Hard ceiling 800 ms is a watchdog, never evidence that the wheel stopped.
+inline uint32_t pulseDeadline(uint32_t period) {
+  uint64_t t=uint64_t(period)*3;
+  return uint32_t(t<300000?300000:(t>800000?800000:t));
+}
+inline const char* poweredFault(bool hasPulse,bool hasPeriod,uint32_t period,
+    uint32_t age,uint32_t poweredAge,bool gap,bool rejected,unsigned ppr,bool braking) {
+  if(gap)return "HUECO_SENSOR_CON_MOTOR_ACTIVO";
+  if(rejected)return "PULSO_RECHAZADO_CON_MOTOR_ACTIVO";
+  if(!ppr || (hasPeriod&&!period))return "MEDICION_INVALIDA_CON_MOTOR";
+  if(!hasPulse){if(poweredAge>=800000)return "SIN_PULSOS_CON_MOTOR";}
+  else if(age>=pulseDeadline(period))return "SIN_PULSOS_CON_MOTOR";
+  if(braking&&!hasPeriod)return "MEDICION_INVALIDA_CON_MOTOR";
+  if(hasPeriod){
+    float rpm=60000000.0f/(float(ppr)*period);
+    if(rpm>120)return "LIMITE_RPM_SUPERADO";
+    if(braking&&rpm<30)return "BAJA_VELOCIDAD_POSIBLE_BLOQUEO";
+  }
+  return nullptr;
+}
 inline float clamp(float x,float a,float b) {return x<a?a:(x>b?b:x);}
 inline int pulse(float u,int freeUs,int contactUs) {
   return int(std::lround(freeUs+clamp(u,0,1)*(contactUs-freeUs)));
@@ -63,7 +84,9 @@ struct PID {
   float integral=0,derivative=0,previous=0;
   void reset(float w) {integral=0;derivative=0;previous=w;}
   float step(float ref,float w,float dt) {
-    if(!std::isfinite(ref)||!std::isfinite(w)||dt<=0||dt>.25f)return 0;
+    if(!std::isfinite(ref)||!std::isfinite(w)||!std::isfinite(dt)||dt<=0||dt>.25f ||
+       !std::isfinite(kp)||!std::isfinite(ki)||!std::isfinite(kd)||
+       !std::isfinite(tf)||tf<0||!std::isfinite(umax)||umax<=0||umax>1)return 0;
     float e=w-ref,alpha=tf/(tf+dt);
     derivative=alpha*derivative+(1-alpha)*(w-previous)/dt;previous=w;
     float base=kp*e+kd*derivative;

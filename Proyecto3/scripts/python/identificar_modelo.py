@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 from scipy.optimize import least_squares
 
-from leer_ensayo import leer_ensayo
+from leer_ensayo import leer_ensayo, validar_integridad
 
 AQUI = Path(__file__).resolve().parent
 
@@ -27,11 +27,17 @@ def instante_escalon(muestras, eventos):
         raise ValueError("falta la transición de freno libre a aplicado")
     # El firmware V3.x registra el instante exacto de la orden al servo.
     if "t_pulso" in muestras[0]:
-        for patron in (r"# ESCALON t_us=(\d+)", r"PILOTO_EVENT t_us=(\d+) estado=ACTIVE"):
-            for evento in eventos:
-                encontrado = re.search(patron, evento)
-                if encontrado:
-                    return int(encontrado.group(1)) / 1e6, i0
+        pasos = [re.search(r"# ESCALON t_us=(\d+)", e) for e in eventos]
+        pasos = [p for p in pasos if p]
+        if not pasos:
+            pasos = [re.search(r"PILOTO_EVENT t_us=(\d+) estado=ACTIVE", e) for e in eventos]
+            pasos = [p for p in pasos if p]
+        if len(pasos) != 1:
+            raise ValueError("falta evento de escalon unico")
+        origen = int(pasos[0].group(1)) / 1e6
+        if not muestras[i0-1]["t"] <= origen <= muestras[i0]["t"]:
+            raise ValueError("evento de escalon fuera de la transicion registrada")
+        return origen, i0
     return muestras[i0]["t"], i0
 
 
@@ -43,6 +49,7 @@ def preparar_ensayo(archivo, nivel):
     del escalón, para que el único cambio de entrada sea el freno.
     """
     muestras, eventos = leer_ensayo(archivo)
+    validar_integridad(muestras, eventos)
     if muestras[0]["modo"] != "OA":
         raise ValueError(f"{archivo}: se esperaba un ensayo OA/PILOTO")
     try:
@@ -51,13 +58,21 @@ def preparar_ensayo(archivo, nivel):
         raise ValueError(f"{archivo}: {exc}") from exc
     u = muestras[i0]["u"]
     pwm = muestras[i0]["pwm"]
+    if pwm and any(m.get('ppr') != 8 for m in muestras):
+        raise ValueError('El modelo sostenido requiere PPR8 confirmado en todas las filas')
     if not np.isclose(u, nivel, rtol=0, atol=1e-6):
         raise ValueError(f"{archivo}: el nivel registrado ({u}) difiere de la plantilla ({nivel})")
 
     datos = []
     if "t_pulso" in muestras[0]:
         # Firmware V3.x: cada fila nueva cierra un intervalo [t_pulso - periodo, t_pulso].
+        segmento = muestras[0]["t"]
+        anterior = None
+        pulsos = set()
         for fila in muestras:
+            if anterior and any(fila[k] != anterior[k] for k in ("pwm", "estado", "u")):
+                segmento = fila["t"]
+            anterior = fila
             despues = fila["t"] >= origen
             if despues and (fila["u"] != u or fila["pwm"] != pwm or fila["estado"] != "ACTIVE"):
                 break
@@ -65,6 +80,14 @@ def preparar_ensayo(archivo, nivel):
                 continue
             fin = fila["t_pulso"] - origen
             inicio = fin - fila["periodo_s"]
+            # Timestamp resolution is one microsecond; remove float roundoff at zero.
+            if abs(inicio)<1e-9:inicio=0.0
+            if abs(fin)<1e-9:fin=0.0
+            if fila["t_pulso"] in pulsos:
+                continue
+            pulsos.add(fila["t_pulso"])
+            if inicio < 0 < fin or fila["t_pulso"]-fila["periodo_s"] < segmento-1e-9:
+                continue
             if inicio < -VENTANA_PREVIA_S:
                 continue
             if not despues and (fila["u"] != 0 or fila.get("estado") not in ("WARM", "FREE")):
@@ -148,7 +171,10 @@ def ajustar(ensayos):
         raise ValueError("El ajuste no convergió con los datos disponibles")
     mejor = min(convergentes, key=lambda resultado: resultado.cost)
     k, tau, retardo, pendiente, *bases = map(float, mejor.x)
-    if np.linalg.matrix_rank(mejor.jac) < len(mejor.x):
+    normas = np.linalg.norm(mejor.jac, axis=0)
+    jac = mejor.jac / np.where(normas > 0, normas, 1)
+    condicion = float(np.linalg.cond(jac))
+    if np.linalg.matrix_rank(jac) < len(mejor.x) or not np.isfinite(condicion) or condicion > 1e6:
         raise ValueError("Los ensayos no permiten separar ganancia, dinámica, retardo y deriva")
 
     # Las pérdidas por nivel sirven para revisar la zona muerta y la saturación.
@@ -167,6 +193,8 @@ def ajustar(ensayos):
         "polos_rad_s": [-1 / tau], "ceros_rad_s": [],
         "deriva_rad_s2": pendiente,
         "rmse_ajuste_rad_s": float(np.sqrt(np.mean(mejor.fun**2))),
+        "condicion_jacobiano_escalado": condicion,
+        "intervalos_completos": [dict(antes=int(np.count_nonzero(b<=0)), despues=int(np.count_nonzero(a>=0))) for a,b,_,_ in ensayos],
         "intervalo_mediano_sensor_s": resolucion,
         "niveles": [
             {"u": u, "perdida_estimada_rad_s": float(np.mean(perdidas[u]))}
@@ -190,6 +218,8 @@ def cargar_ensayos(datos, grupo, velocidad):
             nivel = float(fila["u"])
             if nivel == 0:
                 continue
+            if int(fila['ppr']) != 8 or float(fila['ts_ms']) != 20:
+                raise ValueError('La condicion requiere PPR8 y Ts20 ms')
             archivo = (datos / relativa).resolve()
             if not archivo.is_relative_to(raiz) or archivo in archivos:
                 raise ValueError(f"Ruta fuera de {grupo} o duplicada: {relativa}")
@@ -216,6 +246,7 @@ def identificar(datos, velocidad):
         "archivos": archivos,
         "motor_durante_frenado": f"sostenido con PWM {pwm}" if pwm else "apagado",
         "pwm_durante_frenado": pwm,
+        "ppr": 8, "ts_ms": 20,
         "w_inicial_media_rad_s": modelo.pop("w_inicial_media_rad_s"),
         "validado": False,
     }

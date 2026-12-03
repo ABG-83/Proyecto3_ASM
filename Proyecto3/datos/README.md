@@ -96,3 +96,18 @@ original. El informe incluye velocidad medida y predicha, RMSE y MAE por
 ensayo y RMSE conjunto. Los tiempos de las series son los puntos medios
 de los intervalos del sensor, relativos a la aplicación del freno.
 Revisar las series y sus errores antes de declarar válido el modelo.
+
+## Candidato V3.6 de seguridad y validación
+
+Antes de ajustar, ejecutar `scripts/python/auditar_captura.py ARCHIVO.csv`.
+Se conservan todos los originales CSV/TXT. Encabezado recuperado no significa
+captura reconstruida: se exigen INICIO, ESCALON, FIN, secuencias completas y
+ausencia de fallos. Las cotas de velocidad no cuentan como observaciones nuevas.
+Identificación y validación deben tener exactamente el mismo PWM sostenido;
+usar nombres de modelo e informe que incluyan PWM y condición. El ajuste informa
+intervalos completos y condición del Jacobiano escalado; las métricas no
+autorizan ganancias. El diseño solo produce candidatos de simulación y PID
+físico permanece bloqueado. El procedimiento vigente es
+[Procedimiento_V36.md](../documentacion/ensayos/Procedimiento_V36.md).
+`comprobar_piloto.py` y `ajustar_pulsos.py` conservan su finalidad histórica de
+motor cortado; no aceptan ni validan el protocolo sostenido actual.

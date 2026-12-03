@@ -56,7 +56,7 @@ Arduino IDE con el paquete esp32 de Espressif 3.x, placa **ESP32S3 Dev Module** 
 
 **El firmware que corre es `Banco.h` + `ControlCore.h` (V3.6).** `BancoFrenado.ino` solo incluye `Banco.h`. Los archivos `Sensor.h`, `Actuadores.h`, `Ensayos.h`, `Registro.h`, `Referencia.h`, `Control.h` y `Antibloqueo.h` son la plantilla modular inicial y **no se compilan**; el PID que se usa es `control::PID` en `ControlCore.h`.
 
-V3.6 agrega el modo de **motor sostenido** (`SOSTEN1`): el motor queda con PWM constante durante el frenado porque, cortado, la caja reductora detiene la rueda en ~0,15 s. Comandos y pasos en [`documentacion/ensayos/Procedimiento_V36.md`](documentacion/ensayos/Procedimiento_V36.md).
+V3.6 agrega el modo de **motor sostenido** (`SOSTEN1`): el motor queda con PWM constante durante el frenado para obtener más intervalos completos; ~0,15 s al cortar es una estimación del ajuste histórico, no una medición directa de parada. El candidato arranca en SOSTEN0 y mantiene PID físico bloqueado hasta revisión experimental. Comandos y pasos en [`documentacion/ensayos/Procedimiento_V36.md`](documentacion/ensayos/Procedimiento_V36.md).
 
 ## Formato del registro de ensayos
 
@@ -65,10 +65,10 @@ firmware V3.x escribe 23 columnas:
 
 `t_ms,ref,w,e,u,rpm,pulsos,periodo_us,nuevo,edad_ms,valido,cota,pwm,servo_us,estado,modo,huecos,descartes,atraso_us,log_perdido,t_us,edad_us,ppr`
 
-`ref`, `w` y `e = w - ref` en rad/s; `u` entre 0 y 1; `pwm` del motor;
+`ref`, `w` y `e = w - ref` en rad/s; `u` entre 0 y 0.75 en el candidato; `pwm` del motor;
 `nuevo=1` cuando llegó una marca; `cota=1` cuando `w` es solo una cota (marca
 atrasada); `t_us - edad_us` es el instante de la última marca. Las líneas
-`#` son eventos (`# ESCALON`, `# FRENO_SOSTENIDO`, `# PID_ORDEN`, `# FIN`...).
+`#` son eventos (`# ESCALON`, `# FRENO_SOSTENIDO`, `# PID_CICLO`, `# FILA seq=N`, `# FIN`...).
 `leer_ensayo.py` acepta este formato y también el de 8 columnas de `Registro.h`.
 
 Desde `Proyecto3`, con `pyserial` instalado, iniciar la captura con
@@ -79,3 +79,5 @@ scripts de `scripts/python`. La llamada `muestras, eventos = leer_ensayo(archivo
 devuelve las filas con sus tipos numéricos, el campo `t` en segundos y los
 comentarios del registro. El procedimiento de ajuste en Python está en
 [`datos/README.md`](datos/README.md).
+
+La auditoría de una captura V3.6 se ejecuta con `scripts/python/auditar_captura.py`. Las secuencias y el total de filas de FIN detectan pérdidas sin modificar las 23 columnas. Véase [Informe V3.6](documentacion/ensayos/Informe_V36.md) para las condiciones pendientes de la primera prueba física.

@@ -1,0 +1,734 @@
+[
+  {
+    "archivo": "datos/ajuste/brutos/v35_ajuste_p_01.csv",
+    "bytes": 52132,
+    "sha256": "be16544d561d37f1fa83e7982a5d37eccc07d6156c69b99c279dca64ba5c1714",
+    "uso": "evidencia_no_ajustada",
+    "integridad": "rechazada_por_lector_o_integridad",
+    "motivo_integridad": "D:\\Progra\\CentrosDeMesa\\Proyecto3_ASM_entrega\\Proyecto3\\datos\\ajuste\\brutos\\v35_ajuste_p_01.csv, línea 90: modo distinto o tiempo de ensayo fuera de orden"
+  },
+  {
+    "archivo": "datos/ajuste/brutos/v35_ajuste_p_01.txt",
+    "bytes": 66148,
+    "sha256": "33779c11d7cd2745a8f679e17db874b384859c8fbb6a4997503cdd2c381b93f3",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/ajuste/brutos/v35_ajuste_pid_01.csv",
+    "bytes": 45488,
+    "sha256": "3faa2a84050887e553307de736c32b3e8b1d65ae8f637671dc90f01e2a948733",
+    "uso": "evidencia_no_ajustada",
+    "integridad": "rechazada_por_lector_o_integridad",
+    "motivo_integridad": "D:\\Progra\\CentrosDeMesa\\Proyecto3_ASM_entrega\\Proyecto3\\datos\\ajuste\\brutos\\v35_ajuste_pid_01.csv, línea 92: modo distinto o tiempo de ensayo fuera de orden"
+  },
+  {
+    "archivo": "datos/ajuste/brutos/v35_ajuste_pid_01.txt",
+    "bytes": 56078,
+    "sha256": "ce8ae051875ea0677214dd827a6f960b392e74ce97704403d469045191fa5c5f",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/condiciones_ensayos.csv",
+    "bytes": 98,
+    "sha256": "9e98c84c24b47bb53bbbd6b4a89c7641fbc10cbf20be64b9d9c24de77906133f",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/historicos/COAST.csv",
+    "bytes": 14263,
+    "sha256": "31cb4eea4fa17ca252e5249283fdf4abc180e80d5655c45d4682716bda54b073",
+    "uso": "evidencia_no_ajustada",
+    "filas_leidas": 139,
+    "integridad": "rechazada_por_lector_o_integridad",
+    "motivo_integridad": "captura incompleta o multiple: evento de inicio"
+  },
+  {
+    "archivo": "datos/historicos/COAST.txt",
+    "bytes": 15956,
+    "sha256": "6abc2d06c8a08a4455e168daede35acd2b68ee682b1e3174294e229f85b8e076",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/historicos/OA_U025.csv",
+    "bytes": 9905,
+    "sha256": "6d32aef0e7946f79f51760bb8e2bc3ceaa798eb7955eda6811046ea027e933a7",
+    "uso": "evidencia_no_ajustada",
+    "filas_leidas": 95,
+    "integridad": "rechazada_por_lector_o_integridad",
+    "motivo_integridad": "captura incompleta o multiple: evento de inicio"
+  },
+  {
+    "archivo": "datos/historicos/OA_U025.txt",
+    "bytes": 11616,
+    "sha256": "f5cee6a81ffd093bd2f55fa0d28deb51ace743f49262d199804c4520384a6c20",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/historicos/OA_U050.csv",
+    "bytes": 9774,
+    "sha256": "e1708feb0d75b2802548f7d2960892e0f58d0848d2190cda8561246f20858c3d",
+    "uso": "evidencia_no_ajustada",
+    "filas_leidas": 95,
+    "integridad": "rechazada_por_lector_o_integridad",
+    "motivo_integridad": "captura incompleta o multiple: evento de inicio"
+  },
+  {
+    "archivo": "datos/historicos/OA_U050.txt",
+    "bytes": 11605,
+    "sha256": "41d9c6c32e461995bb3fda8f9fe6996a8d1e42ea5f072f5d0b7b14d220eee906",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/historicos/OA_U075.csv",
+    "bytes": 9862,
+    "sha256": "2952be2811f80356860d38ce19af7015efe5cba2312e64f6d383a68129dc97bc",
+    "uso": "evidencia_no_ajustada",
+    "filas_leidas": 95,
+    "integridad": "sin_fallos_del_validador; inclusión depende del manifest"
+  },
+  {
+    "archivo": "datos/historicos/OA_U075.txt",
+    "bytes": 11820,
+    "sha256": "7de6108e30e71dc4c7ff2100d765df586934aa28f137cef9ac8b0dfb8a6803d3",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/historicos/PILOTO_V32.csv",
+    "bytes": 12343,
+    "sha256": "9be378b44a3650312bec5b8af2ca28d1130a73fd98d750743cffc71313db6ea0",
+    "uso": "evidencia_no_ajustada",
+    "filas_leidas": 119,
+    "integridad": "rechazada_por_lector_o_integridad",
+    "motivo_integridad": "captura incompleta o multiple: evento de inicio"
+  },
+  {
+    "archivo": "datos/historicos/PILOTO_V32.txt",
+    "bytes": 14110,
+    "sha256": "e8285cd1e250cfada32b9db4d3d6fae9b11b7f27bc1e8e196f7553088985a6d3",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/historicos/TESTMOTOR.csv",
+    "bytes": 9600,
+    "sha256": "ff61bd90def157724661a0e319102e869b7a158b1520a7aae50305f8fcd3ba0b",
+    "uso": "evidencia_no_ajustada",
+    "filas_leidas": 89,
+    "integridad": "sin_fallos_del_validador; inclusión depende del manifest"
+  },
+  {
+    "archivo": "datos/historicos/TESTMOTOR.txt",
+    "bytes": 11546,
+    "sha256": "a8f64ecf8e4722b5e39d981f921837cd912115a1ce4a1cbc18666cfa6af69148",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/historicos/Texto pegado(20261129-020853).txt",
+    "bytes": 19302,
+    "sha256": "549eed68cd2d9ea938781891442c8ee660ac3a803085765807901c7e38063cf6",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/historicos/Texto pegado(20261129-021020).txt",
+    "bytes": 29368,
+    "sha256": "c2dcb9d781a7db82299424727d7d6dd4fabe6f766af9f0d1690c58766e4a7d46",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/historicos/Texto pegado(20261129-021154).txt",
+    "bytes": 15310,
+    "sha256": "f3c95f112488d42c3f08a0659e29955477b8eadf0f9e7e96716a16cc0a6183a7",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/historicos/Texto pegado(20261129-021422).txt",
+    "bytes": 42871,
+    "sha256": "cb80010687a3188742335fb538fd46f41f91a35a6abaffc4d86b54461301e268",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/historicos/Texto pegado(20261129-021647).txt",
+    "bytes": 13034,
+    "sha256": "423399edce6100e87525bdc850f29c995ff87b9a0454ac1ac1eebb4c8470ca84",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/historicos/Texto pegado(20261129-021852).txt",
+    "bytes": 14751,
+    "sha256": "23bf7465e104e1682c1db23a671ab62b3aacc96c6da2e4c2c954efb73c10dfa8",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/historicos/Texto pegado(20261129-022405).txt",
+    "bytes": 34040,
+    "sha256": "6acadfbcb556adc2ee604885c1972533b6be76cb39b336db58fd351e9e3c6106",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/historicos/Texto pegado(20261129-022555).txt",
+    "bytes": 21480,
+    "sha256": "907952c705698780636594cb44d83710640abef4f99ada50ef8f2e0daba34a7d",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/historicos/Texto pegado(20261129-022701).txt",
+    "bytes": 15528,
+    "sha256": "792b0c9bed6785d7c5f4a3fa47505854c16dbb63091c9b43cb4734dc7ad7f5c3",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/historicos/Texto pegado(20261129-023212).txt",
+    "bytes": 21497,
+    "sha256": "2cc55531017ead3e924ce43b323e1ea9379ef466cf87eb8b522b1e0d8134e9bb",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/historicos/Texto pegado(20261129-023426).txt",
+    "bytes": 20872,
+    "sha256": "3832642c824bdf6d2802a00e4e3fa32fcc431724b0eb47f291005dd479ac318d",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/historicos/Texto pegado(20261129-023548).txt",
+    "bytes": 21706,
+    "sha256": "f8034d9bd2dc910c45cd3ddbe97a4a804273796ff6f82905f998e5244dc71a2b",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/historicos/Texto pegado(20261129-024639).txt",
+    "bytes": 20690,
+    "sha256": "52fd4c804e8df8a933037cc3460ec4f46f3f961fd29965592c463c84ee26e931",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/historicos/Texto pegado(20261129-024913).txt",
+    "bytes": 14575,
+    "sha256": "6a1bdfb96412484bcbfd90cdd5805e9894f6c5a8231d0fb9660b64c72a9c1186",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/historicos/Texto pegado(20261129-025036).txt",
+    "bytes": 13193,
+    "sha256": "483777239bd25ca02f7cfe6009849bb00955da9891da8a1abdfc0c8ee3332561",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/historicos/Texto pegado(20261130-232608).txt",
+    "bytes": 17343,
+    "sha256": "1bd2803f0f33a71b73099582d1ce72cc588ed171eb900af538e9cbeef8426341",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/historicos/Texto pegado(20261201-001529).txt",
+    "bytes": 42703,
+    "sha256": "816e666c1be50de75ead5b7573b5eb247da773df8ee7b7b1cedc8c4322164455",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/historicos/Texto pegado(20261201-012629).txt",
+    "bytes": 26392,
+    "sha256": "04bc10dff8a219e90ead306ac6371e57255033bd2125fef9623a9413377dcc81",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/historicos/Texto pegado(20261201-042406).txt",
+    "bytes": 11546,
+    "sha256": "a8f64ecf8e4722b5e39d981f921837cd912115a1ce4a1cbc18666cfa6af69148",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/historicos/Texto pegado(20261201-042612).txt",
+    "bytes": 15956,
+    "sha256": "6abc2d06c8a08a4455e168daede35acd2b68ee682b1e3174294e229f85b8e076",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/historicos/Texto pegado(20261201-042803).txt",
+    "bytes": 14110,
+    "sha256": "e8285cd1e250cfada32b9db4d3d6fae9b11b7f27bc1e8e196f7553088985a6d3",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/historicos/Texto pegado(20261201-044022).txt",
+    "bytes": 11605,
+    "sha256": "41d9c6c32e461995bb3fda8f9fe6996a8d1e42ea5f072f5d0b7b14d220eee906",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/historicos/Texto pegado(20261201-045138).txt",
+    "bytes": 11616,
+    "sha256": "f5cee6a81ffd093bd2f55fa0d28deb51ace743f49262d199804c4520384a6c20",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/historicos/Texto pegado(20261201-045329).txt",
+    "bytes": 11820,
+    "sha256": "7de6108e30e71dc4c7ff2100d765df586934aa28f137cef9ac8b0dfb8a6803d3",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/identificacion_preliminar_v36/v36_sosten_u025_20261202_200153.csv",
+    "bytes": 13663,
+    "sha256": "132bd2a0919c19ead44851afa06aaccfb167ffc9e638ad39e320449576db8097",
+    "uso": "evidencia_no_ajustada",
+    "filas_leidas": 99,
+    "integridad": "sin_fallos_del_validador; inclusión depende del manifest"
+  },
+  {
+    "archivo": "datos/identificacion_preliminar_v36/v36_sosten_u025_20261202_200153.txt",
+    "bytes": 15134,
+    "sha256": "73b1c978ce9c63a8f8af9cdb4b0264e59892b64bd207e602d420d445049558cd",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/identificacion_preliminar_v36/v36_sosten_u050_r2_20261202_201425.csv",
+    "bytes": 13771,
+    "sha256": "fdb172e64b8d801c01938a0cfa7d04bb9755e6d2965320f1f310f111c81d1044",
+    "uso": "evidencia_no_ajustada",
+    "filas_leidas": 100,
+    "integridad": "sin_fallos_del_validador; inclusión depende del manifest"
+  },
+  {
+    "archivo": "datos/identificacion_preliminar_v36/v36_sosten_u050_r2_20261202_201425.txt",
+    "bytes": 14520,
+    "sha256": "d48bf7d6cbf7611cb08c8a5243b696160bf7b2ec849b6e61b623d3d26a580712",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/inventario.csv",
+    "bytes": 2484,
+    "sha256": "1923761c4218cda29de9e4ea547f65d5e7ca5cf44d37274d3d7a029159912149",
+    "uso": "evidencia_no_ajustada",
+    "integridad": "rechazada_por_lector_o_integridad",
+    "motivo_integridad": "D:\\Progra\\CentrosDeMesa\\Proyecto3_ASM_entrega\\Proyecto3\\datos\\inventario.csv, línea 1: encabezado incompatible (ni Registro.h ni firmware V3.x)"
+  },
+  {
+    "archivo": "datos/modelado_v36/condiciones_ensayos.csv",
+    "bytes": 300,
+    "sha256": "b51213ec316d725b28c7cc89944679d24fa867e8c52e280beb5f54b7340c4f42",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/modelado_v36/identificacion/v36_sosten_u025_20261202_200153.csv",
+    "bytes": 13663,
+    "sha256": "132bd2a0919c19ead44851afa06aaccfb167ffc9e638ad39e320449576db8097",
+    "uso": "seleccion_explicita_manifest",
+    "filas_leidas": 99,
+    "integridad": "sin_fallos_del_validador; inclusión depende del manifest"
+  },
+  {
+    "archivo": "datos/modelado_v36/identificacion/v36_sosten_u025_20261202_200153.txt",
+    "bytes": 15134,
+    "sha256": "73b1c978ce9c63a8f8af9cdb4b0264e59892b64bd207e602d420d445049558cd",
+    "uso": "seleccion_explicita_manifest"
+  },
+  {
+    "archivo": "datos/modelado_v36/identificacion/v36_sosten_u050_r2_20261202_201425.csv",
+    "bytes": 13771,
+    "sha256": "fdb172e64b8d801c01938a0cfa7d04bb9755e6d2965320f1f310f111c81d1044",
+    "uso": "seleccion_explicita_manifest",
+    "filas_leidas": 100,
+    "integridad": "sin_fallos_del_validador; inclusión depende del manifest"
+  },
+  {
+    "archivo": "datos/modelado_v36/identificacion/v36_sosten_u050_r2_20261202_201425.txt",
+    "bytes": 14520,
+    "sha256": "d48bf7d6cbf7611cb08c8a5243b696160bf7b2ec849b6e61b623d3d26a580712",
+    "uso": "seleccion_explicita_manifest"
+  },
+  {
+    "archivo": "datos/modelado_v36/modelo_preliminar.json",
+    "bytes": 1146,
+    "sha256": "c9bd48cc8cc393016a3fdb8bad7d9ff9f6faf09cfdc4c6c314f861eb1577ecfd",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/modelado_v36/validacion/v36_sosten_u025_r2_20261202_200522.csv",
+    "bytes": 13623,
+    "sha256": "bc3fd0565cb8d8c0dfa7e3ef8d8539651c7e421976e1c8ced733fbb0695d4780",
+    "uso": "seleccion_explicita_manifest",
+    "filas_leidas": 99,
+    "integridad": "sin_fallos_del_validador; inclusión depende del manifest"
+  },
+  {
+    "archivo": "datos/modelado_v36/validacion/v36_sosten_u025_r2_20261202_200522.txt",
+    "bytes": 18319,
+    "sha256": "279abc4a3ede3b7bffbadd8ceb963935a473d771320b0494c5d94ccf9f385b69",
+    "uso": "seleccion_explicita_manifest"
+  },
+  {
+    "archivo": "datos/modelado_v36/validacion/v36_sosten_u050_r3_20261202_201703.csv",
+    "bytes": 14026,
+    "sha256": "5de08c84eaf5a5918a67b8ea8bb424f40d3b41b7303c3181f85532b88dc4423c",
+    "uso": "seleccion_explicita_manifest",
+    "filas_leidas": 102,
+    "integridad": "sin_fallos_del_validador; inclusión depende del manifest"
+  },
+  {
+    "archivo": "datos/modelado_v36/validacion/v36_sosten_u050_r3_20261202_201703.txt",
+    "bytes": 15501,
+    "sha256": "35aa5775c0b28d9e10c3c3967dd8d76274dc881968fe21c75620137a88f0e47f",
+    "uso": "seleccion_explicita_manifest"
+  },
+  {
+    "archivo": "datos/modelado_v36/validacion_preliminar.json",
+    "bytes": 2027,
+    "sha256": "2c78648c9c94f77f4e141d6d6570d5e129e53a5daeea4de69226cfdd6de971e7",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/resumen_reciente.csv",
+    "bytes": 597,
+    "sha256": "6dae1cb2ee35624edd3f30ee8a85c60f7bef05980b008d9a0785a792932376d0",
+    "uso": "evidencia_no_ajustada",
+    "integridad": "rechazada_por_lector_o_integridad",
+    "motivo_integridad": "D:\\Progra\\CentrosDeMesa\\Proyecto3_ASM_entrega\\Proyecto3\\datos\\resumen_reciente.csv, línea 1: encabezado incompatible (ni Registro.h ni firmware V3.x)"
+  },
+  {
+    "archivo": "datos/validacion_preliminar_v36/v36_sosten_u025_r2_20261202_200522.csv",
+    "bytes": 13623,
+    "sha256": "bc3fd0565cb8d8c0dfa7e3ef8d8539651c7e421976e1c8ced733fbb0695d4780",
+    "uso": "evidencia_no_ajustada",
+    "filas_leidas": 99,
+    "integridad": "sin_fallos_del_validador; inclusión depende del manifest"
+  },
+  {
+    "archivo": "datos/validacion_preliminar_v36/v36_sosten_u025_r2_20261202_200522.txt",
+    "bytes": 18319,
+    "sha256": "279abc4a3ede3b7bffbadd8ceb963935a473d771320b0494c5d94ccf9f385b69",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/validacion_preliminar_v36/v36_sosten_u050_r3_20261202_201703.csv",
+    "bytes": 14026,
+    "sha256": "5de08c84eaf5a5918a67b8ea8bb424f40d3b41b7303c3181f85532b88dc4423c",
+    "uso": "evidencia_no_ajustada",
+    "filas_leidas": 102,
+    "integridad": "sin_fallos_del_validador; inclusión depende del manifest"
+  },
+  {
+    "archivo": "datos/validacion_preliminar_v36/v36_sosten_u050_r3_20261202_201703.txt",
+    "bytes": 15501,
+    "sha256": "35aa5775c0b28d9e10c3c3967dd8d76274dc881968fe21c75620137a88f0e47f",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/sensor_manual_20261202_01_estado.json",
+    "bytes": 2031,
+    "sha256": "b0f08fcc0f83575fc49e4d0879abf190f9d62b4b1c880fb7f7cc68820c394d8f",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/sensor_manual_20261202_01_lecturas.csv",
+    "bytes": 379,
+    "sha256": "898d0fdfeedcf33ff7f30009c3d36b1caa2c830fe25ab52088263b9c27806b18",
+    "uso": "evidencia_no_ajustada",
+    "integridad": "rechazada_por_lector_o_integridad",
+    "motivo_integridad": "D:\\Progra\\CentrosDeMesa\\Proyecto3_ASM_entrega\\Proyecto3\\datos\\validacion_seguridad\\sensor_manual_20261202_01_lecturas.csv, línea 1: encabezado incompatible (ni Registro.h ni firmware V3.x)"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/sensor_manual_20261202_01_serie.txt",
+    "bytes": 4946,
+    "sha256": "a347993902f15592527ff73aa43a4c293a36b4c63a1ae0fb1daa79823b4a75a4",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/testmotor_pwm110_sosten0_20261202_01.csv",
+    "bytes": 13745,
+    "sha256": "d87cb05984fb1a346a5cb0d0d082fdd7e3bc123e7368661c107e880282319454",
+    "uso": "evidencia_no_ajustada",
+    "filas_leidas": 37,
+    "integridad": "rechazada_por_lector_o_integridad",
+    "motivo_integridad": "captura incompleta o multiple: evento de inicio"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/testmotor_pwm110_sosten0_20261202_01.txt",
+    "bytes": 13470,
+    "sha256": "03db82ddf73b9b5dc3fd226a577e7b6712dc980b9f534455ecdb646c6e4508d4",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/testmotor_pwm110_sosten0_20261202_01_resultado.json",
+    "bytes": 4505,
+    "sha256": "6a0bb5c15d290e90568e236d710d5082b435690fbf06a7237cc0ccdca53e0003",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_sensor_01.csv",
+    "bytes": 1802,
+    "sha256": "6ae7e576c7e6ecd74270ceb91cefe324edb9f1f622d635832ec215d486091bfc",
+    "uso": "evidencia_no_ajustada",
+    "filas_leidas": 12,
+    "integridad": "rechazada_por_lector_o_integridad",
+    "motivo_integridad": "captura incompleta o multiple: evento de inicio"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_sensor_01.txt",
+    "bytes": 1602,
+    "sha256": "a048e39e094350a21da35a61fe4e2d47c0163cc52a1bdb5de8987ff13f22f369",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_sensor_03.csv",
+    "bytes": 2331,
+    "sha256": "dedaa018f73d34c539b419d9337c4a4e0aa7734d40f8ffa352cf611aa43b4f8f",
+    "uso": "evidencia_no_ajustada",
+    "integridad": "rechazada_por_lector_o_integridad",
+    "motivo_integridad": "D:\\Progra\\CentrosDeMesa\\Proyecto3_ASM_entrega\\Proyecto3\\datos\\validacion_seguridad\\v36_sensor_03.csv: no contiene muestras de un ensayo"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_sensor_03.txt",
+    "bytes": 2758,
+    "sha256": "d61b98a0091b24584f110c8978cfcbbec1d0ca4ba0500a197b47f2d7deaa797c",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_sosten_u025_01.csv",
+    "bytes": 16540,
+    "sha256": "566809c5b685b72874545c2f0c27fb4ceab25429c37f19993adb36ab19a2b483",
+    "uso": "evidencia_no_ajustada",
+    "filas_leidas": 94,
+    "integridad": "rechazada_por_lector_o_integridad",
+    "motivo_integridad": "captura con fallo: # LOG_USB_PERDIDO total=122"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_sosten_u025_01.txt",
+    "bytes": 16932,
+    "sha256": "c8111ace894778312f4f02359a389ff41ecf3b6e540b4650ae31d24b0d0c611b",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_sosten_u025_02.csv",
+    "bytes": 5340,
+    "sha256": "c68d49db667468e7eca155ffa352eb4ada336f64d78c4f99bb9a53678daab594",
+    "uso": "evidencia_no_ajustada",
+    "filas_leidas": 1,
+    "integridad": "rechazada_por_lector_o_integridad",
+    "motivo_integridad": "perdida o desorden de filas del registro por secuencia"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_sosten_u025_02.txt",
+    "bytes": 5616,
+    "sha256": "991492a9c4de1c772e82ed5802369221c97c19a3f361a05083aa4200fb3fffa3",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_sosten_u025_03.csv",
+    "bytes": 5740,
+    "sha256": "82ed058c00744173fb35356fdb465dd6b3f898887089412465bc7c8a1da11c12",
+    "uso": "evidencia_no_ajustada",
+    "filas_leidas": 2,
+    "integridad": "rechazada_por_lector_o_integridad",
+    "motivo_integridad": "captura incompleta o multiple: evento de finalizacion"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_sosten_u025_03.txt",
+    "bytes": 5965,
+    "sha256": "e2caf4e30ee8cd990ab8bb5a229b9079abba90780190355dbec55ce256306bf8",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_sosten_u025_20261202_195019.csv",
+    "bytes": 3490,
+    "sha256": "0dad5d2ecb273153a7972ff48e6470c0100cab741345efde9a4d2a1c77e757f5",
+    "uso": "evidencia_no_ajustada",
+    "integridad": "rechazada_por_lector_o_integridad",
+    "motivo_integridad": "D:\\Progra\\CentrosDeMesa\\Proyecto3_ASM_entrega\\Proyecto3\\datos\\validacion_seguridad\\v36_sosten_u025_20261202_195019.csv, línea 21: modo distinto o tiempo de ensayo fuera de orden"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_sosten_u025_20261202_195019.txt",
+    "bytes": 3345,
+    "sha256": "a1ed8e6776d202011a0cd7aa64d828f5b8f18364783b90c13d678f97d70aa51b",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_sosten_u025_20261202_195056.csv",
+    "bytes": 4718,
+    "sha256": "23a499d7003d1a1cb348582e741a817f3508292ddead884715a65a0071323f03",
+    "uso": "evidencia_no_ajustada",
+    "filas_leidas": 2,
+    "integridad": "rechazada_por_lector_o_integridad",
+    "motivo_integridad": "perdida o desorden de filas del registro por secuencia"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_sosten_u025_20261202_195056.txt",
+    "bytes": 4968,
+    "sha256": "7a61f88fa56dae2fa3a5d73533c00d8b68a3b7baaf573af9f159e5b603f8edef",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_sosten_u025_20261202_200153.csv",
+    "bytes": 13663,
+    "sha256": "132bd2a0919c19ead44851afa06aaccfb167ffc9e638ad39e320449576db8097",
+    "uso": "evidencia_no_ajustada",
+    "filas_leidas": 99,
+    "integridad": "sin_fallos_del_validador; inclusión depende del manifest"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_sosten_u025_20261202_200153.txt",
+    "bytes": 15134,
+    "sha256": "73b1c978ce9c63a8f8af9cdb4b0264e59892b64bd207e602d420d445049558cd",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_sosten_u025_r2_20261202_200522.csv",
+    "bytes": 13623,
+    "sha256": "bc3fd0565cb8d8c0dfa7e3ef8d8539651c7e421976e1c8ced733fbb0695d4780",
+    "uso": "evidencia_no_ajustada",
+    "filas_leidas": 99,
+    "integridad": "sin_fallos_del_validador; inclusión depende del manifest"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_sosten_u025_r2_20261202_200522.txt",
+    "bytes": 18319,
+    "sha256": "279abc4a3ede3b7bffbadd8ceb963935a473d771320b0494c5d94ccf9f385b69",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_sosten_u050_r1_20261202_200822.csv",
+    "bytes": 13281,
+    "sha256": "1805c592417849f2f00de773b29bae4e098d140892518fec649306c38ee763c9",
+    "uso": "evidencia_no_ajustada",
+    "filas_leidas": 96,
+    "integridad": "rechazada_por_lector_o_integridad",
+    "motivo_integridad": "captura abortada: # DETENIDO:SIN_PULSOS_CON_MOTOR"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_sosten_u050_r1_20261202_200822.txt",
+    "bytes": 16407,
+    "sha256": "596b9f1bbfbc3a33938e585e35fc9c0b2bc188302a4b4b58675c8343f9766881",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_sosten_u050_r2_20261202_201330.csv",
+    "bytes": 12725,
+    "sha256": "0198c74292448367a11b101013ceef6ac70259b2275b964741f474e708b13dab",
+    "uso": "evidencia_no_ajustada",
+    "filas_leidas": 91,
+    "integridad": "rechazada_por_lector_o_integridad",
+    "motivo_integridad": "captura abortada: # DETENIDO:SIN_PULSOS_CON_MOTOR"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_sosten_u050_r2_20261202_201330.txt",
+    "bytes": 14095,
+    "sha256": "67a0a9e0c6f309250b7bcd61cee293bcb84e1b41d4beb0c84e97c5136c282d4a",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_sosten_u050_r2_20261202_201425.csv",
+    "bytes": 13771,
+    "sha256": "fdb172e64b8d801c01938a0cfa7d04bb9755e6d2965320f1f310f111c81d1044",
+    "uso": "evidencia_no_ajustada",
+    "filas_leidas": 100,
+    "integridad": "sin_fallos_del_validador; inclusión depende del manifest"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_sosten_u050_r2_20261202_201425.txt",
+    "bytes": 14520,
+    "sha256": "d48bf7d6cbf7611cb08c8a5243b696160bf7b2ec849b6e61b623d3d26a580712",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_sosten_u050_r3_20261202_201703.csv",
+    "bytes": 14026,
+    "sha256": "5de08c84eaf5a5918a67b8ea8bb424f40d3b41b7303c3181f85532b88dc4423c",
+    "uso": "evidencia_no_ajustada",
+    "filas_leidas": 102,
+    "integridad": "sin_fallos_del_validador; inclusión depende del manifest"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_sosten_u050_r3_20261202_201703.txt",
+    "bytes": 15501,
+    "sha256": "35aa5775c0b28d9e10c3c3967dd8d76274dc881968fe21c75620137a88f0e47f",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_testmotor_01.csv",
+    "bytes": 12327,
+    "sha256": "46bbcb5ed9c8f4f59456432aa3d6c90a9007bda6caadfe1055b11df273a8216d",
+    "uso": "evidencia_no_ajustada",
+    "filas_leidas": 78,
+    "integridad": "rechazada_por_lector_o_integridad",
+    "motivo_integridad": "captura incompleta o multiple: evento de inicio"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_testmotor_01.txt",
+    "bytes": 12407,
+    "sha256": "7d0a95fc8beaa84983b5376baff80f0dce69d7e9dfdb271f03dcd0fc45d26ec9",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_testmotor_02.csv",
+    "bytes": 8766,
+    "sha256": "5be20263aa27cd0b11cfac0d5b5b70526c477045b3f139911ca003617c9bdbba",
+    "uso": "evidencia_no_ajustada",
+    "filas_leidas": 35,
+    "integridad": "rechazada_por_lector_o_integridad",
+    "motivo_integridad": "captura incompleta o multiple: evento de inicio"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_testmotor_02.txt",
+    "bytes": 9249,
+    "sha256": "1ad05cd5dd2006dcf7c8f3943caef8b33b03e59d3ce16838984e192e7272cee7",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_testmotor_03.csv",
+    "bytes": 5742,
+    "sha256": "fbdac9efe3a448eb0fbb1d8bcca2304e2abea00b84ed38dc4513cb4827e5e7bb",
+    "uso": "evidencia_no_ajustada",
+    "filas_leidas": 35,
+    "integridad": "rechazada_por_lector_o_integridad",
+    "motivo_integridad": "captura incompleta o multiple: evento de inicio"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_testmotor_03.txt",
+    "bytes": 6025,
+    "sha256": "a492a891ef7f0f0bdf5758441f6ec9bc54b030ea0546f22edeb638fe0c4b6a4a",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_testmotor_04.csv",
+    "bytes": 8584,
+    "sha256": "fe85cf96d94bb7de5f98ef24164d4009c2e1e6ddb80ad10ee5d85a4d10a75a1f",
+    "uso": "evidencia_no_ajustada",
+    "filas_leidas": 33,
+    "integridad": "rechazada_por_lector_o_integridad",
+    "motivo_integridad": "captura incompleta o multiple: evento de inicio"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_testmotor_04.txt",
+    "bytes": 9066,
+    "sha256": "7aff0a418507811507ce7004930fa4236d11164b0a5e96980a84b3ff0e195f65",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_testmotor_05.csv",
+    "bytes": 3457,
+    "sha256": "5a0c0d68c1263fbbee4b446573a6bab0d69796c62db745e7f8bfd115ca364c78",
+    "uso": "evidencia_no_ajustada",
+    "filas_leidas": 4,
+    "integridad": "rechazada_por_lector_o_integridad",
+    "motivo_integridad": "perdida o desorden de filas del registro por secuencia"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_testmotor_05.txt",
+    "bytes": 3640,
+    "sha256": "3f4dc9fdb70b852b0b7dbf11bad12ef22c227e6f53bb3e179b01d3bacc3b5b80",
+    "uso": "evidencia_no_ajustada"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_testmotor_06.csv",
+    "bytes": 15421,
+    "sha256": "d9dc9ad2655c5f1ab6a23340c4415662bede0a08a576dfd4db25323a3b566dd8",
+    "uso": "evidencia_no_ajustada",
+    "filas_leidas": 86,
+    "integridad": "rechazada_por_lector_o_integridad",
+    "motivo_integridad": "captura con fallo: # LOG_USB_PERDIDO total=82"
+  },
+  {
+    "archivo": "datos/validacion_seguridad/v36_testmotor_06.txt",
+    "bytes": 15790,
+    "sha256": "bdb4a1d0845902770d74604e98fc71d41f7269d8dbefea89f194c6f7741ebb85",
+    "uso": "evidencia_no_ajustada"
+  }
+]

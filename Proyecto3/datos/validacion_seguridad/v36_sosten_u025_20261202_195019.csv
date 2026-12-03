@@ -1,0 +1,61 @@
+# ENCABEZADO_RECUPERADO esquema=23; verificar inicio y fin
+t_ms,ref,w,e,u,rpm,pulsos,periodo_us,nuevo,edad_ms,valido,cota,pwm,servo_us,estado,modo,huecos,descartes,atraso_us,log_perdido,t_us,edad_us,ppr
+117,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1200,RELEASE,PILOTO,0,0,779,0,116877,0,8
+# FILA seq=3
+217,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1200,RELEASE,PILOTO,0,0,779,0,216877,0,8
+# FILA seq=4
+# FILA_INVALIDA 317,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1200,RE
+# LOG_USB_PERDIDO total=174
+# ESTADO V3.5 listo=1 modo=NONE estado=IDLE pwm=0 servo_us=0 libre=1200 contacto=1350 calibrado=1 ppr=8 rpm=0.00 valido=0
+# PILOTO_AJUSTES rpm_obj=100.00 pwm_preparacion=110 libre_ms=0 freno_ms=1000
+# V3.5 auto=1 min_rpm=30 max_rpm=120 inicio_contacto=1240 compensado=1
+# RPM_DIAG estado=IDLE rpm_grupo=0.00 grupo_valido=0 grupos_malos=0
+# INMEDIATO libre0=1 prepos_us=1225 freno_us=1262 U=0.250 opciones_U=0.25/0.50/0.75 PID_exploratorio=0
+# ARRANQUE kick_pwm=110 kick_ms=500 max_pwm_continuo=160 pid_habilitado=0
+# V3.6_SOSTEN modo=1 pwm=110 rampa_s=1.500 wmin_rpm=30.00 umax=0.75
+# AJUSTES kp=0.000000 ki=0.000000 kd=0.000000 ref_rpm=80.00 U=0.250 atrasos=0 max_us=990 log_perdido=0 huecos_sensor=0
+# V3.5_EVENT t_us=59557938 estado=RELEASE pwm=0 u=0.0000
+# EVENT t_ms=59558 estado=RELEASE modo=NONE pwm=0 u=0.0000
+# DETENIDO:USUARIO
+# FILA seq=21
+59577,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1200,RELEASE,NONE,0,0,779,0,59576903,0,8
+# FILA seq=22
+59677,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1200,RELEASE,NONE,0,0,779,0,59676877,0,8
+# FILA seq=23
+59777,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1200,RELEASE,NONE,0,0,779,0,59776877,0,8
+# FILA seq=24
+59877,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1200,RELEASE,NONE,0,0,779,0,59876877,0,8
+# FILA seq=25
+59977,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1200,RELEASE,NONE,0,0,779,0,59976877,0,8
+# FILA seq=26
+60077,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1200,RELEASE,NONE,0,0,779,0,60076877,0,8
+# FILA seq=27
+60177,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1200,RELEASE,NONE,0,0,779,0,60176877,0,8
+# FILA seq=28
+60277,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1200,RELEASE,NONE,0,0,779,0,60276877,0,8
+# FILA seq=29
+60377,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1200,RELEASE,NONE,0,0,779,0,60376877,0,8
+# FILA seq=30
+60477,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1200,RELEASE,NONE,0,0,779,0,60476877,0,8
+# FILA seq=31
+60577,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1200,RELEASE,NONE,0,0,779,0,60576877,0,8
+# FILA seq=32
+60677,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1200,RELEASE,NONE,0,0,779,0,60676877,0,8
+# FILA seq=33
+60777,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1200,RELEASE,NONE,0,0,779,0,60776877,0,8
+# FILA seq=34
+60877,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1200,RELEASE,NONE,0,0,779,0,60876877,0,8
+# FILA seq=35
+60977,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1200,RELEASE,NONE,0,0,779,0,60976877,0,8
+# FILA seq=36
+61077,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1200,RELEASE,NONE,0,0,779,0,61076877,0,8
+# FILA seq=37
+61177,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1200,RELEASE,NONE,0,0,779,0,61176877,0,8
+# FILA seq=38
+61277,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1200,RELEASE,NONE,0,0,779,0,61276877,0,8
+# FILA seq=39
+61377,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1200,RELEASE,NONE,0,0,779,0,61376877,0,8
+# FILA seq=40
+61477,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1200,RELEASE,NONE,0,0,779,0,61476877,0,8
+# FIN modo=NONE perdidas=0 filas=40
+# CAPTURA_INCOMPLETA falta inicio, fin o trama completa

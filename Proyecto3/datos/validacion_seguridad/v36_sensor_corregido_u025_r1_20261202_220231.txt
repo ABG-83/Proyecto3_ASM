@@ -1,0 +1,27 @@
+# Captura 2026-12-02T22:02:32.336788
+# CAPTURADOR eventos_del_ensayo_en_csv=1
+# ENVIADO SOSTEN1
+# LOG_USB_PERDIDO total=332
+# SOSTEN=1: motor SOSTENIDO con MPWM durante el frenado de PILOTO/OA y PID con LIBRE0
+# ENVIADO LIBRE0
+# LIBRE_MS=0
+# ENVIADO U0.25
+# ESTADO V3.5 listo=1 modo=NONE estado=IDLE pwm=0 servo_us=0 libre=1200 contacto=1350 calibrado=1 ppr=8 rpm=0.00 valido=0
+# PILOTO_AJUSTES rpm_obj=100.00 pwm_preparacion=110 libre_ms=0 freno_ms=1000
+# V3.5 auto=1 min_rpm=30 max_rpm=120 inicio_contacto=1240 compensado=1
+# RPM_DIAG estado=IDLE rpm_grupo=78.74 grupo_valido=1 grupos_malos=0
+# INMEDIATO libre0=1 prepos_us=1225 freno_us=1262 U=0.250 opciones_U=0.25/0.50/0.75 PID_exploratorio=0
+# ARRANQUE kick_pwm=110 kick_ms=500 max_pwm_continuo=160 pid_habilitado=0
+# V3.6_SOSTEN modo=1 pwm=110 rampa_s=1.500 wmin_rpm=30.00 umax=0.75
+# AJUSTES kp=0.000000 ki=0.000000 kd=0.000000 ref_rpm=80.00 U=0.250 atrasos=0 max_us=866 log_perdido=0 huecos_sensor=0
+# ENVIADO ?
+# ESTADO V3.5 listo=1 modo=NONE estado=IDLE pwm=0 servo_us=0 libre=1200 contacto=1350 calibrado=1 ppr=8 rpm=0.00 valido=0
+# PILOTO_AJUSTES rpm_obj=100.00 pwm_preparacion=110 libre_ms=0 freno_ms=1000
+# V3.5 auto=1 min_rpm=30 max_rpm=120 inicio_contacto=1240 compensado=1
+# RPM_DIAG estado=IDLE rpm_grupo=78.74 grupo_valido=1 grupos_malos=0
+# INMEDIATO libre0=1 prepos_us=1225 freno_us=1262 U=0.250 opciones_U=0.25/0.50/0.75 PID_exploratorio=0
+# ARRANQUE kick_pwm=110 kick_ms=500 max_pwm_continuo=160 pid_habilitado=0
+# V3.6_SOSTEN modo=1 pwm=110 rampa_s=1.500 wmin_rpm=30.00 umax=0.75
+# AJUSTES kp=0.000000 ki=0.000000 kd=0.000000 ref_rpm=80.00 U=0.250 atrasos=0 max_us=866 log_perdido=0 huecos_sensor=0
+
+# CAPTURA_INCOMPLETA

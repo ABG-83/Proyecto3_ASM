@@ -1,0 +1,30 @@
+{
+  "rama": "fix/v36-seguridad-validacion",
+  "pruebas_python": 136,
+  "errores": 0,
+  "fallos": 0,
+  "saltos": 0,
+  "arneses_cpp": [
+    "nucleo",
+    "seguridad",
+    "logger",
+    "reset_sensor"
+  ],
+  "firmware_compilado": true,
+  "carga_firmware": false,
+  "pid_fisico_habilitado": false,
+  "puertos_fisicos_abiertos": false,
+  "originales_intactos": true,
+  "originales_comprobados": 116,
+  "artefactos_reproducidos": 20,
+  "reproduccion_sha256_identica": true,
+  "pdf_verificado": "Cuatro paginas finales revisadas, columnas balanceadas, referencias resueltas y sin recortes.",
+  "pdf_sha256": "953025C86F3CEF6E4FDD1EB5D4DF48627EEC997806E444694FA37C3C9EEFEAFC",
+  "validacion_fisica_pendiente": true,
+  "paginas_pdf": 4,
+  "revision_visual_completada": true,
+  "avisos_latex": [
+    "Dos underfull de justificacion sin recorte visual.",
+    "Tectonic 0.15.0 Windows: aviso BBL y limite de seis pasadas; referencias finales resueltas."
+  ]
+}

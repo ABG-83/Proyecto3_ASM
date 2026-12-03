@@ -1,0 +1,65 @@
+# HOST 2026-12-02T18:48:56.059522-06:00 TX SOSTEN0
+# SOSTEN=0: motor cortado durante el frenado de PILOTO/OA y PID con LIBRE0
+# HOST 2026-12-02T18:48:56.718562-06:00 TX PPR8
+# PPR=8 debe coincidir con marcas reales
+# HOST 2026-12-02T18:48:57.372417-06:00 TX ?
+# ESTADO V3.5 listo=1 modo=NONE estado=IDLE pwm=0 servo_us=0 libre=1200 contacto=1350 calibrado=1 ppr=8 rpm=0.00 valido=0
+# PILOTO_AJUSTES rpm_obj=100.00 pwm_preparacion=110 libre_ms=100 freno_ms=1000
+# INMEDIATO libre0=1 prepos_us=1225 freno_us=1262 U=0.250 opciones_U=0.25/0.50/0.75 PID_exploratorio=0
+# HOST 2026-12-02T18:48:58.029171-06:00 TX ?
+# ESTADO V3.5 listo=1 modo=NONE estado=IDLE pwm=0 servo_us=0 libre=1200 contacto=1350 calibrado=1 ppr=8 rpm=0.00 valido=0
+# PILOTO_AJUSTES rpm_obj=100.00 pwm_preparacion=110 libre_ms=100 freno_ms=1000
+# V3.6_SOSTEN modo=0 pwm=110 rampa_s=1.500 wmin_rpm=30.00 umax=0.75
+# HOST 2026-12-02T18:48:58.691449-06:00 TX SENSORRESET
+# SENSOR_RESET; motor fisicamente desconectado para prueba manual
+# HOST 2026-12-02T18:48:59.352405-06:00 TX SENSOR?
+# SENSOR_ANCHOS cortos=0 min_high_us=0 min_low_us=0; muestreo 1ms filtro 5ms
+# SENSOR pulsos=0 flancos=0 descartes=0 huecos=0 periodo_us=0
+# HOST 2026-12-02T18:49:05.013058-06:00 TX SENSOR?
+# SENSOR_ANCHOS cortos=0 min_high_us=0 min_low_us=0; muestreo 1ms filtro 5ms
+# SENSOR pulsos=0 flancos=0 descartes=0 huecos=0 periodo_us=0
+# HOST 2026-12-02T18:49:54.392074-06:00 TX ?
+# ESTADO V3.5 listo=1 modo=NONE estado=IDLE pwm=0 servo_us=0 libre=1200 contacto=1350 calibrado=1 ppr=8 rpm=0.00 valido=0
+# PILOTO_AJUSTES rpm_obj=100.00 pwm_preparacion=110 libre_ms=100 freno_ms=1000
+# HOST 2026-12-02T18:49:55.054264-06:00 TX ?
+# ESTADO V3.5 listo=1 modo=NONE estado=IDLE pwm=0 servo_us=0 libre=1200 contacto=1350 calibrado=1 ppr=8 rpm=0.00 valido=0
+# PILOTO_AJUSTES rpm_obj=100.00 pwm_preparacion=110 libre_ms=100 freno_ms=1000
+# HOST 2026-12-02T18:49:55.717841-06:00 TX ?
+# ESTADO V3.5 listo=1 modo=NONE estado=IDLE pwm=0 servo_us=0 libre=1200 contacto=1350 calibrado=1 ppr=8 rpm=0.00 valido=0
+# PILOTO_AJUSTES rpm_obj=100.00 pwm_preparacion=110 libre_ms=100 freno_ms=1000
+# HOST 2026-12-02T18:49:56.375040-06:00 TX ?
+# ESTADO V3.5 listo=1 modo=NONE estado=IDLE pwm=0 servo_us=0 libre=1200 contacto=1350 calibrado=1 ppr=8 rpm=0.00 valido=0
+# PILOTO_AJUSTES rpm_obj=100.00 pwm_preparacion=110 libre_ms=100 freno_ms=1000
+# V3.5 auto=1 min_rpm=30 max_rpm=120 inicio_contacto=1240 compensado=1
+# RPM_DIAG estado=IDLE rpm_grupo=0.00 grupo_valido=0 grupos_malos=0
+# HOST 2026-12-02T18:49:57.033103-06:00 TX ?
+# ESTADO V3.5 listo=1 modo=NONE estado=IDLE pwm=0 servo_us=0 libre=1200 contacto=1350 calibrado=1 ppr=8 rpm=0.00 valido=0
+# PILOTO_AJUSTES rpm_obj=100.00 pwm_preparacion=110 libre_ms=100 freno_ms=1000
+# RPM_DIAG estado=IDLE rpm_grupo=0.00 grupo_valido=0 grupos_malos=0
+# ARRANQUE kick_pwm=110 kick_ms=500 max_pwm_continuo=160 pid_habilitado=0
+# HOST 2026-12-02T18:49:57.688174-06:00 TX ?
+# ESTADO V3.5 listo=1 modo=NONE estado=IDLE pwm=0 servo_us=0 libre=1200 contacto=1350 calibrado=1 ppr=8 rpm=0.00 valido=0
+# PILOTO_AJUSTES rpm_obj=100.00 pwm_preparacion=110 libre_ms=100 freno_ms=1000
+# V3.5 auto=1 min_rpm=30 max_rpm=120 inicio_contacto=1240 compensado=1
+# INMEDIATO libre0=1 prepos_us=1225 freno_us=1262 U=0.250 opciones_U=0.25/0.50/0.75 PID_exploratorio=0
+# HOST 2026-12-02T18:49:58.348683-06:00 TX ?
+# ESTADO V3.5 listo=1 modo=NONE estado=IDLE pwm=0 servo_us=0 libre=1200 contacto=1350 calibrado=1 ppr=8 rpm=0.00 valido=0
+# PILOTO_AJUSTES rpm_obj=100.00 pwm_preparacion=110 libre_ms=100 freno_ms=1000
+# INMEDIATO libre0=1 prepos_us=1225 freno_us=1262 U=0.250 opciones_U=0.25/0.50/0.75 PID_exploratorio=0
+# ARRANQUE kick_pwm=110 kick_ms=500 max_pwm_continuo=160 pid_habilitado=0
+# HOST 2026-12-02T18:49:59.008301-06:00 TX ?
+# ESTADO V3.5 listo=1 modo=NONE estado=IDLE pwm=0 servo_us=0 libre=1200 contacto=1350 calibrado=1 ppr=8 rpm=0.00 valido=0
+# PILOTO_AJUSTES rpm_obj=100.00 pwm_preparacion=110 libre_ms=100 freno_ms=1000
+# ARRANQUE kick_pwm=110 kick_ms=500 max_pwm_continuo=160 pid_habilitado=0
+# V3.6_SOSTEN modo=0 pwm=110 rampa_s=1.500 wmin_rpm=30.00 umax=0.75
+# HOST 2026-12-02T18:49:59.669973-06:00 TX SENSOR?
+# SENSOR_ANCHOS cortos=66 min_high_us=1000 min_low_us=1000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=22 flancos=71 descartes=0 huecos=0 periodo_us=513000
+# HOST 2026-12-02T18:50:39.796923-06:00 TX ?
+# ESTADO V3.5 listo=1 modo=NONE estado=IDLE pwm=0 servo_us=0 libre=1200 contacto=1350 calibrado=1 ppr=8 rpm=0.00 valido=0
+# PILOTO_AJUSTES rpm_obj=100.00 pwm_preparacion=110 libre_ms=100 freno_ms=1000
+# INMEDIATO libre0=1 prepos_us=1225 freno_us=1262 U=0.250 opciones_U=0.25/0.50/0.75 PID_exploratorio=0
+# V3.6_SOSTEN modo=0 pwm=110 rampa_s=1.500 wmin_rpm=30.00 umax=0.75
+# HOST 2026-12-02T18:50:40.452837-06:00 TX SENSOR?
+# SENSOR_ANCHOS cortos=66 min_high_us=1000 min_low_us=1000; muestreo 1ms filtro 5ms
+# SENSOR pulsos=22 flancos=71 descartes=0 huecos=0 periodo_us=513000

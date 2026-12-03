@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from identificar_modelo import AQUI, cargar_ensayos, escalon_promedio
+from identificar_modelo import AQUI, cargar_ensayos, escalon_promedio, pwm_durante_frenado
 
 
 def validar(datos, modelo):
@@ -14,7 +14,7 @@ def validar(datos, modelo):
     # Verifica que el modelo corresponde a la forma exportada por el ajuste.
     k, tau, retardo, deriva = (float(modelo[clave]) for clave in ("K", "tau", "L", "deriva_rad_s2"))
     if not np.isfinite([k, tau, retardo, deriva]).all() or (
-        k < 0 or tau <= 0 or retardo < 0 or deriva < 0 or modelo["tau_a"] != 0
+        k <= 0 or tau <= 0 or retardo < 0 or deriva < 0 or modelo["tau_a"] != 0
     ):
         raise ValueError("Se requiere un modelo válido de primer orden con retardo")
     condiciones = modelo["condiciones"]
@@ -36,6 +36,8 @@ def validar(datos, modelo):
     resultados = []
     errores = []
     for archivo, (inicio, fin, velocidad_medida, u) in zip(archivos, ensayos):
+        if pwm_durante_frenado(datos / archivo) != condiciones["pwm_durante_frenado"]:
+            raise ValueError(f"{archivo}: PWM de validacion distinto al de identificacion")
         if not condiciones["u_min"] <= u <= condiciones["u_max"]:
             raise ValueError(f"{archivo}: nivel de frenado fuera del rango ajustado")
         if (datos / archivo).read_bytes() in capturas_ajuste:
@@ -66,6 +68,9 @@ def validar(datos, modelo):
     agrupados = np.concatenate(errores)
     return {
         "w_objetivo_rpm": velocidad,
+        "pwm_durante_frenado": condiciones["pwm_durante_frenado"],
+        "validado": False,
+        "nota": "Metricas de validacion; requieren criterios y revision experimental. No autoriza ganancias.",
         "rmse_conjunto_rad_s": float(np.sqrt(np.mean(agrupados**2))),
         "ensayos": resultados,
     }

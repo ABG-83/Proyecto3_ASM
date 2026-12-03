@@ -49,8 +49,9 @@ Registrar en `observaciones` cualquier incidencia durante la ejecución.
 
 Comprobar con `leer_ensayo.py` que el CSV contiene un solo ensayo `OA`,
 con tiempo creciente y muestras legibles. Revisar que las transiciones
-de `pwm` y `u` coincidan con sus eventos y que el motor esté apagado
-durante el tramo de frenado. Usar `nueva` para distinguir las mediciones
+de `pwm` y `u` coincidan con sus eventos y que el PWM del motor sea el
+mismo antes y después del escalón (motor sostenido en V3.6, ver
+`documentacion/ensayos/Procedimiento_V36.md`). Usar `nueva` para distinguir las mediciones
 del sensor de las filas que solo repiten el último valor. Mantener los
 ensayos de validación fuera de la estimación de parámetros.
 
@@ -95,3 +96,29 @@ original. El informe incluye velocidad medida y predicha, RMSE y MAE por
 ensayo y RMSE conjunto. Los tiempos de las series son los puntos medios
 de los intervalos del sensor, relativos a la aplicación del freno.
 Revisar las series y sus errores antes de declarar válido el modelo.
+
+## Candidato V3.6 de seguridad y validación
+
+Antes de ajustar, ejecutar `scripts/python/auditar_captura.py ARCHIVO.csv`.
+Se conservan todos los originales CSV/TXT. Encabezado recuperado no significa
+captura reconstruida: se exigen INICIO, ESCALON, FIN, secuencias completas y
+ausencia de fallos. Las cotas de velocidad no cuentan como observaciones nuevas.
+Identificación y validación deben tener exactamente el mismo PWM sostenido;
+usar nombres de modelo e informe que incluyan PWM y condición. El ajuste informa
+intervalos completos y condición del Jacobiano escalado; las métricas no
+autorizan ganancias. El diseño solo produce candidatos de simulación y PID
+físico permanece bloqueado. El procedimiento vigente es
+[Procedimiento_V36.md](../documentacion/ensayos/Procedimiento_V36.md).
+`comprobar_piloto.py` y `ajustar_pulsos.py` conservan su finalidad histórica de
+motor cortado; no aceptan ni validan el protocolo sostenido actual.
+
+## Cohortes de cierre
+
+`modelado_v36/cierre_v36/` referencia explícitamente las capturas posteriores
+al ajuste de sensibilidad de `validacion_seguridad/`: R1 `220357` para ajuste,
+R2 `220819` para selección y TESTMOTOR `215747` sólo para diagnóstico. TESTMOTOR
+usa 1200 us y PILOTO 1225 us; no se fusionan como un mismo punto U0.
+Los cuatro ensayos aprobados anteriores y los abortados permanecen intactos.
+Los manifests SHA256 y decisiones están en los JSON del cierre.
+La selección de modelos sobre R2 consume su independencia confirmatoria.
+Ver [informe de cierre](../documentacion/ensayos/CIERRE_PROYECTO3_ASM.md).

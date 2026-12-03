@@ -1,0 +1,217 @@
+{
+  "capture": "testmotor_pwm110_sosten0_20261202_01",
+  "date": "2026-12-02T18:41:29.389708-06:00",
+  "outcome": "ABORTADO_POR_PROTECCION_SIN_PULSOS_CON_MOTOR",
+  "testmotor_commands": 1,
+  "stop_reasons": [
+    "SIN_PULSOS_CON_MOTOR"
+  ],
+  "fin_received": true,
+  "initial_speed_rpm": null,
+  "initial_speed_reason": "No se alcanzo regimen estable; sin RPM_INICIAL ni RPM_GRUPO",
+  "motor_on_us": 511942,
+  "warm_start_us": 1011926,
+  "motor_off_us": 1331940,
+  "powered_duration_s": 0.819998,
+  "first_accepted_pulse_us": 1480927,
+  "first_pulse_delay_after_cut_s": 0.148987,
+  "total_rows": 37,
+  "reader_rows": 37,
+  "invalid_data_rows": [],
+  "invalid_markers": [
+    "# FILA_INVALIDA 0 servo_us=0 libre=1200 contacto=1350 calibrado=1 ppr=8 rpm=0.00 valido=0"
+  ],
+  "record_sequence": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37
+  ],
+  "sequence_complete": true,
+  "fin_declared_rows": 37,
+  "header_recovered": true,
+  "inicio_received": false,
+  "original_header_received": false,
+  "usb_lost_totals": [
+    7
+  ],
+  "queue_lost_max": 0,
+  "queue_lost_fin": 0,
+  "rejected_pulses_max": 0,
+  "sensor_gaps_max": 0,
+  "accepted_pulses_last_row": 8,
+  "periods": [
+    {
+      "pulse": 2,
+      "period_us": 36000,
+      "end_us": 1516927,
+      "state": "RELEASE",
+      "pwm": 0,
+      "bound": 0,
+      "valid": 1
+    },
+    {
+      "pulse": 3,
+      "period_us": 15000,
+      "end_us": 1531927,
+      "state": "RELEASE",
+      "pwm": 0,
+      "bound": 1,
+      "valid": 1
+    },
+    {
+      "pulse": 4,
+      "period_us": 35000,
+      "end_us": 1566927,
+      "state": "RELEASE",
+      "pwm": 0,
+      "bound": 0,
+      "valid": 1
+    },
+    {
+      "pulse": 5,
+      "period_us": 34000,
+      "end_us": 1600927,
+      "state": "RELEASE",
+      "pwm": 0,
+      "bound": 0,
+      "valid": 1
+    },
+    {
+      "pulse": 6,
+      "period_us": 491000,
+      "end_us": 2091927,
+      "state": "RELEASE",
+      "pwm": 0,
+      "bound": 0,
+      "valid": 1
+    },
+    {
+      "pulse": 7,
+      "period_us": 84000,
+      "end_us": 2175927,
+      "state": "RELEASE",
+      "pwm": 0,
+      "bound": 0,
+      "valid": 1
+    },
+    {
+      "pulse": 8,
+      "period_us": 90000,
+      "end_us": 2265927,
+      "state": "RELEASE",
+      "pwm": 0,
+      "bound": 0,
+      "valid": 1
+    }
+  ],
+  "powered_periods": 0,
+  "unbounded_fresh_observations": 6,
+  "raw_period_summary_us": {
+    "min": 15000,
+    "max": 491000,
+    "median": 36000,
+    "mean": 112142.85714285714
+  },
+  "states": {
+    "KICK": 5,
+    "RELEASE": 23,
+    "SETTLE": 5,
+    "WARM": 4
+  },
+  "maximum_control_lateness_us": 852,
+  "all_logged_u_zero": true,
+  "final_sensor": {
+    "cortos": "63",
+    "min_high_us": "1000",
+    "min_low_us": "1000",
+    "pulsos": "15",
+    "flancos": "61",
+    "descartes": "0",
+    "huecos": "0",
+    "periodo_us": "515000"
+  },
+  "final_sensor_counts_stable": true,
+  "final_observed": {
+    "estado": {
+      "listo": "1",
+      "modo": "NONE",
+      "estado": "IDLE",
+      "pwm": "0",
+      "servo_us": "0",
+      "libre": "1200",
+      "contacto": "1350",
+      "calibrado": "1",
+      "ppr": "8",
+      "rpm": "0.0ibre_ms=100",
+      "freno_ms": "1000"
+    },
+    "calibracion": {
+      "auto": "1",
+      "min_rpm": "30",
+      "max_rpm": "120",
+      "inicio_contacto": "1240",
+      "compensado": "1"
+    },
+    "sosten": {
+      "modo": "0",
+      "pwm": "110",
+      "rampa_s": "1.500",
+      "wmin_rpm": "30.00",
+      "umax": "0.75"
+    },
+    "piloto": {
+      "rpm_obj": "100.00",
+      "pwm_preparacion": "110",
+      "libre_ms": "100",
+      "freno_ms": "1000"
+    },
+    "arranque": {
+      "kick_pwm": "110",
+      "kick_ms": "500",
+      "max_pwm_continuo": "160",
+      "pid_habilitado": "0"
+    }
+  },
+  "final_safe": true,
+  "firmware_unchanged": true,
+  "hashes": {
+    "csv_sha256": "d87cb05984fb1a346a5cb0d0d082fdd7e3bc123e7368661c107e880282319454",
+    "txt_sha256": "03db82ddf73b9b5dc3fd226a577e7b6712dc980b9f534455ecdb646c6e4508d4"
+  },
+  "accepted_for_identification": false,
+  "usb_integrity_accepted": false
+}

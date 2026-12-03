@@ -1,0 +1,140 @@
+# Captura 2026-12-02T19:25:16.427180
+# ENVIADO SOSTEN0
+# LOG_USB_PERDIDO total=51
+# SOSTEN=0: motor cortado durante el frenado de PILOTO/OA y PID con LIBRE0
+# ENVIADO PPR8
+# PPR=8 debe coincidir con marcas reales
+# ENVIADO AUTO
+# ESTADO V3.5 listo=1 modo=NONE estado=IDLE pwm=0 servo_us=0 libre=1200 contacto=1350 calibrado=1 ppr=8 rpm=7.23 valido=1
+# PILOTO_AJUSTES rpm_obj=100.00 pwm_preparacion=110 libre_ms=100 freno_ms=1000
+# V3.5 auto=1 min_rpm=30 max_rpm=120 inicio_contacto=1240 compensado=1
+# RPM_DIAG estado=IDLE rpm_grupo=0.00 grupo_valido=0 grupos_malos=0
+# INMEDIATO libre0=1 prepos_us=1225 freno_us=1262 U=0.250 opciones_U=0.25/0.50/0.75 PID_exploratorio=0
+# ARRANQUE kick_pwm=110 kick_ms=500 max_pwm_continuo=160 pid_habilitado=0
+# V3.6_SOSTEN modo=0 pwm=110 rampa_s=1.500 wmin_rpm=30.00 umax=0.75
+# AJUSTES kp=0.000000 ki=0.000000 kd=0.000000 ref_rpm=80.00 U=0.250 atrasos=0 max_us=867 log_perdido=0 huecos_sensor=0
+# ENVIADO MPWM110
+# PWM_PREPARACION=110
+# ENVIADO KICK110
+# ESTADO V3.5 listo=1 modo=NONE estado=IDLE pwm=0 servo_us=0 libre=1200 contacto=1350 calibrado=1 ppr=8 rpm=0.00 valido=0
+# PILOTO_AJUSTES rpm_obj=100.00 pwm_preparacion=110 libre_ms=100 freno_ms=1000
+# V3.5 auto=1 min_rpm=30 max_rpm=120 inicio_contacto=1240 compensado=1
+# RPM_DIAG estado=IDLE rpm_grupo=0.00 grupo_valido=0 grupos_malos=0
+# INMEDIATO libre0=1 prepos_us=1225 freno_us=1262 U=0.250 opciones_U=0.25/0.50/0.75 PID_exploratorio=0
+# ARRANQUE kick_pwm=110 kick_ms=500 max_pwm_continuo=160 pid_habilitado=0
+# V3.6_SOSTEN modo=0 pwm=110 rampa_s=1.500 wmin_rpm=30.00 umax=0.75
+# AJUSTES kp=0.000000 ki=0.000000 kd=0.000000 ref_rpm=80.00 U=0.250 atrasos=0 max_us=1605 log_perdido=0 huecos_sensor=0
+# ENVIADO KICKMS500
+# ESTADO V3.5 listo=1 modo=NONE estado=IDLE pwm=0 servo_us=0 libre=1200 contacto=1350 calibrado=1 ppr=8 rpm=6.28 valido=1
+# PILOTO_AJUSTES rpm_obj=100.00 pwm_preparacion=110 libre_ms=100 freno_ms=1000
+# V3.5 auto=1 min_rpm=30 max_rpm=120 inicio_contacto=1240 compensado=1
+# RPM_DIAG estado=IDLE rpm_grupo=0.00 grupo_valido=0 grupos_malos=0
+# INMEDIATO libre0=1 prepos_us=1225 freno_us=1262 U=0.250 opciones_U=0.25/0.50/0.75 PID_exploratorio=0
+# ARRANQUE kick_pwm=110 kick_ms=500 max_pwm_continuo=160 pid_habilitado=0
+# V3.6_SOSTEN modo=0 pwm=110 rampa_s=1.500 wmin_rpm=30.00 umax=0.75
+# AJUSTES kp=0.000000 ki=0.000000 kd=0.000000 ref_rpm=80.00 U=0.250 atrasos=0 max_us=1605 log_perdido=0 huecos_sensor=0
+# ENVIADO LIBRE100
+# LIBRE_MS=100
+# ENVIADO FRENO1000
+# FRENO_MS=1000
+# ENVIADO ?
+# ESTADO V3.5 listo=1 modo=NONE estado=IDLE pwm=0 servo_us=0 libre=1200 contacto=1350 calibrado=1 ppr=8 rpm=2.61 valido=1
+# PILOTO_AJUSTES rpm_obj=100.00 pwm_preparacion=110 libre_ms=100 freno_ms=1000
+# V3.5 auto=1 min_rpm=30 max_rpm=120 inicio_contacto=1240 compensado=1
+# RPM_DIAG estado=IDLE rpm_grupo=0.00 grupo_valido=0 grupos_malos=0
+# INMEDIATO libre0=1 prepos_us=1225 freno_us=1262 U=0.250 opciones_U=0.25/0.50/0.75 PID_exploratorio=0
+# ARRANQUE kick_pwm=110 kick_ms=500 max_pwm_continuo=160 pid_habilitado=0
+# V3.6_SOSTEN modo=0 pwm=110 rampa_s=1.500 wmin_rpm=30.00 umax=0.75
+# AJUSTES kp=0.000000 ki=0.000000 kd=0.000000 ref_rpm=80.00 U=0.250 atrasos=0 max_us=1605 log_perdido=0 huecos_sensor=0
+# ENVIADO TESTMOTOR
+# V3.5_CONFIG modo=TESTMOTOR auto=1 inicio_contacto=1240 limite_rpm=30..120
+# PILOTO_CONFIG rpm_obj=100.00 tolerancia_rpm=5 pwm_preparacion=110 U=0.2500 libre_ms=100 freno_ms=1000 ppr=8
+# ESTIMADOR grupos_no_solapados=8 tolerancia_periodo_pct=35 grupos_estables=3; CSV conserva periodo bruto
+# ARRANQUE kick_pwm=110 kick_ms=500 max_pwm_continuo=160
+# V3.6_SOSTEN activo=0 pwm_sostenido=0 rampa_s=1.500 wmin_rpm=30.00 umax=0.75
+# INICIO modo=TESTMOTOR PPR=8 secuencias=1; motor deshabilitado durante frenado
+t_ms,ref,w,e,u,rpm,pulsos,periodo_us,nuevo,edad_ms,valido,cota,pwm,servo_us,estado,modo,huecos,descartes,atraso_us,log_perdido,t_us,edad_us,ppr
+# V3.5_EVENT t_us=640 estado=SETTLE pwm=0 u=0.0000
+# EVENT t_ms=1 estado=SETTLE modo=TESTMOTOR pwm=0 u=0.0000
+# FILA seq=1
+12,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1200,SETTLE,TESTMOTOR,0,0,779,0,11906,0,8
+# FILA seq=2
+112,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1200,SETTLE,TESTMOTOR,0,0,779,0,111877,0,8
+# FILA seq=3
+212,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1200,SETTLE,TESTMOTOR,0,0,779,0,211877,0,8
+# FILA seq=4
+312,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1200,SETTLE,TESTMOTOR,0,0,779,0,311877,0,8
+# FILA seq=5
+412,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1200,SETTLE,TESTMOTOR,0,0,779,0,411877,0,8
+# V3.5_EVENT t_us=511928 estado=KICK pwm=110 u=0.0000
+# EVENT t_ms=512 estado=KICK modo=TESTMOTOR pwm=110 u=0.0000
+# FILA seq=6
+512,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,110,1200,KICK,TESTMOTOR,0,0,779,0,512147,0,8
+# FILA seq=7
+572,0.0000,nan,nan,0.0000,nan,1,0,1,9,0,0,110,1200,KICK,TESTMOTOR,0,0,779,0,571882,9972,8
+# FILA seq=8
+672,0.0000,nan,nan,0.0000,nan,1,0,0,109,0,0,110,1200,KICK,TESTMOTOR,0,0,779,0,671878,109968,8
+# FILA seq=9
+732,0.0000,4.9396,4.9396,0.0000,47.17,2,159000,1,10,1,0,110,1200,KICK,TESTMOTOR,0,0,779,0,731890,10980,8
+# FILA seq=10
+832,0.0000,4.9396,4.9396,0.0000,47.17,2,159000,0,110,1,0,110,1200,KICK,TESTMOTOR,0,0,779,0,831878,110968,8
+# FILA seq=11
+932,0.0000,3.7228,3.7228,0.0000,35.55,2,159000,0,210,1,1,110,1200,KICK,TESTMOTOR,0,0,779,0,931878,210968,8
+# V3.5_EVENT t_us=1011926 estado=WARM pwm=110 u=0.0000
+# EVENT t_ms=1012 estado=WARM modo=TESTMOTOR pwm=110 u=0.0000
+# FILA seq=12
+1032,0.0000,2.5254,2.5254,0.0000,24.12,2,159000,0,310,1,1,110,1200,WARM,TESTMOTOR,0,0,779,0,1031906,310996,8
+# FILA seq=13
+1132,0.0000,1.9111,1.9111,0.0000,18.25,2,159000,0,410,1,1,110,1200,WARM,TESTMOTOR,0,0,779,0,1131878,410968,8
+# V3.5_EVENT t_us=1211933 estado=RELEASE pwm=0 u=0.0000
+# EVENT t_ms=1212 estado=RELEASE modo=TESTMOTOR pwm=0 u=0.0000
+# DETENIDO:SIN_PULSOS_CON_MOTOR
+# FILA seq=14
+1232,0.0000,1.5370,1.5370,0.0000,14.68,2,159000,0,510,1,1,0,1200,RELEASE,TESTMOTOR,0,0,779,0,1231899,510989,8
+# FILA seq=15
+1332,0.0000,1.2855,1.2855,0.0000,12.28,2,159000,0,610,1,1,0,1200,RELEASE,TESTMOTOR,0,0,779,0,1331877,610967,8
+# FILA seq=16
+1432,0.0000,1.1047,1.1047,0.0000,10.55,2,159000,0,710,1,1,0,1200,RELEASE,TESTMOTOR,0,0,779,0,1431876,710966,8
+# FILA seq=17
+1532,0.0000,0.9685,0.9685,0.0000,9.25,2,159000,0,810,1,1,0,1200,RELEASE,TESTMOTOR,0,0,779,0,1531876,810966,8
+# FILA seq=18
+1632,0.0000,0.8622,0.8622,0.0000,8.23,2,159000,0,910,1,1,0,1200,RELEASE,TESTMOTOR,0,0,779,0,1631876,910966,8
+# FILA seq=19
+1732,0.0000,0.7769,0.7769,0.0000,7.42,2,159000,0,1010,1,1,0,1200,RELEASE,TESTMOTOR,0,0,779,0,1731876,1010966,8
+# FILA seq=20
+1832,0.0000,0.7070,0.7070,0.0000,6.75,2,159000,0,1110,1,1,0,1200,RELEASE,TESTMOTOR,0,0,779,0,1831876,1110966,8
+# FILA seq=21
+1932,0.0000,0.6486,0.6486,0.0000,6.19,2,159000,0,1210,1,1,0,1200,RELEASE,TESTMOTOR,0,0,779,0,1931876,1210966,8
+# FILA seq=22
+2032,0.0000,0.5991,0.5991,0.0000,5.72,2,159000,0,1310,1,1,0,1200,RELEASE,TESTMOTOR,0,0,779,0,2031876,1310966,8
+# FILA seq=23
+2132,0.0000,0.5566,0.5566,0.0000,5.32,2,159000,0,1410,1,1,0,1200,RELEASE,TESTMOTOR,0,0,779,0,2131876,1410966,8
+# FILA seq=24
+2232,0.0000,nan,nan,0.0000,nan,2,159000,0,1510,0,0,0,1200,RELEASE,TESTMOTOR,0,0,779,0,2231876,1510966,8
+# FILA seq=25
+2332,0.0000,nan,nan,0.0000,nan,2,159000,0,1610,0,0,0,1200,RELEASE,TESTMOTOR,0,0,779,0,2331876,1610966,8
+# FILA seq=26
+2432,0.0000,nan,nan,0.0000,nan,2,159000,0,1710,0,0,0,1200,RELEASE,TESTMOTOR,0,0,779,0,2431876,1710966,8
+# FILA seq=27
+2532,0.0000,nan,nan,0.0000,nan,2,159000,0,1810,0,0,0,1200,RELEASE,TESTMOTOR,0,0,779,0,2531876,1810966,8
+# FILA seq=28
+2632,0.0000,nan,nan,0.0000,nan,2,159000,0,1910,0,0,0,1200,RELEASE,TESTMOTOR,0,0,779,0,2631876,1910966,8
+# FILA seq=29
+2732,0.0000,nan,nan,0.0000,nan,2,159000,0,2010,0,0,0,1200,RELEASE,TESTMOTOR,0,0,779,0,2731876,2010966,8
+# FILA seq=30
+2832,0.0000,nan,nan,0.0000,nan,2,159000,0,2110,0,0,0,1200,RELEASE,TESTMOTOR,0,0,779,0,2831876,2110966,8
+# FILA seq=31
+2932,0.0000,nan,nan,0.0000,nan,2,159000,0,2210,0,0,0,1200,RELEASE,TESTMOTOR,0,0,779,0,2931876,2210966,8
+# FILA seq=32
+3032,0.0000,nan,nan,0.0000,nan,2,159000,0,2310,0,0,0,1200,RELEASE,TESTMOTOR,0,0,779,0,3031876,2310966,8
+# FILA seq=33
+3132,0.0000,nan,nan,0.0000,nan,2,159000,0,2410,0,0,0,1200,RELEASE,TESTMOTOR,0,0,779,0,3131876,2410966,8
+# FIN modo=TESTMOTOR perdidas=0 filas=33
+# ENVIADO TESTMOTOR
+# V3.5_CONFIG modo=TESTMOTOR auto=1 inicio_contacto=1240 limite_rpm=30..120
+# PILOTO_CONFIG rpm_obj=100.00 tolerancia_rpm=5 pwm_preparacion=110 U=0.2500 libre_ms=100 freno_ms=1000 ppr=8
+# ESTIMADOR grupos_no_solapados=8 tolerancia_periodo_pct=35 grupos_estables=3; CSV conserva periodo bruto
+# ARRANQUE kick_pwm=110 kick_ms=500 max_pwm_continuo=160
+# V3.6_SOSTEN activo=0 pwm_sostenido=0 rampa_s=1.500 wmin_rpm=30.00 umax=0.75
+# INICIO modo=TESTMOTOR PPR=8 secuencias=1; motor deshabilitado durante frenado
+t_ms,ref,w,e,u,rpm,pulsos,periodo_us,nuevo,edad_ms,valido,cota,pwm,servo_us,estado,modo,huecos,descartes,atraso_us,log_perdido,t_us,edad_us,ppr

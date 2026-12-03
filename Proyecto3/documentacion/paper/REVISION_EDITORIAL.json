@@ -1,0 +1,58 @@
+{
+  "paginas": 4,
+  "revision_visual_paginas": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "formato": "IEEE, cuerpo 10 pt, diagrama 8 pt",
+  "pdf_sha256": "881f1b4dbdc429c2121a8fc2a9b1830106be579176b51dd5c5616eafc5df24fe",
+  "firmware_sin_cambios_durante_revision": true,
+  "originales_csv_txt_intactos": 116,
+  "pruebas_python": {
+    "casos": 136,
+    "fallos": 0,
+    "errores": 0,
+    "saltos": 0
+  },
+  "arneses_cpp_re_ejecutados": [
+    "nucleo",
+    "seguridad",
+    "logger",
+    "reset_sensor"
+  ],
+  "simulaciones_barrido_comprobadas": 300,
+  "artefactos_cierre_contados": 20,
+  "reproduccion_previa_comprobada_en_registro": true,
+  "nota": "Revisión editorial: no se repitieron ajustes ni simulaciones; los resultados científicos se conservaron.",
+  "matematicas": {
+    "Kp": 0.040160642570281124,
+    "Ki": 0.10040160642570281,
+    "cero_pi_rad_s": -2.5,
+    "a_s_inv": 0.8032128514056225,
+    "aL": 0.09638554216867469,
+    "error_abs_max_lazo_general_vs_reducido": 3.331391796911832e-16,
+    "error_abs_max_pi_discreto": 2.5579538496775083e-13,
+    "condicion_ideal_estable": true,
+    "extensible_a_planta_fisica": false
+  },
+  "fotos_originales_copiadas_sin_modificacion": 3,
+  "fotos_incluidas": 2,
+  "log_sin_desbordamientos_ni_referencias_indefinidas": true,
+  "fuentes_sha256": {
+    "figuras/diagrama_sistema.tex": "066d26be1f98747a8f7c501fcecf3685f215af3fd4114e634a31cab79c53ce42",
+    "generados/control_simulado.tex": "caf729cd3e8693fe49b5c5a868d235b2c0395a6c78c7a4c661673cbb7c45a323",
+    "generados/modelos_nuevos.tex": "4ddfc39a48769c87d2357f953164ae43cb45e3ac8cc6f0c8842c0421fd5bb59d",
+    "generados/modelos_previos.tex": "2889e6001815412e62f5c6dd29743dd60684d9561d944e6a0398236031ffe529",
+    "main.tex": "17ef66c081038958d6dc23c83eae3376ff449f77d89d91725d0c2cf3b1f3b736",
+    "secciones/abstract.tex": "670f038cd56fbc2c1aed8eb1964a6eb550fee2457fbfdf6a7db2b40519479204",
+    "secciones/conclusiones.tex": "d8bceedd8a62e9db14e84c81a3ef2ba28842dc538d355f0eb23b28d894f730b6",
+    "secciones/controlador.tex": "15e1afcbcbeb041c6e9e6cfe662934aaa215bdc3896f2c23f097f7c4e360465c",
+    "secciones/experimentos.tex": "cd65bd7c4289c7c6882b70d0c725a5fe447853fb06ca58e699601aa9390f4d53",
+    "secciones/identificacion.tex": "0090c08e3107c0e4320ec49f7c31bde9baf38f1fcc24625ed8176ca17c8504f3",
+    "secciones/introduccion.tex": "23aac625db6f1c29a0f6ebb78fe3070fcb2ee1d2a6dadc3a2e9b34821ca0fb96",
+    "secciones/marco_teorico.tex": "0cc148dfc0a2ca54d06eea21fb1c490d4093994002ca2e7acb265b26dbff3aad",
+    "secciones/planta.tex": "c1a4996cfecdfc1a1a5dbe6939839beec672aa1956e355b815f01be39cf8fd4b"
+  }
+}

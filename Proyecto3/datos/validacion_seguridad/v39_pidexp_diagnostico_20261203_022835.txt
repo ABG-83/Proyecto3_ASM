@@ -1,0 +1,104 @@
+# Captura 2026-12-03T02:28:36.632155
+# CAPTURADOR eventos_del_ensayo_en_csv=1
+# ENVIADO KP0.015
+# LOG_USB_PERDIDO total=165
+# ESTADO V3.5 listo=1 modo=NONE estado=IDLE pwm=0 servo_us=0 libre=1200 contacto=1350 calibrado=1 ppr=8 rpm=0.00 valido=0
+# PILOTO_AJUSTES rpm_obj=100.00 pwm_preparacion=110 libre_ms=0 freno_ms=3000
+# V3.5 auto=1 min_rpm=30 max_rpm=120 inicio_contacto=1240 compensado=1
+# RPM_DIAG estado=IDLE rpm_grupo=72.20 grupo_valido=1 grupos_malos=0
+# INMEDIATO libre0=1 prepos_us=1225 freno_us=1250 U=0.200 opciones_U=0..1_sobre_I..P PID_exploratorio=0
+# ARRANQUE kick_pwm=110 kick_ms=500 max_pwm_continuo=160 pid_habilitado=0
+# V3.6_SOSTEN modo=1 pwm=110 rampa_s=2.500 wmin_rpm=40.00 umax=0.75
+# V3.9_PIDEXP exp=1 umax=0.30 uff=0.10 mpwm_permitido=80..110 intervalos_sucios=omitir calibracion_ok=1 mapa_u0_us=1225 mapa_u1_us=1350 inicio_contacto_us=1240 u_inicio_contacto=0.120
+# AJUSTES kp=0.015000 ki=0.120000 kd=0.000000 ref_rpm=80.00 U=0.200 atrasos=0 max_us=993 log_perdido=0 huecos_sensor=0
+# ENVIADO KI0.08
+# ESTADO V3.5 listo=1 modo=NONE estado=IDLE pwm=0 servo_us=0 libre=1200 contacto=1350 calibrado=1 ppr=8 rpm=0.00 valido=0
+# PILOTO_AJUSTES rpm_obj=100.00 pwm_preparacion=110 libre_ms=0 freno_ms=3000
+# V3.5 auto=1 min_rpm=30 max_rpm=120 inicio_contacto=1240 compensado=1
+# RPM_DIAG estado=IDLE rpm_grupo=72.20 grupo_valido=1 grupos_malos=0
+# INMEDIATO libre0=1 prepos_us=1225 freno_us=1250 U=0.200 opciones_U=0..1_sobre_I..P PID_exploratorio=0
+# ARRANQUE kick_pwm=110 kick_ms=500 max_pwm_continuo=160 pid_habilitado=0
+# V3.6_SOSTEN modo=1 pwm=110 rampa_s=2.500 wmin_rpm=40.00 umax=0.75
+# V3.9_PIDEXP exp=1 umax=0.30 uff=0.10 mpwm_permitido=80..110 intervalos_sucios=omitir calibracion_ok=1 mapa_u0_us=1225 mapa_u1_us=1350 inicio_contacto_us=1240 u_inicio_contacto=0.120
+# AJUSTES kp=0.015000 ki=0.080000 kd=0.000000 ref_rpm=80.00 U=0.200 atrasos=0 max_us=993 log_perdido=0 huecos_sensor=0
+# ENVIADO UFF0.12
+# UFF=0.12 freno inicial al arrancar el PID
+# ENVIADO UMAX0.3
+# UMAX=0.30 servo_max_us=1263
+# ENVIADO PID
+# V3.5_CONFIG modo=PID auto=1 inicio_contacto=1240 limite_rpm=30..120
+# PILOTO_CONFIG rpm_obj=100.00 tolerancia_rpm=5 pwm_preparacion=110 U=0.2000 libre_ms=0 freno_ms=3000 ppr=8
+# PID_EXP kp=0.015000 ki=0.080000 kd=0.000000 umax=0.30 uff=0.12 mapa_us=1225..1263 prepos_us=1225
+# ESTIMADOR grupos_no_solapados=8 tolerancia_periodo_pct=35 grupos_estables=3; CSV conserva periodo bruto
+# ARRANQUE kick_pwm=110 kick_ms=500 max_pwm_continuo=160
+# V3.6_SOSTEN activo=1 pwm_sostenido=110 rampa_s=2.500 wmin_rpm=40.00 umax=0.75
+# INICIO modo=PID PPR=8 secuencias=1; motor SOSTENIDO durante frenado
+t_ms,ref,w,e,u,rpm,pulsos,periodo_us,nuevo,edad_ms,valido,cota,pwm,servo_us,estado,modo,huecos,descartes,atraso_us,log_perdido,t_us,edad_us,ppr
+# V3.5_EVENT t_us=553 estado=SETTLE pwm=0 u=0.0000
+# EVENT t_ms=1 estado=SETTLE modo=PID pwm=0 u=0.0000
+# FILA seq=1
+11,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1225,SETTLE,PID,0,0,990,0,10920,0,8
+# FILA seq=2
+111,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1225,SETTLE,PID,0,0,990,0,110894,0,8
+# FILA seq=3
+211,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1225,SETTLE,PID,0,0,990,0,210894,0,8
+# FILA seq=4
+311,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1225,SETTLE,PID,0,0,990,0,310894,0,8
+# FILA seq=5
+411,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1225,SETTLE,PID,0,0,990,0,410894,0,8
+# V3.5_EVENT t_us=510927 estado=KICK pwm=110 u=0.0000
+# EVENT t_ms=512 estado=KICK modo=PID pwm=110 u=0.0000
+# FILA seq=6
+512,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,110,1225,KICK,PID,0,0,990,0,511059,0,8
+# FILA seq=7
+631,0.0000,nan,nan,0.0000,nan,1,0,1,13,0,0,110,1225,KICK,PID,0,0,990,0,630895,13149,8
+# FILA seq=8
+731,0.0000,nan,nan,0.0000,nan,1,0,0,113,0,0,110,1225,KICK,PID,0,0,990,0,730895,113149,8
+# FILA seq=9
+831,0.0000,nan,nan,0.0000,nan,1,0,0,213,0,0,110,1225,KICK,PID,0,0,990,0,830895,213149,8
+# FILA seq=10
+871,0.0000,3.3564,3.3564,0.0000,32.05,2,234000,1,19,1,0,110,1225,KICK,PID,0,0,990,0,870908,19162,8
+# V3.5_EVENT t_us=890960 estado=RELEASE pwm=0 u=0.0000
+# EVENT t_ms=892 estado=RELEASE modo=PID pwm=0 u=0.0000
+# DETENIDO:LIMITE_RPM_SUPERADO
+# FILA seq=11
+911,0.0000,19.0788,19.0788,0.0000,182.19,3,18000,1,41,1,1,0,1200,RELEASE,PID,0,0,990,0,910912,41166,8
+# FILA seq=12
+1011,0.0000,5.5644,5.5644,0.0000,53.14,3,18000,0,141,1,1,0,1200,RELEASE,PID,0,0,990,0,1010894,141148,8
+# FILA seq=13
+1111,0.0000,3.2569,3.2569,0.0000,31.10,3,18000,0,241,1,1,0,1200,RELEASE,PID,0,0,990,0,1110894,241148,8
+# FILA seq=14
+1211,0.0000,2.3022,2.3022,0.0000,21.98,3,18000,0,341,1,1,0,1200,RELEASE,PID,0,0,990,0,1210894,341148,8
+# FILA seq=15
+1311,0.0000,1.7804,1.7804,0.0000,17.00,3,18000,0,441,1,1,0,1200,RELEASE,PID,0,0,990,0,1310894,441148,8
+# FILA seq=16
+1411,0.0000,1.4514,1.4514,0.0000,13.86,3,18000,0,541,1,1,0,1200,RELEASE,PID,0,0,990,0,1410894,541148,8
+# FILA seq=17
+1511,0.0000,1.2250,1.2250,0.0000,11.70,3,18000,0,641,1,1,0,1200,RELEASE,PID,0,0,990,0,1510894,641148,8
+# FILA seq=18
+1611,0.0000,1.0597,1.0597,0.0000,10.12,3,18000,0,741,1,1,0,1200,RELEASE,PID,0,0,990,0,1610894,741148,8
+# FILA seq=19
+1711,0.0000,0.9337,0.9337,0.0000,8.92,3,18000,0,841,1,1,0,1200,RELEASE,PID,0,0,990,0,1710894,841148,8
+# FILA seq=20
+1811,0.0000,0.8345,0.8345,0.0000,7.97,3,18000,0,941,1,1,0,1200,RELEASE,PID,0,0,990,0,1810894,941148,8
+# FILA seq=21
+1911,0.0000,0.7544,0.7544,0.0000,7.20,3,18000,0,1041,1,1,0,1200,RELEASE,PID,0,0,990,0,1910894,1041148,8
+# FILA seq=22
+2011,0.0000,0.6883,0.6883,0.0000,6.57,3,18000,0,1141,1,1,0,1200,RELEASE,PID,0,0,990,0,2010894,1141148,8
+# FILA seq=23
+2111,0.0000,0.6328,0.6328,0.0000,6.04,3,18000,0,1241,1,1,0,1200,RELEASE,PID,0,0,990,0,2110894,1241148,8
+# FILA seq=24
+2211,0.0000,0.5856,0.5856,0.0000,5.59,3,18000,0,1341,1,1,0,1200,RELEASE,PID,0,0,990,0,2210894,1341148,8
+# FILA seq=25
+2311,0.0000,0.5450,0.5450,0.0000,5.20,3,18000,0,1441,1,1,0,1200,RELEASE,PID,0,0,990,0,2310894,1441148,8
+# FILA seq=26
+2411,0.0000,nan,nan,0.0000,nan,3,18000,0,1541,0,0,0,1200,RELEASE,PID,0,0,990,0,2410893,1541147,8
+# FILA seq=27
+2511,0.0000,nan,nan,0.0000,nan,3,18000,0,1641,0,0,0,1200,RELEASE,PID,0,0,990,0,2510893,1641147,8
+# FILA seq=28
+2611,0.0000,nan,nan,0.0000,nan,3,18000,0,1741,0,0,0,1200,RELEASE,PID,0,0,990,0,2610893,1741147,8
+# FILA seq=29
+2711,0.0000,nan,nan,0.0000,nan,3,18000,0,1841,0,0,0,1200,RELEASE,PID,0,0,990,0,2710893,1841147,8
+# FILA seq=30
+2811,0.0000,nan,nan,0.0000,nan,3,18000,0,1941,0,0,0,1200,RELEASE,PID,0,0,990,0,2810893,1941147,8
+# FIN modo=PID perdidas=0 filas=30

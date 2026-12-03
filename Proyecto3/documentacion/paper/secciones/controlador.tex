@@ -1,5 +1,46 @@
-% Responsable: Integrante C (enunciado, seccion 2.4)
-% Ecuacion de control, discretizacion, parametros iniciales, Ts,
-% polos y ceros del controlador y del lazo cerrado, anti-windup.
-\section{Dise\~no del controlador digital}
-% TODO (C)
+\section{Diseño del control exploratorio}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.95\textwidth]{control_exploratorio_v36.png}
+\caption{Simulación con planta nominal hipotética y freno unilateral. La referencia de 16 s no es un protocolo físico autorizado. OA\_FF conserva la misma ganancia nominal ante cambios de planta.}
+\label{fig:control}
+\end{figure*}
+\subsection{Planta nominal y convención de signos}
+Ante la falta de una identificación suficiente se adopta, exclusivamente para simulación, la planta incremental hipotética
+\begin{equation}
+ G_n(s)=\frac{\Delta\Omega(s)}{U(s)}=-\frac{8e^{-0.12s}}{0.4s+1}.
+ \label{eq:nominal}
+\end{equation}
+La ganancia tiene unidades (rad/s)/$u$, y $\tau=0.4$ s y $L=0.12$ s son supuestos. Con $z=\omega_0-\omega$, $H_n=-G_n$ y $e=\hat\omega-r$, el control tiene acción inversa. Para primer orden, $\tau\dot z+z=Ku(t-L)$; para recuperación,
+\begin{equation}
+ \tau^2\ddot z+2\tau\dot z+z=(D+A)\tau\dot u(t-L)+Du(t-L).
+\end{equation}
+Se integra mediante dos estados de primer orden, sin diferenciar escalones numéricamente.
+
+\subsection{PI y lazo cerrado nominal}
+Una regla tipo SIMC~\cite{skogestad} sobre la planta supuesta usa $\theta=L+0.11+0.005+T_s/2=0.245$ s, $\lambda=\max(1,4\theta)=1$ s y $K_p=\tau/[K(\lambda+\theta)]$. Con $T_i=\min(\tau,4(\lambda+\theta))=0.4$ s, resulta
+\begin{equation}
+ C_{PI}(s)\simeq0.04016064+\frac{0.10040161}{s}.
+ \label{eq:pi}
+\end{equation}
+Para $u$ adimensional, $K_p$ está en s/rad y $K_i\simeq0.100402$ rad$^{-1}$. PI tiene polo en 0 y cero en $-2.5$ rad/s. Con medición ideal y sin saturación, $\Delta\Omega=G_nC_{PI}(\Delta\Omega-\Delta R)$ da
+\begin{equation}
+\begin{aligned}
+ T_n(s)&=\frac{\Delta\Omega}{\Delta R}
+       =\frac{-G_nC_{PI}}{1-G_nC_{PI}}
+       =\frac{H_nC_{PI}}{1+H_nC_{PI}},\\
+       &\simeq\frac{0.80321285e^{-0.12s}}{s+0.80321285e^{-0.12s}}.
+ \end{aligned}
+ \label{eq:lazo}
+\end{equation}
+La cancelación nominal usa ganancias sin redondear; no demuestra robustez. En el caso ideal, $0.80321285(0.12)=0.09639<\pi/2$ satisface el criterio de estabilidad de $s+ae^{-Ls}$. Si la medición se aproxima por $M(s)$, el denominador pasa a $1+H_nC_{PI}M$; el lazo asíncrono y saturado no coincide con~\eqref{eq:lazo}.
+
+Se compara P con ese $K_p$ y PID filtrado con $K_d=0.00401606$ s$^2$/rad y $T_f=0.06$ s:
+$C_{PID}=K_p+K_i/s+K_ds/(T_fs+1)$. La derivada actúa sobre la medición, no la referencia. PI es un candidato exploratorio de menor complejidad: elimina el error constante en una planta con autoridad estacionaria suficiente sin añadir derivada ni su filtro~\cite{astrom_pid}. La resolución del sensor y la falta de un polo adicional identificado no justifican preferir PID. No se afirma superioridad general ni autorización física.
+
+\subsection{Realización digital y evaluación}
+Se usa $T_s=20$ ms e integral por Euler hacia atrás. El PI lineal equivalente es $C_{PI}(z)\simeq(0.04216867z-0.04016064)/(z-1)$. La realización limita $u\in[0,0.25]$ y aplica anti-windup condicional. Este límite exploratorio no cambia el firmware. El freno no puede acelerar; una referencia superior a la velocidad libre es inalcanzable.
+
+Se integran estados a 1 ms, con eventos ópticos por desplazamiento, cuantización de 1 ms, entrega tras 5 ms y retención entre marcas; las cotas no actualizan el control. Se barren $K=4,8,12$, $\tau=0.2,0.4,0.8$ y $L=0,0.12,0.35$ (27 plantas), más tres de recuperación, incluida una de ganancia estacionaria nula. Cada planta usa marcas uniformes o pesos angulares hipotéticos entre 0.88 y 1.12. Los 60 escenarios por estrategia no son una distribución probabilística de la planta física.
+
+El análisis discreto conserva los estados internos, con ZOH y retardo fraccionario. Para el sustituto lineal, el sensor aporta medio intervalo de promedio más medio de retención y 5 ms de detección. Los márgenes continuos usan Padé de orden 3; sus polos artificiales no son modos físicos. La estabilidad local no garantiza la del lazo híbrido saturado.

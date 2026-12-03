@@ -1,0 +1,5 @@
+fecha,etapa,pulsos,flancos,descartes,huecos,periodo_us,cortos,min_high_us,min_low_us
+2026-12-02T18:49:00.012465-06:00,reposo_inicial,0,0,0,0,0,0,0,0
+2026-12-02T18:49:05.673522-06:00,reposo_5s,0,0,0,0,0,0,0,0
+2026-12-02T18:50:00.323977-06:00,despues_giro_manual,22,71,0,0,513000,66,1000,1000
+2026-12-02T18:50:41.113761-06:00,despues_giro_manual,22,71,0,0,513000,66,1000,1000

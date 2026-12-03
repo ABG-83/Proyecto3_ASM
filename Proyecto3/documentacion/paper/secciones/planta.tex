@@ -1,4 +1,13 @@
-% Responsable: Integrante A (enunciado, seccion 2.2)
-% Materiales, esquema electrico, velocidad inicial repetible, registro de velocidad.
-\section{Construcci\'on de la planta}
-% TODO (A)
+\section{Diseño e implementación del banco}
+El banco combina ESP32-S3, L298N, motor DC con transmisión, servo de freno y sensor óptico de ocho marcas (Figs.~\ref{fig:montaje} y~\ref{fig:arquitectura}). Con PWM constante, el servo modifica el par de frenado: aumentar $u$ tiende a reducir la velocidad. La orden normalizada es posición, no par medido. El balance conceptual es $J\dot\omega=\tau_m-\tau_b-\tau_f$; no se identifican por separado inercia ni pares.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=.66\columnwidth]{fotografias/montaje_general.jpeg}\hfill
+\includegraphics[width=.28\columnwidth]{fotografias/montaje_rueda.jpeg}
+\caption{Fotografías originales del equipo: vista general y detalle de rueda y soporte. Documentan la construcción, no la calibración de cada ensayo.}
+\label{fig:montaje}
+\end{figure}
+\input{figuras/diagrama_sistema}
+
+El frenado sostenido mantiene PWM110 unos 1000 ms. TESTMOTOR usa servo a 1200 $\mu$s; PILOTO preposiciona a 1225 $\mu$s: no son cargas equivalentes. La adquisición muestrea a 1 ms y filtra durante 5 ms. Se verificó el reinicio antes de energizar y se corrigieron concurrencia y gestión de sesiones, conservando límites, timeout y bloqueo físico del PID. Los informes técnicos detallan la depuración. Estas correcciones no prueban una causa única de los abortos ni sustituyen validación experimental.

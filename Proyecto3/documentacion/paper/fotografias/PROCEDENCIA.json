@@ -1,0 +1,38 @@
+[
+  {
+    "nombre_original": "WhatsApp Image 2026-11-29 at 6.14.46 PM.jpeg",
+    "copia": "montaje_general.jpeg",
+    "sha256": "fe907eaa8a3fe1467ba5bbfcb97289cbd105a6cc0b3f144c9bab7b44fb4e2367",
+    "dimensiones_px": [
+      1600,
+      1200
+    ],
+    "incluida_en_paper": true,
+    "retocada": false,
+    "origen": "Fotografía del montaje facilitada por el usuario."
+  },
+  {
+    "nombre_original": "WhatsApp Image 2026-a11-29 at 6.14.46 PM.jpeg",
+    "copia": "montaje_lateral.jpeg",
+    "sha256": "310aa065bc4b927331a72ebf2d226a2c34fd78209a9d58f42d09ec1735371c13",
+    "dimensiones_px": [
+      1200,
+      1600
+    ],
+    "incluida_en_paper": false,
+    "retocada": false,
+    "origen": "Fotografía del montaje facilitada por el usuario."
+  },
+  {
+    "nombre_original": "WhatsApp Image 2026-11-2v at 6.14.46 PM.jpeg",
+    "copia": "montaje_rueda.jpeg",
+    "sha256": "f1f6bf969c27d22b865bd5a58315da11b201b2010c27d08e9f685bf508c2607e",
+    "dimensiones_px": [
+      899,
+      1599
+    ],
+    "incluida_en_paper": true,
+    "retocada": false,
+    "origen": "Fotografía del montaje facilitada por el usuario."
+  }
+]

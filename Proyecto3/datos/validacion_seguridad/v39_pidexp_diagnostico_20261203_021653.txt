@@ -1,0 +1,462 @@
+# Captura 2026-12-03T02:16:55.055468
+# CAPTURADOR eventos_del_ensayo_en_csv=1
+# ENVIADO KP0.012
+# LOG_USB_PERDIDO total=106
+# ESTADO V3.5 listo=1 modo=NONE estado=IDLE pwm=0 servo_us=0 libre=1200 contacto=1350 calibrado=1 ppr=8 rpm=0.00 valido=0
+# PILOTO_AJUSTES rpm_obj=100.00 pwm_preparacion=110 libre_ms=0 freno_ms=3000
+# V3.5 auto=1 min_rpm=30 max_rpm=120 inicio_contacto=1240 compensado=1
+# RPM_DIAG estado=IDLE rpm_grupo=72.99 grupo_valido=1 grupos_malos=0
+# INMEDIATO libre0=1 prepos_us=1225 freno_us=1250 U=0.200 opciones_U=0..1_sobre_I..P PID_exploratorio=0
+# ARRANQUE kick_pwm=110 kick_ms=500 max_pwm_continuo=160 pid_habilitado=0
+# V3.6_SOSTEN modo=1 pwm=110 rampa_s=2.500 wmin_rpm=40.00 umax=0.75
+# V3.9_PIDEXP exp=1 umax=0.40 uff=0.10 mpwm_permitido=80..110 intervalos_sucios=omitir calibracion_ok=1 mapa_u0_us=1225 mapa_u1_us=1350 inicio_contacto_us=1240 u_inicio_contacto=0.120
+# AJUSTES kp=0.012000 ki=0.060000 kd=0.000000 ref_rpm=80.00 U=0.200 atrasos=0 max_us=990 log_perdido=0 huecos_sensor=0
+# ENVIADO KI0.06
+# ESTADO V3.5 listo=1 modo=NONE estado=IDLE pwm=0 servo_us=0 libre=1200 contacto=1350 calibrado=1 ppr=8 rpm=0.00 valido=0
+# PILOTO_AJUSTES rpm_obj=100.00 pwm_preparacion=110 libre_ms=0 freno_ms=3000
+# V3.5 auto=1 min_rpm=30 max_rpm=120 inicio_contacto=1240 compensado=1
+# RPM_DIAG estado=IDLE rpm_grupo=72.99 grupo_valido=1 grupos_malos=0
+# INMEDIATO libre0=1 prepos_us=1225 freno_us=1250 U=0.200 opciones_U=0..1_sobre_I..P PID_exploratorio=0
+# ARRANQUE kick_pwm=110 kick_ms=500 max_pwm_continuo=160 pid_habilitado=0
+# V3.6_SOSTEN modo=1 pwm=110 rampa_s=2.500 wmin_rpm=40.00 umax=0.75
+# V3.9_PIDEXP exp=1 umax=0.40 uff=0.10 mpwm_permitido=80..110 intervalos_sucios=omitir calibracion_ok=1 mapa_u0_us=1225 mapa_u1_us=1350 inicio_contacto_us=1240 u_inicio_contacto=0.120
+# AJUSTES kp=0.012000 ki=0.060000 kd=0.000000 ref_rpm=80.00 U=0.200 atrasos=0 max_us=990 log_perdido=0 huecos_sensor=0
+# ENVIADO UFF0.12
+# UFF=0.12 freno inicial al arrancar el PID
+# ENVIADO PID
+# V3.5_CONFIG modo=PID auto=1 inicio_contacto=1240 limite_rpm=30..120
+# PILOTO_CONFIG rpm_obj=100.00 tolerancia_rpm=5 pwm_preparacion=110 U=0.2000 libre_ms=0 freno_ms=3000 ppr=8
+# PID_EXP kp=0.012000 ki=0.060000 kd=0.000000 umax=0.40 uff=0.12 mapa_us=1225..1275 prepos_us=1225
+# ESTIMADOR grupos_no_solapados=8 tolerancia_periodo_pct=35 grupos_estables=3; CSV conserva periodo bruto
+# ARRANQUE kick_pwm=110 kick_ms=500 max_pwm_continuo=160
+# V3.6_SOSTEN activo=1 pwm_sostenido=110 rampa_s=2.500 wmin_rpm=40.00 umax=0.75
+# INICIO modo=PID PPR=8 secuencias=1; motor SOSTENIDO durante frenado
+t_ms,ref,w,e,u,rpm,pulsos,periodo_us,nuevo,edad_ms,valido,cota,pwm,servo_us,estado,modo,huecos,descartes,atraso_us,log_perdido,t_us,edad_us,ppr
+# V3.5_EVENT t_us=549 estado=SETTLE pwm=0 u=0.0000
+# EVENT t_ms=1 estado=SETTLE modo=PID pwm=0 u=0.0000
+# FILA seq=1
+4,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1225,SETTLE,PID,0,0,990,0,3922,0,8
+# FILA seq=2
+104,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1225,SETTLE,PID,0,0,990,0,103897,0,8
+# FILA seq=3
+204,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1225,SETTLE,PID,0,0,990,0,203897,0,8
+# FILA seq=4
+304,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1225,SETTLE,PID,0,0,990,0,303897,0,8
+# FILA seq=5
+404,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,0,1225,SETTLE,PID,0,0,990,0,403897,0,8
+# V3.5_EVENT t_us=503933 estado=KICK pwm=110 u=0.0000
+# EVENT t_ms=505 estado=KICK modo=PID pwm=110 u=0.0000
+# FILA seq=6
+505,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,110,1225,KICK,PID,0,0,990,0,504058,0,8
+# FILA seq=7
+624,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,110,1225,KICK,PID,0,0,990,0,623898,0,8
+# FILA seq=8
+724,0.0000,nan,nan,0.0000,nan,0,0,0,-1,0,0,110,1225,KICK,PID,0,0,990,0,723898,0,8
+# FILA seq=9
+804,0.0000,nan,nan,0.0000,nan,1,0,1,9,0,0,110,1225,KICK,PID,0,0,990,0,803898,9149,8
+# FILA seq=10
+904,0.0000,7.8540,7.8540,0.0000,75.00,2,100000,1,9,1,0,110,1225,KICK,PID,0,0,990,0,903911,9162,8
+# V3.5_EVENT t_us=1003937 estado=WARM pwm=110 u=0.0000
+# EVENT t_ms=1005 estado=WARM modo=PID pwm=110 u=0.0000
+# FILA seq=11
+1005,0.0000,7.1830,7.1830,0.0000,68.59,2,100000,0,109,1,1,110,1225,WARM,PID,0,0,990,0,1004091,109342,8
+# FILA seq=12
+1024,0.0000,7.3402,7.3402,0.0000,70.09,3,107000,1,22,1,0,110,1225,WARM,PID,0,0,990,0,1023929,22180,8
+# FILA seq=13
+1124,0.0000,6.7128,6.7128,0.0000,64.10,4,117000,1,5,1,0,110,1225,WARM,PID,0,0,990,0,1123901,5152,8
+# FILA seq=14
+1224,0.0000,6.7128,6.7128,0.0000,64.10,4,117000,0,105,1,0,110,1225,WARM,PID,0,0,990,0,1223898,105149,8
+# FILA seq=15
+1244,0.0000,7.6252,7.6252,0.0000,72.82,5,103000,1,22,1,0,110,1225,WARM,PID,0,0,990,0,1243915,22166,8
+# FILA seq=16
+1344,0.0000,7.2055,7.2055,0.0000,68.81,6,109000,1,13,1,0,110,1225,WARM,PID,0,0,990,0,1343899,13150,8
+# FILA seq=17
+1424,0.0000,9.1325,9.1325,0.0000,87.21,7,86000,1,7,1,0,110,1225,WARM,PID,0,0,990,0,1423899,7150,8
+# FILA seq=18
+1524,0.0000,7.3300,7.3300,0.0000,70.00,7,86000,0,107,1,1,110,1225,WARM,PID,0,0,990,0,1523898,107149,8
+# FILA seq=19
+1544,0.0000,7.1400,7.1400,0.0000,68.18,8,110000,1,17,1,0,110,1225,WARM,PID,0,0,990,0,1543916,17167,8
+# FILA seq=20
+1644,0.0000,6.7043,6.7043,0.0000,64.02,8,110000,0,117,1,1,110,1225,WARM,PID,0,0,990,0,1643898,117149,8
+# FILA seq=21
+1664,0.0000,6.9504,6.9504,0.0000,66.37,9,113000,1,24,1,0,110,1225,WARM,PID,0,0,990,0,1663917,24168,8
+# RPM_GRUPO t_us=1745749 pulsos=10 rpm=70.51 min_us=86000 max_us=117000 calidad=1 bruto_seguro=1 valido=1 flancos=10 cortos=0 min_high_us=53000 min_low_us=21000
+# FILA seq=22
+1765,0.0000,7.4094,7.4094,0.0000,70.75,10,106000,1,18,1,0,110,1225,WARM,PID,0,0,990,0,1764108,18359,8
+# FILA seq=23
+1864,0.0000,7.2055,7.2055,0.0000,68.81,11,109000,1,9,1,0,110,1225,WARM,PID,0,0,990,0,1863900,9151,8
+# FILA seq=24
+1964,0.0000,7.1957,7.1957,0.0000,68.71,11,109000,0,109,1,1,110,1225,WARM,PID,0,0,990,0,1963898,109149,8
+# FILA seq=25
+1984,0.0000,6.8295,6.8295,0.0000,65.22,12,115000,1,14,1,0,110,1225,WARM,PID,0,0,990,0,1983916,14167,8
+# FILA seq=26
+2084,0.0000,7.5519,7.5519,0.0000,72.12,13,104000,1,10,1,0,110,1225,WARM,PID,0,0,990,0,2083899,10150,8
+# FILA seq=27
+2184,0.0000,7.1303,7.1303,0.0000,68.09,13,104000,0,110,1,1,110,1225,WARM,PID,0,0,990,0,2183898,110149,8
+# FILA seq=28
+2204,0.0000,7.4094,7.4094,0.0000,70.75,14,106000,1,24,1,0,110,1225,WARM,PID,0,0,990,0,2203915,24166,8
+# FILA seq=29
+2284,0.0000,9.1325,9.1325,0.0000,87.21,15,86000,1,18,1,0,110,1225,WARM,PID,0,0,990,0,2283899,18150,8
+# FILA seq=30
+2384,0.0000,7.3402,7.3402,0.0000,70.09,16,107000,1,11,1,0,110,1225,WARM,PID,0,0,990,0,2383899,11150,8
+# FILA seq=31
+2484,0.0000,7.0662,7.0662,0.0000,67.48,16,107000,0,111,1,1,110,1225,WARM,PID,0,0,990,0,2483898,111149,8
+# FILA seq=32
+2504,0.0000,6.8295,6.8295,0.0000,65.22,17,115000,1,16,1,0,110,1225,WARM,PID,0,0,990,0,2503914,16165,8
+# RPM_GRUPO t_us=2592749 pulsos=18 rpm=70.84 min_us=86000 max_us=115000 calidad=1 bruto_seguro=1 valido=1 flancos=18 cortos=0 min_high_us=52000 min_low_us=21000
+# FILA seq=33
+2605,0.0000,7.4800,7.4800,0.0000,71.43,18,105000,1,11,1,0,110,1225,WARM,PID,0,0,990,0,2604084,11335,8
+# FILA seq=34
+2704,0.0000,7.4094,7.4094,0.0000,70.75,19,106000,1,5,1,0,110,1225,WARM,PID,0,0,990,0,2703900,5151,8
+# FILA seq=35
+2804,0.0000,7.4094,7.4094,0.0000,70.75,19,106000,0,105,1,0,110,1225,WARM,PID,0,0,990,0,2803898,105149,8
+# FILA seq=36
+2824,0.0000,6.7128,6.7128,0.0000,64.10,20,117000,1,8,1,0,110,1225,WARM,PID,0,0,990,0,2823916,8167,8
+# FILA seq=37
+2924,0.0000,6.7128,6.7128,0.0000,64.10,20,117000,0,108,1,0,110,1225,WARM,PID,0,0,990,0,2923898,108149,8
+# FILA seq=38
+2944,0.0000,7.5519,7.5519,0.0000,72.12,21,104000,1,24,1,0,110,1225,WARM,PID,0,0,990,0,2943916,24167,8
+# FILA seq=39
+3044,0.0000,7.4094,7.4094,0.0000,70.75,22,106000,1,18,1,0,110,1225,WARM,PID,0,0,990,0,3043899,18150,8
+# FILA seq=40
+3124,0.0000,9.2400,9.2400,0.0000,88.24,23,85000,1,13,1,0,110,1225,WARM,PID,0,0,990,0,3123899,13150,8
+# FILA seq=41
+3224,0.0000,7.2722,7.2722,0.0000,69.44,24,108000,1,5,1,0,110,1225,WARM,PID,0,0,990,0,3223899,5150,8
+# FILA seq=42
+3324,0.0000,7.2722,7.2722,0.0000,69.44,24,108000,0,105,1,0,110,1225,WARM,PID,0,0,990,0,3323898,105149,8
+# FILA seq=43
+3344,0.0000,6.8895,6.8895,0.0000,65.79,25,114000,1,11,1,0,110,1225,WARM,PID,0,0,990,0,3343916,11167,8
+# RPM_GRUPO t_us=3436749 pulsos=26 rpm=71.09 min_us=85000 max_us=117000 calidad=1 bruto_seguro=1 valido=1 flancos=26 cortos=0 min_high_us=51000 min_low_us=20000
+# FILA seq=44
+3445,0.0000,7.5519,7.5519,0.0000,72.12,26,104000,1,7,1,0,110,1225,WARM,PID,0,0,990,0,3444088,7339,8
+# FILA seq=45
+3564,0.0000,7.2722,7.2722,0.0000,69.44,27,108000,1,19,1,0,110,1225,WARM,PID,0,0,990,0,3563900,19151,8
+# FILA seq=46
+3664,0.0000,6.8895,6.8895,0.0000,65.79,28,114000,1,5,1,0,110,1225,WARM,PID,0,0,990,0,3663899,5150,8
+# FILA seq=47
+3764,0.0000,6.8895,6.8895,0.0000,65.79,28,114000,0,105,1,0,110,1225,WARM,PID,0,0,990,0,3763898,105149,8
+# FILA seq=48
+3784,0.0000,7.7000,7.7000,0.0000,73.53,29,102000,1,23,1,0,110,1225,WARM,PID,0,0,990,0,3783916,23167,8
+# FILA seq=49
+3884,0.0000,7.2722,7.2722,0.0000,69.44,30,108000,1,15,1,0,110,1225,WARM,PID,0,0,990,0,3883899,15150,8
+# FILA seq=50
+3964,0.0000,9.2400,9.2400,0.0000,88.24,31,85000,1,10,1,0,110,1225,WARM,PID,0,0,990,0,3963899,10150,8
+# FILA seq=51
+4064,0.0000,7.1303,7.1303,0.0000,68.09,31,85000,0,110,1,1,110,1225,WARM,PID,0,0,990,0,4063898,110149,8
+# FILA seq=52
+4084,0.0000,7.2055,7.2055,0.0000,68.81,32,109000,1,21,1,0,110,1225,WARM,PID,0,0,990,0,4083917,21168,8
+# FILA seq=53
+4184,0.0000,6.9504,6.9504,0.0000,66.37,33,113000,1,8,1,0,110,1225,WARM,PID,0,0,990,0,4183899,8150,8
+# FILA seq=54
+4284,0.0000,6.9504,6.9504,0.0000,66.37,33,113000,0,108,1,0,110,1225,WARM,PID,0,0,990,0,4283898,108149,8
+# RPM_GRUPO t_us=4280749 pulsos=34 rpm=71.09 min_us=85000 max_us=114000 calidad=1 bruto_seguro=1 valido=1 flancos=34 cortos=0 min_high_us=51000 min_low_us=20000
+# FILA seq=55
+4305,0.0000,7.4800,7.4800,0.0000,71.43,34,105000,1,23,1,0,110,1225,WARM,PID,0,0,990,0,4304101,23352,8
+# FILA seq=56
+4404,0.0000,7.3402,7.3402,0.0000,70.09,35,107000,1,16,1,0,110,1225,WARM,PID,0,0,990,0,4403900,16151,8
+# FILA seq=57
+4504,0.0000,6.7619,6.7619,0.0000,64.57,35,107000,0,116,1,1,110,1225,WARM,PID,0,0,990,0,4503899,116150,8
+# FILA seq=58
+4524,0.0000,6.7707,6.7707,0.0000,64.66,36,116000,1,20,1,0,110,1225,WARM,PID,0,0,990,0,4523917,20168,8
+# FILA seq=59
+4624,0.0000,7.6252,7.6252,0.0000,72.82,37,103000,1,17,1,0,110,1225,WARM,PID,0,0,990,0,4623899,17150,8
+# FILA seq=60
+4724,0.0000,7.4800,7.4800,0.0000,71.43,38,105000,1,12,1,0,110,1225,WARM,PID,0,0,990,0,4723899,12150,8
+# FILA seq=61
+4804,0.0000,9.2400,9.2400,0.0000,88.24,39,85000,1,7,1,0,110,1225,WARM,PID,0,0,990,0,4803899,7150,8
+# FILA seq=62
+4904,0.0000,7.3300,7.3300,0.0000,70.00,39,85000,0,107,1,1,110,1225,WARM,PID,0,0,990,0,4903898,107149,8
+# FILA seq=63
+4924,0.0000,7.1400,7.1400,0.0000,68.18,40,110000,1,17,1,0,110,1225,WARM,PID,0,0,990,0,4923916,17167,8
+# FILA seq=64
+5024,0.0000,7.0757,7.0757,0.0000,67.57,41,111000,1,6,1,0,110,1225,WARM,PID,0,0,990,0,5023899,6150,8
+# FILA seq=65
+5124,0.0000,7.0757,7.0757,0.0000,67.57,41,111000,0,106,1,0,110,1225,WARM,PID,0,0,990,0,5123898,106149,8
+# RPM_GRUPO t_us=5122749 pulsos=42 rpm=71.26 min_us=85000 max_us=116000 calidad=1 bruto_seguro=1 valido=1 flancos=42 cortos=0 min_high_us=50000 min_low_us=20000
+# FILA seq=66
+5145,0.0000,7.4800,7.4800,0.0000,71.43,42,105000,1,21,1,0,110,1225,WARM,PID,0,0,990,0,5144104,21355,8
+# FILA seq=67
+5244,0.0000,7.2722,7.2722,0.0000,69.44,43,108000,1,13,1,0,110,1225,WARM,PID,0,0,990,0,5243900,13151,8
+# FILA seq=68
+5344,0.0000,6.9413,6.9413,0.0000,66.28,43,108000,0,113,1,1,110,1225,WARM,PID,0,0,990,0,5343898,113149,8
+# FILA seq=69
+5364,0.0000,6.9504,6.9504,0.0000,66.37,44,113000,1,20,1,0,110,1225,WARM,PID,0,0,990,0,5363917,20168,8
+# FILA seq=70
+5464,0.0000,7.6252,7.6252,0.0000,72.82,45,103000,1,17,1,0,110,1225,WARM,PID,0,0,990,0,5463899,17150,8
+# FILA seq=71
+5564,0.0000,7.4094,7.4094,0.0000,70.75,46,106000,1,11,1,0,110,1225,WARM,PID,0,0,990,0,5563899,11150,8
+# FILA seq=72
+5644,0.0000,9.2400,9.2400,0.0000,88.24,47,85000,1,6,1,0,110,1225,WARM,PID,0,0,990,0,5643899,6150,8
+# FILA seq=73
+5744,0.0000,7.3990,7.3990,0.0000,70.66,47,85000,0,106,1,1,110,1225,WARM,PID,0,0,990,0,5743898,106149,8
+# FILA seq=74
+5764,0.0000,7.2722,7.2722,0.0000,69.44,48,108000,1,18,1,0,110,1225,WARM,PID,0,0,990,0,5763918,18169,8
+# FILA seq=75
+5864,0.0000,6.9504,6.9504,0.0000,66.37,49,113000,1,5,1,0,110,1225,WARM,PID,0,0,990,0,5863899,5150,8
+# FILA seq=76
+5964,0.0000,6.9504,6.9504,0.0000,66.37,49,113000,0,105,1,0,110,1225,WARM,PID,0,0,990,0,5963898,105149,8
+# RPM_GRUPO t_us=5963749 pulsos=50 rpm=71.34 min_us=85000 max_us=113000 calidad=1 bruto_seguro=1 valido=1 flancos=50 cortos=0 min_high_us=50000 min_low_us=20000
+# FILA seq=77
+5985,0.0000,7.4800,7.4800,0.0000,71.43,50,105000,1,20,1,0,110,1225,WARM,PID,0,0,990,0,5984103,20354,8
+# RPM_INICIAL=71.34 modo=PID
+# FRENO_SOSTENIDO t_us=6004039 pwm=110
+# PID_SOSTENIDO_INICIO t_us=6004039 w0=7.4711 wmin=4.1888 rampa_s=2.500 kp=0.012000 ki=0.060000 kd=0.000000 umax=0.40 uff=0.12 exp=1 mpwm=110 ts_ms=20
+# V3.5_EVENT t_us=6004352 estado=ACTIVE pwm=110 u=0.1200
+# EVENT t_ms=6005 estado=ACTIVE modo=PID pwm=110 u=0.1200
+# PID_CICLO t_us=6023897 w_usada=7.4800 e=0.0350 ref=7.4450 u=0.1205 nuevo=0 ciclos=1 actualizaciones=0
+# PID_CICLO t_us=6043896 w_usada=7.4800 e=0.0612 ref=7.4188 u=0.1209 nuevo=0 ciclos=2 actualizaciones=0
+# PID_CICLO t_us=6063897 w_usada=7.4800 e=0.0875 ref=7.3925 u=0.1213 nuevo=0 ciclos=3 actualizaciones=0
+# PID_CICLO t_us=6083895 w_usada=7.4800 e=0.1137 ref=7.3662 u=0.1217 nuevo=0 ciclos=4 actualizaciones=0
+# FILA seq=78
+6085,7.3662,7.3402,-0.0261,0.1217,70.09,51,107000,1,13,1,0,110,1240,ACTIVE,PID,0,0,990,0,6084224,13475,8
+# PID_CICLO t_us=6103895 w_usada=7.4800 e=0.1400 ref=7.3400 u=0.1222 nuevo=0 ciclos=5 actualizaciones=0
+# PID_CICLO t_us=6123897 w_usada=7.4800 e=0.1663 ref=7.3137 u=0.1227 nuevo=0 ciclos=6 actualizaciones=0
+# PID_CICLO t_us=6143896 w_usada=7.4800 e=0.1925 ref=7.2875 u=0.1233 nuevo=0 ciclos=7 actualizaciones=0
+# PID_CICLO t_us=6163896 w_usada=7.4800 e=0.2188 ref=7.2612 u=0.1238 nuevo=0 ciclos=8 actualizaciones=0
+# PID_CICLO t_us=6183895 w_usada=7.4800 e=0.2450 ref=7.2350 u=0.1245 nuevo=0 ciclos=9 actualizaciones=0
+# FILA seq=79
+6185,7.2350,6.9211,-0.3139,0.1245,66.09,51,107000,0,113,1,1,110,1241,ACTIVE,PID,0,0,990,0,6184228,113479,8
+# PID_CICLO t_us=6203899 w_usada=6.7707 e=-0.4380 ref=7.2087 u=0.1157 nuevo=1 ciclos=10 actualizaciones=1
+# FILA seq=80
+6205,7.2087,6.7707,-0.4380,0.1157,64.66,52,116000,1,17,1,0,110,1239,ACTIVE,PID,0,0,990,0,6204259,17510,8
+# PID_CICLO t_us=6223896 w_usada=6.7707 e=-0.4118 ref=7.1824 u=0.1156 nuevo=0 ciclos=11 actualizaciones=1
+# PID_CICLO t_us=6243895 w_usada=6.7707 e=-0.3855 ref=7.1562 u=0.1154 nuevo=0 ciclos=12 actualizaciones=1
+# PID_CICLO t_us=6263896 w_usada=6.7707 e=-0.3592 ref=7.1299 u=0.1153 nuevo=0 ciclos=13 actualizaciones=1
+# PID_CICLO t_us=6283895 w_usada=6.7707 e=-0.3330 ref=7.1037 u=0.1152 nuevo=0 ciclos=14 actualizaciones=1
+# PID_CICLO t_us=6303896 w_usada=7.4800 e=0.4026 ref=7.0774 u=0.1245 nuevo=1 ciclos=15 actualizaciones=2
+# FILA seq=81
+6305,7.0774,7.4800,0.4026,0.1245,71.43,53,105000,1,12,1,0,110,1241,ACTIVE,PID,0,0,990,0,6304244,12495,8
+# PID_CICLO t_us=6323895 w_usada=7.4800 e=0.4288 ref=7.0511 u=0.1253 nuevo=0 ciclos=16 actualizaciones=2
+# PID_CICLO t_us=6343897 w_usada=7.4800 e=0.4551 ref=7.0249 u=0.1262 nuevo=0 ciclos=17 actualizaciones=2
+# PID_CICLO t_us=6363896 w_usada=7.4800 e=0.4814 ref=6.9986 u=0.1271 nuevo=0 ciclos=18 actualizaciones=2
+# PID_CICLO t_us=6383895 w_usada=7.4800 e=0.5076 ref=6.9724 u=0.1280 nuevo=0 ciclos=19 actualizaciones=2
+# PID_CICLO t_us=6403896 w_usada=7.3402 e=0.3941 ref=6.9461 u=0.1271 nuevo=1 ciclos=20 actualizaciones=3
+# FILA seq=82
+6405,6.9461,7.3402,0.3941,0.1271,70.09,54,107000,1,5,1,0,110,1241,ACTIVE,PID,0,0,990,0,6404242,5493,8
+# PID_CICLO t_us=6423895 w_usada=7.3402 e=0.4203 ref=6.9199 u=0.1280 nuevo=0 ciclos=21 actualizaciones=3
+# PID_CICLO t_us=6443897 w_usada=7.3402 e=0.4466 ref=6.8936 u=0.1288 nuevo=0 ciclos=22 actualizaciones=3
+# PID_CICLO t_us=6463896 w_usada=7.3402 e=0.4728 ref=6.8673 u=0.1297 nuevo=0 ciclos=23 actualizaciones=3
+# PID_CICLO t_us=6483895 w_usada=7.3402 e=0.4991 ref=6.8411 u=0.1306 nuevo=0 ciclos=24 actualizaciones=3
+# PID_CICLO t_us=6503896 w_usada=8.9250 e=2.1102 ref=6.8148 u=0.1525 nuevo=1 ciclos=25 actualizaciones=4
+# FILA seq=83
+6505,6.8148,8.9250,2.1102,0.1525,85.23,55,88000,1,17,1,0,110,1244,ACTIVE,PID,0,0,990,0,6504244,17495,8
+# PID_CICLO t_us=6523895 w_usada=8.9250 e=2.1364 ref=6.7886 u=0.1553 nuevo=0 ciclos=26 actualizaciones=4
+# PID_CICLO t_us=6543897 w_usada=8.9250 e=2.1627 ref=6.7623 u=0.1583 nuevo=0 ciclos=27 actualizaciones=4
+# PID_CICLO t_us=6563896 w_usada=8.9250 e=2.1889 ref=6.7360 u=0.1612 nuevo=0 ciclos=28 actualizaciones=4
+# PID_CICLO t_us=6583895 w_usada=8.9250 e=2.2152 ref=6.7098 u=0.1642 nuevo=0 ciclos=29 actualizaciones=4
+# PID_CICLO t_us=6603896 w_usada=8.9250 e=2.2415 ref=6.6835 u=0.1672 nuevo=0 ciclos=30 actualizaciones=4
+# FILA seq=84
+6605,6.6835,6.6850,0.0015,0.1672,63.84,55,88000,0,117,1,1,110,1246,ACTIVE,PID,0,0,990,0,6604235,117486,8
+# PID_CICLO t_us=6623896 w_usada=6.7707 e=0.1134 ref=6.6573 u=0.1418 nuevo=1 ciclos=31 actualizaciones=5
+# FILA seq=85
+6625,6.6573,6.7707,0.1134,0.1418,64.66,56,116000,1,21,1,0,110,1243,ACTIVE,PID,0,0,990,0,6624259,21510,8
+# PID_CICLO t_us=6643896 w_usada=6.7707 e=0.1397 ref=6.6310 u=0.1423 nuevo=0 ciclos=32 actualizaciones=5
+# PID_CICLO t_us=6663896 w_usada=6.7707 e=0.1659 ref=6.6047 u=0.1428 nuevo=0 ciclos=33 actualizaciones=5
+# PID_CICLO t_us=6683896 w_usada=6.7707 e=0.1922 ref=6.5785 u=0.1433 nuevo=0 ciclos=34 actualizaciones=5
+# PID_CICLO t_us=6703895 w_usada=6.7707 e=0.2184 ref=6.5522 u=0.1439 nuevo=0 ciclos=35 actualizaciones=5
+# PID_CICLO t_us=6723896 w_usada=6.7707 e=0.2447 ref=6.5260 u=0.1445 nuevo=0 ciclos=36 actualizaciones=5
+# FILA seq=86
+6725,6.5260,6.4650,-0.0609,0.1445,61.74,56,116000,0,121,1,1,110,1243,ACTIVE,PID,0,0,990,0,6724233,121484,8
+# PID_CICLO t_us=6743896 w_usada=6.1842 e=-0.3155 ref=6.4997 u=0.1374 nuevo=1 ciclos=37 actualizaciones=6
+# FILA seq=87
+6745,6.4997,6.1842,-0.3155,0.1374,59.06,57,127000,1,14,1,0,110,1242,ACTIVE,PID,0,0,990,0,6744266,14517,8
+# PID_CICLO t_us=6763897 w_usada=6.1842 e=-0.2892 ref=6.4735 u=0.1374 nuevo=0 ciclos=38 actualizaciones=6
+# PID_CICLO t_us=6783895 w_usada=6.1842 e=-0.2630 ref=6.4472 u=0.1374 nuevo=0 ciclos=39 actualizaciones=6
+# PID_CICLO t_us=6803896 w_usada=6.1842 e=-0.2367 ref=6.4209 u=0.1374 nuevo=0 ciclos=40 actualizaciones=6
+# PID_CICLO t_us=6823895 w_usada=6.1842 e=-0.2104 ref=6.3947 u=0.1375 nuevo=0 ciclos=41 actualizaciones=6
+# PID_CICLO t_us=6843896 w_usada=6.1842 e=-0.1842 ref=6.3684 u=0.1376 nuevo=0 ciclos=42 actualizaciones=6
+# FILA seq=88
+6845,6.3684,6.1842,-0.1842,0.1376,59.06,57,127000,0,114,1,0,110,1242,ACTIVE,PID,0,0,990,0,6844234,114485,8
+# PID_CICLO t_us=6863896 w_usada=6.7707 e=0.4285 ref=6.3422 u=0.1454 nuevo=1 ciclos=43 actualizaciones=7
+# FILA seq=89
+6865,6.3422,6.7707,0.4285,0.1454,64.66,58,116000,1,18,1,0,110,1243,ACTIVE,PID,0,0,990,0,6864268,18519,8
+# PID_CICLO t_us=6883897 w_usada=6.7707 e=0.4548 ref=6.3159 u=0.1463 nuevo=0 ciclos=44 actualizaciones=7
+# PID_CICLO t_us=6903895 w_usada=6.7707 e=0.4810 ref=6.2896 u=0.1472 nuevo=0 ciclos=45 actualizaciones=7
+# PID_CICLO t_us=6923896 w_usada=6.7707 e=0.5073 ref=6.2634 u=0.1481 nuevo=0 ciclos=46 actualizaciones=7
+# PID_CICLO t_us=6943895 w_usada=6.7707 e=0.5335 ref=6.2371 u=0.1491 nuevo=0 ciclos=47 actualizaciones=7
+# PID_CICLO t_us=6963896 w_usada=6.7707 e=0.5598 ref=6.2109 u=0.1500 nuevo=0 ciclos=48 actualizaciones=7
+# FILA seq=90
+6965,6.2109,6.6287,0.4178,0.1500,63.30,58,116000,0,118,1,1,110,1244,ACTIVE,PID,0,0,990,0,6964234,118485,8
+# PID_CICLO t_us=6983896 w_usada=6.4909 e=0.3063 ref=6.1846 u=0.1474 nuevo=1 ciclos=49 actualizaciones=8
+# FILA seq=91
+6985,6.1846,6.4909,0.3063,0.1474,61.98,59,121000,1,17,1,0,110,1243,ACTIVE,PID,0,0,990,0,6984261,17512,8
+# PID_CICLO t_us=7003897 w_usada=6.4909 e=0.3325 ref=6.1584 u=0.1481 nuevo=0 ciclos=50 actualizaciones=8
+# PID_CICLO t_us=7023895 w_usada=6.4909 e=0.3588 ref=6.1321 u=0.1488 nuevo=0 ciclos=51 actualizaciones=8
+# PID_CICLO t_us=7043896 w_usada=6.4909 e=0.3851 ref=6.1058 u=0.1496 nuevo=0 ciclos=52 actualizaciones=8
+# PID_CICLO t_us=7063895 w_usada=6.4909 e=0.4113 ref=6.0796 u=0.1504 nuevo=0 ciclos=53 actualizaciones=8
+# PID_CICLO t_us=7083896 w_usada=6.4909 e=0.4376 ref=6.0533 u=0.1513 nuevo=0 ciclos=54 actualizaciones=8
+# FILA seq=92
+7085,6.0533,6.4909,0.4376,0.1513,61.98,59,121000,0,117,1,0,110,1244,ACTIVE,PID,0,0,990,0,7084234,117485,8
+# PID_CICLO t_us=7103896 w_usada=6.3339 e=0.3068 ref=6.0271 u=0.1501 nuevo=1 ciclos=55 actualizaciones=9
+# FILA seq=93
+7105,6.0271,6.3339,0.3068,0.1501,60.48,60,124000,1,13,1,0,110,1244,ACTIVE,PID,0,0,990,0,7104263,13514,8
+# PID_CICLO t_us=7123897 w_usada=6.3339 e=0.3331 ref=6.0008 u=0.1508 nuevo=0 ciclos=56 actualizaciones=9
+# PID_CICLO t_us=7143895 w_usada=6.3339 e=0.3593 ref=5.9745 u=0.1515 nuevo=0 ciclos=57 actualizaciones=9
+# PID_CICLO t_us=7163896 w_usada=6.3339 e=0.3856 ref=5.9483 u=0.1523 nuevo=0 ciclos=58 actualizaciones=9
+# PID_CICLO t_us=7183895 w_usada=6.3339 e=0.4118 ref=5.9220 u=0.1531 nuevo=0 ciclos=59 actualizaciones=9
+# PID_CICLO t_us=7203896 w_usada=6.3339 e=0.4381 ref=5.8958 u=0.1539 nuevo=0 ciclos=60 actualizaciones=9
+# FILA seq=94
+7205,5.8958,6.3339,0.4381,0.1539,60.48,60,124000,0,113,1,0,110,1244,ACTIVE,PID,0,0,990,0,7204234,113485,8
+# PID_CICLO t_us=7223896 w_usada=7.0757 e=1.2061 ref=5.8695 u=0.1646 nuevo=1 ciclos=61 actualizaciones=10
+# FILA seq=95
+7225,5.8695,7.0757,1.2061,0.1646,67.57,61,111000,1,22,1,0,110,1246,ACTIVE,PID,0,0,990,0,7224265,22516,8
+# PID_CICLO t_us=7243897 w_usada=7.0757 e=1.2324 ref=5.8433 u=0.1664 nuevo=0 ciclos=62 actualizaciones=10
+# PID_CICLO t_us=7263895 w_usada=7.0757 e=1.2587 ref=5.8170 u=0.1682 nuevo=0 ciclos=63 actualizaciones=10
+# PID_CICLO t_us=7283896 w_usada=7.0757 e=1.2849 ref=5.7907 u=0.1701 nuevo=0 ciclos=64 actualizaciones=10
+# PID_CICLO t_us=7303895 w_usada=7.0757 e=1.3112 ref=5.7645 u=0.1720 nuevo=0 ciclos=65 actualizaciones=10
+# PID_CICLO t_us=7323896 w_usada=7.0757 e=1.3374 ref=5.7382 u=0.1739 nuevo=1 ciclos=66 actualizaciones=11
+# FILA seq=96
+7325,5.7382,7.0757,1.3374,0.1739,67.57,62,111000,1,11,1,0,110,1247,ACTIVE,PID,0,0,990,0,7324244,11495,8
+# PID_CICLO t_us=7343896 w_usada=7.0757 e=1.3637 ref=5.7120 u=0.1758 nuevo=0 ciclos=67 actualizaciones=11
+# PID_CICLO t_us=7363895 w_usada=7.0757 e=1.3900 ref=5.6857 u=0.1778 nuevo=0 ciclos=68 actualizaciones=11
+# PID_CICLO t_us=7383896 w_usada=7.0757 e=1.4162 ref=5.6594 u=0.1798 nuevo=0 ciclos=69 actualizaciones=11
+# PID_CICLO t_us=7403895 w_usada=7.0757 e=1.4425 ref=5.6332 u=0.1819 nuevo=0 ciclos=70 actualizaciones=11
+# PID_CICLO t_us=7423896 w_usada=8.3553 e=2.7484 ref=5.6069 u=0.2009 nuevo=1 ciclos=71 actualizaciones=12
+# FILA seq=97
+7425,5.6069,8.3553,2.7484,0.2009,79.79,63,94000,1,17,1,0,110,1250,ACTIVE,PID,0,0,990,0,7424243,17494,8
+# PID_CICLO t_us=7443896 w_usada=8.3553 e=2.7746 ref=5.5807 u=0.2045 nuevo=0 ciclos=72 actualizaciones=12
+# PID_CICLO t_us=7463895 w_usada=8.3553 e=2.8009 ref=5.5544 u=0.2082 nuevo=0 ciclos=73 actualizaciones=12
+# PID_CICLO t_us=7483896 w_usada=8.3553 e=2.8271 ref=5.5282 u=0.2119 nuevo=0 ciclos=74 actualizaciones=12
+# PID_CICLO t_us=7503895 w_usada=8.3553 e=2.8534 ref=5.5019 u=0.2156 nuevo=0 ciclos=75 actualizaciones=12
+# PID_CICLO t_us=7523896 w_usada=8.3553 e=2.8797 ref=5.4756 u=0.2194 nuevo=0 ciclos=76 actualizaciones=12
+# FILA seq=98
+7525,5.4756,6.6850,1.2093,0.2194,63.84,63,94000,0,117,1,1,110,1252,ACTIVE,PID,0,0,990,0,7524236,117487,8
+# PID_CICLO t_us=7543896 w_usada=6.3854 e=0.9360 ref=5.4494 u=0.1972 nuevo=1 ciclos=77 actualizaciones=13
+# FILA seq=99
+7545,5.4494,6.3854,0.9360,0.1972,60.98,64,123000,1,14,1,0,110,1250,ACTIVE,PID,0,0,990,0,7544265,14516,8
+# PID_CICLO t_us=7563897 w_usada=6.3854 e=0.9622 ref=5.4231 u=0.1987 nuevo=0 ciclos=78 actualizaciones=13
+# PID_CICLO t_us=7583895 w_usada=6.3854 e=0.9885 ref=5.3969 u=0.2002 nuevo=0 ciclos=79 actualizaciones=13
+# PID_CICLO t_us=7603896 w_usada=6.3854 e=1.0147 ref=5.3706 u=0.2017 nuevo=0 ciclos=80 actualizaciones=13
+# PID_CICLO t_us=7623895 w_usada=6.3854 e=1.0410 ref=5.3443 u=0.2033 nuevo=0 ciclos=81 actualizaciones=13
+# PID_CICLO t_us=7643896 w_usada=6.3854 e=1.0673 ref=5.3181 u=0.2049 nuevo=0 ciclos=82 actualizaciones=13
+# FILA seq=100
+7645,5.3181,6.3854,1.0673,0.2049,60.98,64,123000,0,114,1,0,110,1251,ACTIVE,PID,0,0,990,0,7644234,114485,8
+# PID_CICLO t_us=7663896 w_usada=6.3854 e=1.0935 ref=5.2918 u=0.2065 nuevo=0 ciclos=83 actualizaciones=13
+# PID_CICLO t_us=7683895 w_usada=5.9954 e=0.7298 ref=5.2656 u=0.2030 nuevo=1 ciclos=84 actualizaciones=14
+# FILA seq=101
+7685,5.2656,5.9954,0.7298,0.2030,57.25,65,131000,1,23,1,0,110,1250,ACTIVE,PID,0,0,990,0,7684236,23487,8
+# PID_CICLO t_us=7703899 w_usada=5.9954 e=0.7561 ref=5.2393 u=0.2042 nuevo=0 ciclos=85 actualizaciones=14
+# PID_CICLO t_us=7723895 w_usada=5.9954 e=0.7824 ref=5.2131 u=0.2055 nuevo=0 ciclos=86 actualizaciones=14
+# PID_CICLO t_us=7743896 w_usada=5.9954 e=0.8086 ref=5.1868 u=0.2068 nuevo=0 ciclos=87 actualizaciones=14
+# PID_CICLO t_us=7763895 w_usada=5.9954 e=0.8349 ref=5.1605 u=0.2081 nuevo=0 ciclos=88 actualizaciones=14
+# PID_CICLO t_us=7783896 w_usada=5.9954 e=0.8611 ref=5.1343 u=0.2094 nuevo=0 ciclos=89 actualizaciones=14
+# FILA seq=102
+7785,5.1343,5.9954,0.8611,0.2094,57.25,65,131000,0,123,1,0,110,1251,ACTIVE,PID,0,0,990,0,7784234,123485,8
+# PID_CICLO t_us=7803896 w_usada=6.4377 e=1.3297 ref=5.1080 u=0.2166 nuevo=1 ciclos=90 actualizaciones=15
+# FILA seq=103
+7805,5.1080,6.4377,1.3297,0.2166,61.48,66,122000,1,21,1,0,110,1252,ACTIVE,PID,0,0,990,0,7804275,21526,8
+# PID_CICLO t_us=7823897 w_usada=6.4377 e=1.3559 ref=5.0818 u=0.2186 nuevo=0 ciclos=91 actualizaciones=15
+# PID_CICLO t_us=7843895 w_usada=6.4377 e=1.3822 ref=5.0555 u=0.2206 nuevo=0 ciclos=92 actualizaciones=15
+# PID_CICLO t_us=7863896 w_usada=6.4377 e=1.4084 ref=5.0292 u=0.2226 nuevo=0 ciclos=93 actualizaciones=15
+# PID_CICLO t_us=7883895 w_usada=6.4377 e=1.4347 ref=5.0030 u=0.2246 nuevo=0 ciclos=94 actualizaciones=15
+# PID_CICLO t_us=7903896 w_usada=6.4377 e=1.4610 ref=4.9767 u=0.2267 nuevo=0 ciclos=95 actualizaciones=15
+# FILA seq=104
+7905,4.9767,6.4377,1.4610,0.2267,61.48,66,122000,0,121,1,0,110,1253,ACTIVE,PID,0,0,990,0,7904233,121484,8
+# PID_CICLO t_us=7923896 w_usada=6.1359 e=1.1855 ref=4.9505 u=0.2248 nuevo=1 ciclos=96 actualizaciones=16
+# FILA seq=105
+7925,4.9505,6.1359,1.1855,0.2248,58.59,67,128000,1,13,1,0,110,1253,ACTIVE,PID,0,0,990,0,7924272,13523,8
+# PID_CICLO t_us=7943897 w_usada=6.1359 e=1.2117 ref=4.9242 u=0.2265 nuevo=0 ciclos=97 actualizaciones=16
+# PID_CICLO t_us=7963895 w_usada=6.1359 e=1.2380 ref=4.8980 u=0.2284 nuevo=0 ciclos=98 actualizaciones=16
+# PID_CICLO t_us=7983896 w_usada=6.1359 e=1.2642 ref=4.8717 u=0.2302 nuevo=0 ciclos=99 actualizaciones=16
+# PID_CICLO t_us=8003895 w_usada=6.1359 e=1.2905 ref=4.8454 u=0.2320 nuevo=0 ciclos=100 actualizaciones=16
+# PID_CICLO t_us=8023896 w_usada=6.1359 e=1.3167 ref=4.8192 u=0.2339 nuevo=0 ciclos=101 actualizaciones=16
+# FILA seq=106
+8025,4.8192,6.1359,1.3167,0.2339,58.59,67,128000,0,113,1,0,110,1254,ACTIVE,PID,0,0,990,0,8024234,113485,8
+# PID_CICLO t_us=8043896 w_usada=6.2832 e=1.4903 ref=4.7929 u=0.2378 nuevo=1 ciclos=102 actualizaciones=17
+# FILA seq=107
+8045,4.7929,6.2832,1.4903,0.2378,60.00,68,125000,1,8,1,0,110,1255,ACTIVE,PID,0,0,990,0,8044281,8532,8
+# PID_CICLO t_us=8063897 w_usada=6.2832 e=1.5165 ref=4.7667 u=0.2399 nuevo=0 ciclos=103 actualizaciones=17
+# PID_CICLO t_us=8083895 w_usada=6.2832 e=1.5428 ref=4.7404 u=0.2421 nuevo=0 ciclos=104 actualizaciones=17
+# PID_CICLO t_us=8103896 w_usada=6.2832 e=1.5690 ref=4.7141 u=0.2443 nuevo=0 ciclos=105 actualizaciones=17
+# PID_CICLO t_us=8123895 w_usada=6.2832 e=1.5953 ref=4.6879 u=0.2465 nuevo=0 ciclos=106 actualizaciones=17
+# PID_CICLO t_us=8143896 w_usada=6.2832 e=1.6216 ref=4.6616 u=0.2488 nuevo=0 ciclos=107 actualizaciones=17
+# FILA seq=108
+8145,4.6616,6.2832,1.6216,0.2488,60.00,68,125000,0,108,1,0,110,1256,ACTIVE,PID,0,0,990,0,8144234,108485,8
+# PID_CICLO t_us=8163896 w_usada=7.2050 e=2.5696 ref=4.6354 u=0.2633 nuevo=1 ciclos=108 actualizaciones=18
+# FILA seq=109
+8165,4.6354,7.2050,2.5696,0.2633,68.80,69,109008,1,19,1,0,110,1258,ACTIVE,PID,0,0,990,0,8164279,19522,8
+# PID_CICLO t_us=8183897 w_usada=7.2050 e=2.5958 ref=4.6091 u=0.2667 nuevo=0 ciclos=109 actualizaciones=18
+# PID_CICLO t_us=8203895 w_usada=7.2050 e=2.6221 ref=4.5829 u=0.2702 nuevo=0 ciclos=110 actualizaciones=18
+# PID_CICLO t_us=8223896 w_usada=7.2050 e=2.6484 ref=4.5566 u=0.2736 nuevo=0 ciclos=111 actualizaciones=18
+# PID_CICLO t_us=8243895 w_usada=7.2050 e=2.6746 ref=4.5303 u=0.2772 nuevo=0 ciclos=112 actualizaciones=18
+# PID_CICLO t_us=8263896 w_usada=6.9509 e=2.4468 ref=4.5041 u=0.2774 nuevo=1 ciclos=113 actualizaciones=19
+# FILA seq=110
+8265,4.5041,6.9509,2.4468,0.2774,66.38,70,112992,1,6,1,0,110,1260,ACTIVE,PID,0,0,990,0,8264243,6494,8
+# PID_CICLO t_us=8283896 w_usada=6.9509 e=2.4731 ref=4.4778 u=0.2807 nuevo=0 ciclos=114 actualizaciones=19
+# PID_CICLO t_us=8303895 w_usada=6.9509 e=2.4994 ref=4.4516 u=0.2840 nuevo=0 ciclos=115 actualizaciones=19
+# PID_CICLO t_us=8323896 w_usada=6.9509 e=2.5256 ref=4.4253 u=0.2873 nuevo=0 ciclos=116 actualizaciones=19
+# PID_CICLO t_us=8343895 w_usada=6.9509 e=2.5519 ref=4.3990 u=0.2907 nuevo=0 ciclos=117 actualizaciones=19
+# PID_CICLO t_us=8363896 w_usada=6.9509 e=2.5781 ref=4.3728 u=0.2941 nuevo=0 ciclos=118 actualizaciones=19
+# FILA seq=111
+8365,4.3728,6.9509,2.5781,0.2941,66.38,70,112992,0,106,1,0,110,1262,ACTIVE,PID,0,0,990,0,8364241,106492,8
+# PID_CICLO t_us=8383896 w_usada=6.7706 e=2.4241 ref=4.3465 u=0.2952 nuevo=1 ciclos=119 actualizaciones=20
+# FILA seq=112
+8385,4.3465,6.7706,2.4241,0.2952,64.65,71,116001,1,10,1,0,110,1262,ACTIVE,PID,0,0,990,0,8384279,10529,8
+# PID_CICLO t_us=8403897 w_usada=6.7706 e=2.4503 ref=4.3203 u=0.2984 nuevo=0 ciclos=120 actualizaciones=20
+# PID_CICLO t_us=8423895 w_usada=6.7706 e=2.4766 ref=4.2940 u=0.3017 nuevo=0 ciclos=121 actualizaciones=20
+# PID_CICLO t_us=8443896 w_usada=6.7706 e=2.5029 ref=4.2678 u=0.3050 nuevo=0 ciclos=122 actualizaciones=20
+# PID_CICLO t_us=8463895 w_usada=6.7706 e=2.5291 ref=4.2415 u=0.3084 nuevo=0 ciclos=123 actualizaciones=20
+# PID_CICLO t_us=8483896 w_usada=6.7706 e=2.5554 ref=4.2152 u=0.3118 nuevo=0 ciclos=124 actualizaciones=20
+# FILA seq=113
+8485,4.2152,6.7706,2.5554,0.3118,64.65,71,116001,0,110,1,0,110,1264,ACTIVE,PID,0,0,990,0,8484241,110491,8
+# PID_CICLO t_us=8503896 w_usada=6.7706 e=2.5816 ref=4.1890 u=0.3152 nuevo=0 ciclos=125 actualizaciones=20
+# PID_CICLO t_us=8523895 w_usada=6.7706 e=2.5818 ref=4.1888 u=0.3183 nuevo=0 ciclos=126 actualizaciones=20
+# PID_CICLO t_us=8543896 w_usada=6.7706 e=2.5818 ref=4.1888 u=0.3214 nuevo=0 ciclos=127 actualizaciones=20
+# PID_CICLO t_us=8563895 w_usada=6.7706 e=2.5818 ref=4.1888 u=0.3245 nuevo=0 ciclos=128 actualizaciones=20
+# PID_CICLO t_us=8583896 w_usada=6.7706 e=2.5818 ref=4.1888 u=0.3276 nuevo=0 ciclos=129 actualizaciones=20
+# FILA seq=114
+8585,4.1888,3.7313,-0.4575,0.3276,35.63,71,116001,0,210,1,1,110,1266,ACTIVE,PID,0,0,990,0,8584237,210487,8
+# PID_CICLO t_us=8603896 w_usada=6.7706 e=2.5818 ref=4.1888 u=0.3307 nuevo=0 ciclos=130 actualizaciones=20
+# PID_CICLO t_us=8623895 w_usada=6.7706 e=2.5818 ref=4.1888 u=0.3338 nuevo=0 ciclos=131 actualizaciones=20
+# PID_CICLO t_us=8643896 w_usada=6.7706 e=2.5818 ref=4.1888 u=0.3369 nuevo=0 ciclos=132 actualizaciones=20
+# PID_CICLO t_us=8663895 w_usada=6.7706 e=2.5818 ref=4.1888 u=0.3400 nuevo=0 ciclos=133 actualizaciones=20
+# PID_CICLO t_us=8683896 w_usada=6.7706 e=2.5818 ref=4.1888 u=0.3431 nuevo=0 ciclos=134 actualizaciones=20
+# FILA seq=115
+8685,4.1888,2.5295,-1.6593,0.3431,24.16,71,116001,0,310,1,1,110,1268,ACTIVE,PID,0,0,990,0,8684242,310492,8
+# PID_CICLO t_us=8703896 w_usada=6.7706 e=2.5818 ref=4.1888 u=0.3462 nuevo=0 ciclos=135 actualizaciones=20
+# PID_RESULTADO ciclos=135 actualizaciones=20 omitidas=1 sucios_omitidos=0 razon=SIN_PULSOS_CON_MOTOR
+# PID_METRICAS exp=1 n=135 rmse_rpm=14.92 max_err_rpm=27.50 u_media=0.197 saturado_pct=0.0 kp=0.0120 ki=0.0600 kd=0.0000 uff=0.12 umax=0.40 mpwm=110
+# V3.5_EVENT t_us=8724319 estado=RELEASE pwm=0 u=0.0000
+# EVENT t_ms=8725 estado=RELEASE modo=PID pwm=0 u=0.0000
+# DETENIDO:SIN_PULSOS_CON_MOTOR
+# FILA seq=116
+8804,4.1888,1.8259,-2.3629,0.0000,17.44,71,116001,0,430,1,1,0,1200,RELEASE,PID,0,0,990,0,8803897,430147,8
+# FILA seq=117
+8904,4.1888,1.4815,-2.7073,0.0000,14.15,71,116001,0,530,1,1,0,1200,RELEASE,PID,0,0,990,0,8903897,530147,8
+# FILA seq=118
+9004,4.1888,1.2464,-2.9424,0.0000,11.90,71,116001,0,630,1,1,0,1200,RELEASE,PID,0,0,990,0,9003897,630147,8
+# FILA seq=119
+9104,4.1888,1.0757,-3.1131,0.0000,10.27,71,116001,0,730,1,1,0,1200,RELEASE,PID,0,0,990,0,9103897,730147,8
+# FILA seq=120
+9204,4.1888,0.9461,-3.2427,0.0000,9.03,71,116001,0,830,1,1,0,1200,RELEASE,PID,0,0,990,0,9203897,830147,8
+# FILA seq=121
+9304,4.1888,0.8444,-3.3444,0.0000,8.06,71,116001,0,930,1,1,0,1200,RELEASE,PID,0,0,990,0,9303897,930147,8
+# FILA seq=122
+9404,4.1888,0.7624,-3.4264,0.0000,7.28,71,116001,0,1030,1,1,0,1200,RELEASE,PID,0,0,990,0,9403897,1030147,8
+# FILA seq=123
+9504,4.1888,0.6950,-3.4938,0.0000,6.64,71,116001,0,1130,1,1,0,1200,RELEASE,PID,0,0,990,0,9503897,1130147,8
+# FILA seq=124
+9604,4.1888,0.6385,-3.5503,0.0000,6.10,71,116001,0,1230,1,1,0,1200,RELEASE,PID,0,0,990,0,9603897,1230147,8
+# FILA seq=125
+9704,4.1888,0.5905,-3.5983,0.0000,5.64,71,116001,0,1330,1,1,0,1200,RELEASE,PID,0,0,990,0,9703897,1330147,8
+# FILA seq=126
+9804,4.1888,0.5492,-3.6396,0.0000,5.24,71,116001,0,1430,1,1,0,1200,RELEASE,PID,0,0,990,0,9803897,1430147,8
+# FILA seq=127
+9904,4.1888,nan,nan,0.0000,nan,71,116001,0,1530,0,0,0,1200,RELEASE,PID,0,0,990,0,9903896,1530146,8
+# FILA seq=128
+10004,4.1888,nan,nan,0.0000,nan,71,116001,0,1630,0,0,0,1200,RELEASE,PID,0,0,990,0,10003896,1630146,8
+# FILA seq=129
+10104,4.1888,nan,nan,0.0000,nan,71,116001,0,1730,0,0,0,1200,RELEASE,PID,0,0,990,0,10103896,1730146,8
+# FILA seq=130
+10204,4.1888,nan,nan,0.0000,nan,71,116001,0,1830,0,0,0,1200,RELEASE,PID,0,0,990,0,10203896,1830146,8
+# FILA seq=131
+10304,4.1888,nan,nan,0.0000,nan,71,116001,0,1930,0,0,0,1200,RELEASE,PID,0,0,990,0,10303896,1930146,8
+# FILA seq=132
+10404,4.1888,nan,nan,0.0000,nan,71,116001,0,2030,0,0,0,1200,RELEASE,PID,0,0,990,0,10403896,2030146,8
+# FILA seq=133
+10504,4.1888,nan,nan,0.0000,nan,71,116001,0,2130,0,0,0,1200,RELEASE,PID,0,0,990,0,10503896,2130146,8
+# FILA seq=134
+10604,4.1888,nan,nan,0.0000,nan,71,116001,0,2230,0,0,0,1200,RELEASE,PID,0,0,990,0,10603896,2230146,8
+# FILA seq=135
+10704,4.1888,nan,nan,0.0000,nan,71,116001,0,2330,0,0,0,1200,RELEASE,PID,0,0,990,0,10703896,2330146,8
+# FIN modo=PID perdidas=0 filas=135

@@ -1,4 +1,4 @@
-# PID experimental V3.8 (PIDEXP1)
+# PID experimental V3.9 (PIDEXP1)
 
 Versión de prueba para ajustar el PID en el banco. Se basa en lo que muestran los
 ensayos V3.6 con el motor sostenido.
@@ -36,7 +36,62 @@ detiene la rueda. En V3.6 el PID con `SOSTEN1` estaba además bloqueado por
   el `u` medio y el % de tiempo saturado. Con eso se comparan las corridas.
 - El PID sin `SOSTEN1` sigue bloqueado como antes.
 
-## V3.8: hallazgos de las corridas del 03/12 (01:05–01:16) y qué cambió
+## V3.9: corridas del 03/12 01:50–01:53, con el cable del servo ya conectado (usar este plan)
+
+**Corrección:** el "freno que no toca" de la sección V3.8 era el **cable del servo
+suelto**, no una zona muerta. Con el servo conectado y la marca arreglada (0 descartes,
+0 huecos y el patrón de 8 marcas limpio), los datos muestran:
+
+- **El freno es muy fuerte y muy empinado.**
+  - 1241–1249 µs ya baja la rueda de ~70 a 44–53 rpm.
+  - En una corrida, 1243 µs casi la detiene.
+  - Entre ~1260 y 1290 µs se bloquea.
+  - Todo el rango útil cabe en ~20–30 µs.
+- **Hay un retardo de ~0,25–0,35 s** entre que el servo se mueve y que se ve el cambio
+  de velocidad. Ahí suman el viaje del servo, los intervalos de ~110 ms entre marcas y
+  el medio intervalo de atraso de la medición.
+- **En V3.8 había un salto en el mapa:** u=0 iba a 1225 µs y cualquier u>0 a 1240 µs o
+  más. El PID alternaba 1225↔1242 y la zapata golpeaba la rueda.
+- **Las ganancias KP0.02–0.04 KI0.1–0.25 terminan bloqueando la rueda**
+  (`SIN_PULSOS_CON_MOTOR`).
+
+**Cambio V3.9:**
+- El mapa de PIDEXP1 ahora es **continuo**: u=0 → I−15 (1225) y u=1 → P (1350).
+  Con la calibración actual, **u≈0,12 = 1240 µs** (donde empieza el contacto) y
+  u=0,4 = 1275 µs.
+- **Cambia el significado de U en OA:** U0.15 = 1244 µs, U0.25 = 1256 µs.
+
+**Simulación:** el firmware completo con una planta ajustada a estos datos reproduce
+la corrida real con KP0.04 KI0.25: RMSE 13–15 rpm y la rueda bloqueada. Lo que propone:
+
+```
+PPR8
+LIBRE0
+FRENO3000
+SOSTEN1
+PIDEXP1
+KD0
+MPWM110
+RAMPA2.5
+WMIN40
+UMAX0.4
+```
+
+| Corrida | Ajuste | RMSE simulado |
+|---|---|---|
+| D1 | `KP0.012 KI0.06 UFF0.1` | 6–8 rpm |
+| D2 | `KP0.012 KI0.06 UFF0.12` | 5–7 rpm |
+| D3 | `KP0.015 KI0.08 UFF0.1` | 6–7 rpm |
+
+`UFF0.1` (1237 µs) deja la zapata justo antes del contacto desde el inicio, así el
+integral no pierde tiempo subiendo de 0. `UMAX0.4` (1275 µs) limita el freno para que no
+bloquee la rueda (que es justo lo que un ABS evita).
+
+**Antes del PID, caracterizar el freno con OA** (opcional, pero da la curva estática para el
+informe): `U0.10`, `U0.12`, `U0.15` y `U0.20`, que son 1237, 1240, 1244 y 1250 µs.
+Una corrida de cada una.
+
+## V3.8 (histórico): corridas del 03/12 01:05–01:16, con el cable del servo suelto
 
 1. **Con MPWM90 el freno no tocaba la rueda.**
    - En OA con U0.25 (1262 µs), la rueda siguió a ~44 rpm los 3 s completos.
@@ -91,7 +146,7 @@ corridas de V3.7.
 
 ## Antes de empezar
 
-1. Flashear la nueva versión. El arranque tiene que decir `BANCO_PILOTO_V38_PIDEXP ... SELFTEST=PASS`.
+1. Flashear la nueva versión. El arranque tiene que decir `BANCO_PILOTO_V39_PIDEXP ... SELFTEST=PASS`.
 2. Hacer el **Paso 0 nuevo** (marca y recalibración).
 3. Con el servo quieto en P, la zapata **no debe ceder** al empujarla con la mano.
 

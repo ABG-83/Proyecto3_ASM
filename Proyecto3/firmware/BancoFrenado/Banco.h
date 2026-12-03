@@ -205,11 +205,13 @@ void emergency(const char *why) {
   logf("# PARADA:%s; PWM0, no corta alimentacion fisica\n",why);
 }
 bool calibrated() {return freeUs>=1200&&freeUs<=1800&&contactUs>=1200&&contactUs<=1800&&abs(contactUs-freeUs)>=20&&abs(contactUs-freeUs)<=400;}
-// V3.8 PIDEXP1: u se mapea sobre la calibracion REAL: u=0 -> I (inicio de contacto),
-// u=1 -> P (contacto firme). Preposicion 15 us antes de I. Sin PIDEXP1 sigue 1240+86u.
+// V3.8/V3.9 PIDEXP1: u se mapea sobre la calibracion real: u=0 -> I-15 (preposicion),
+// u=1 -> P (contacto firme), sin saltos. Sin PIDEXP1 sigue 1240+86u.
 bool expCalOk(){return calibrated()&&freeUs<contactUs&&control::onsetValid(freeUs,onsetUs,contactUs)&&contactUs-onsetUs>=10;}
 int expPrepos(){return max(freeUs,onsetUs-15);}
-int expPulse(float v){if(!std::isfinite(v)||v<=0)return expPrepos();return control::pulse(control::clamp(v,0,1),onsetUs,contactUs);}
+// V3.9: mapa CONTINUO desde la preposicion (I-15) hasta P. En V3.8 habia un salto de
+// 15 us entre u=0 (1225) y u>0 (>=1240): el PID golpeaba la zapata contra la rueda.
+int expPulse(float v){if(!std::isfinite(v)||v<=0)return expPrepos();return control::pulse(control::clamp(v,0,1),expPrepos(),contactUs);}
 int holdPulseUs(float v){return expMode?expPulse(v):control::heldPulse(v,pid.umax);}
 void brake(float command) {if(!std::isfinite(command)){emergency("ACCION_INVALIDA");return;}u=control::clamp(command,0,HOLD_U_MAX);if(!setServo(control::brakePulse(u,freeUs,onsetUs,contactUs)))emergency("SERVO");}
 void changeState(State s) {state=s;stateSince=millis();
@@ -287,7 +289,7 @@ void status() {
   logf("# INMEDIATO libre0=1 prepos_us=%d freno_us=%d U=%.3f opciones_U=%s PID_exploratorio=0\n",expMode&&holdMode?expPrepos():PREPOSITION_US,expMode&&holdMode?expPulse(stepU):control::immediateBrakePulse(stepU),stepU,expMode&&holdMode?"0..1_sobre_I..P":"0.25/0.50/0.75");
   logf("# ARRANQUE kick_pwm=%d kick_ms=%lu max_pwm_continuo=%d pid_habilitado=%d\n",kickPwm,(unsigned long)effectiveKickMs(),PWM_MAX_COMMISSION,PID_PHYSICAL_ENABLED);
   logf("# V3.6_SOSTEN modo=%d pwm=%d rampa_s=%.3f wmin_rpm=%.2f umax=%.2f\n",holdMode,pilotPwm,holdRampS,holdFloorRpm,HOLD_U_MAX);
-  logf("# V3.8_PIDEXP exp=%d umax=%.2f uff=%.2f mpwm_permitido=%d..%d intervalos_sucios=%s calibracion_ok=%d mapa_u0_us=%d mapa_u1_us=%d prepos_us=%d\n",expMode,holdUmax,holdUff,expMode?EXP_PWM_MIN:110,expMode?EXP_PWM_MAX:110,expMode?"omitir":"abortar",expCalOk(),onsetUs,contactUs,expPrepos());
+  logf("# V3.9_PIDEXP exp=%d umax=%.2f uff=%.2f mpwm_permitido=%d..%d intervalos_sucios=%s calibracion_ok=%d mapa_u0_us=%d mapa_u1_us=%d inicio_contacto_us=%d u_inicio_contacto=%.3f\n",expMode,holdUmax,holdUff,expMode?EXP_PWM_MIN:110,expMode?EXP_PWM_MAX:110,expMode?"omitir":"abortar",expCalOk(),expPrepos(),contactUs,onsetUs,contactUs>expPrepos()?float(onsetUs-expPrepos())/float(contactUs-expPrepos()):NAN);
   logf("# AJUSTES kp=%.6f ki=%.6f kd=%.6f ref_rpm=%.2f U=%.3f atrasos=%lu max_us=%lu log_perdido=%lu huecos_sensor=%lu\n",pid.kp,pid.ki,pid.kd,targetRpm,stepU,(unsigned long)missedTicks,(unsigned long)maxLate,(unsigned long)logLost.load(),(unsigned long)m.s.gaps);
 }
 bool saveCalibration() {
@@ -529,7 +531,7 @@ void help() {
   logf("# TESTFRENO motor apagado; I guarda inicio de contacto entre L y P; P guarda maximo suave comprobado\n");
   logf("# C/V/F+/F-/L/P calibracion; ? estado; S para/libera; X/! corta. Ningun arranque automatico\n");
   logf("# V3.6: SOSTEN1/SOSTEN0 motor sostenido solo MPWM110 KICK110 PPR8 FRENO<=3000; RAMPA0.5..5 s; WMIN30..100 rpm; PID u<=.75\n");
-  logf("# V3.8 EXPERIMENTAL: PIDEXP1/PIDEXP0; con PIDEXP1+SOSTEN1: OA y PID usan u=0->I y u=1->P calibrados, U0..1, MPWM80..110, UMAX0.25..1.0, UFF0..0.5; ver Procedimiento_PID_EXP.md\n");
+  logf("# V3.9 EXPERIMENTAL: PIDEXP1/PIDEXP0; con PIDEXP1+SOSTEN1: OA y PID usan u=0->I-15 y u=1->P (continuo), U0..1, MPWM80..110, UMAX0.25..1.0, UFF0..0.5; ver Procedimiento_PID_EXP.md\n");
   logf("# PID sin SOSTEN bloqueado; PID con SOSTEN1 solo con PIDEXP1 (experimental). Protecciones software no limitan corriente\n");
 }
 void command(char *s) {
@@ -637,7 +639,7 @@ void setup() {
   if(contactUs&&!calibrated())contactUs=0;
   if(!control::onsetValid(freeUs,onsetUs,contactUs))onsetUs=0;
   const char *test=control::selftest();if(test)ready=false;
-  logf("# BANCO_PILOTO_V38_PIDEXP listo=%d error=%d SELFTEST=%s. MOTOR PWM0 y SERVO SIN PULSOS al arrancar\n",ready,e,test?test:"PASS");
+  logf("# BANCO_PILOTO_V39_PIDEXP listo=%d error=%d SELFTEST=%s. MOTOR PWM0 y SERVO SIN PULSOS al arrancar\n",ready,e,test?test:"PASS");
   help();status();lastTick=micros();nextTick=lastTick+TS_US;
 }
 void loop() {

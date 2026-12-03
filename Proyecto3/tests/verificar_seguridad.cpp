@@ -81,8 +81,8 @@ int main(){try{
   prepare();state=State::IDLE;motorPwm=0;holdMode=false;freeMs=0;brakeMs=1000;pid.kp=.04f;
   start(Mode::PID);require(state==State::IDLE&&actions.empty(),"exp_pid_without_hold_locked");
   require(control::heldPulse(1,1)==1326&&control::heldPulse(1,.75f)==1305,"exp_mapping");
-  prepare();expMode=true;require(expCalOk()&&expPulse(0)==1225&&expPulse(.5f)==1295&&expPulse(1)==1350&&expPulse(2)==1350,"exp_v38_calibrated_mapping");
-  prepare();expMode=true;onsetUs=1300;contactUs=1340;require(expCalOk()&&expPulse(0)==1285&&expPulse(.5f)==1320&&holdPulseUs(1)==1340,"exp_v38_recalibrated");
+  prepare();expMode=true;require(expCalOk()&&expPulse(0)==1225&&expPulse(.12f)==1240&&expPulse(.5f)==1288&&expPulse(1)==1350&&expPulse(2)==1350,"exp_v39_continuous_mapping");
+  prepare();expMode=true;onsetUs=1300;contactUs=1340;require(expCalOk()&&expPulse(0)==1285&&expPulse(.5f)==1313&&holdPulseUs(1)==1340,"exp_v39_recalibrated");
   prepare();state=State::IDLE;motorPwm=0;freeMs=0;brakeMs=500;pilotPwm=90;onsetUs=1300;contactUs=1340;stepU=.6f;
   start(Mode::PILOTO);require(state==State::SETTLE&&servoUs==1285,"exp_v38_oa_recalibrated_starts");
   prepare();state=State::IDLE;motorPwm=0;freeMs=0;brakeMs=3000;onsetUs=1300;contactUs=1340;pid.kp=.04f;pid.ki=.25f;

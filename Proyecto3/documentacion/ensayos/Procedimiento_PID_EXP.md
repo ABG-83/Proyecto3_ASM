@@ -1,4 +1,4 @@
-# PID experimental V3.7 (PIDEXP1)
+# PID experimental V3.8 (PIDEXP1)
 
 Versión de prueba para ajustar el PID en el banco. Se basa en lo que muestran los
 ensayos V3.6 con el motor sostenido.
@@ -25,7 +25,7 @@ detiene la rueda. En V3.6 el PID con `SOSTEN1` estaba además bloqueado por
 |---|---|---|
 | `PIDEXP1` / `PIDEXP0` | Activa o desactiva el modo experimental (`PIDEXP0` restaura `UMAX0.75` y `UFF0`) | — |
 | `MPWM` | Permite bajar el motor sostenido en OA y PID (KICK sigue en 110) | 80..110 |
-| `UMAX` | Freno máximo del PID: 1240+86·UMAX µs; 1.0 = 1326 µs, por debajo del contacto calibrado (1350) | 0.25..1.0 |
+| `UMAX` | Freno máximo del PID; en V3.8, 1.0 = P calibrado | 0.25..1.0 |
 | `UFF` | Freno inicial: precarga el integral para que la zapata toque desde el inicio | 0..0.5 |
 
 - Un intervalo sucio del sensor (fuera de cota o inválido) ya **no aborta** el PID: se
@@ -36,12 +36,64 @@ detiene la rueda. En V3.6 el PID con `SOSTEN1` estaba además bloqueado por
   el `u` medio y el % de tiempo saturado. Con eso se comparan las corridas.
 - El PID sin `SOSTEN1` sigue bloqueado como antes.
 
+## V3.8: hallazgos de las corridas del 03/12 (01:05–01:16) y qué cambió
+
+1. **Con MPWM90 el freno no tocaba la rueda.**
+   - En OA con U0.25 (1262 µs), la rueda siguió a ~44 rpm los 3 s completos.
+   - En el PID B, `u` subió de 0 a 0.53 (1286 µs) y la velocidad no cambió nada.
+   - O sea, hasta ~1290 µs la zapata no hace fuerza: hay una **zona muerta**. La
+     calibración `I1240` ya no corresponde al contacto real (o la zapata se movió).
+2. **Una marca se lee doble una vez por vuelta.**
+   - Cada ~1,34 s, que es una vuelta a 45 rpm, aparece un par de lecturas falsas
+     (~66 y ~93 rpm) en lugar de un intervalo normal.
+   - Eso provocó `PERIODOS_IRREGULARES_REVISAR_SENSOR` en 5 de 7 corridas, y
+     `LIMITE_RPM_SUPERADO` (203 rpm) en otra.
+   - La causa es física: una cinta despegada en un borde, una arruga, suciedad, o un
+     tornillo que refleja.
+
+**Cambio V3.8 (solo con `PIDEXP1` + `SOSTEN1`):**
+- `u` ahora se reparte sobre la calibración real: **u=0 → I** (empieza a rozar) y
+  **u=1 → P** (frena firme). La preposición queda 15 µs antes de I.
+- Se acepta cualquier calibración válida L < I < P, ya no solo 1200/1240/1350.
+- OA acepta cualquier `U0..1`.
+- Sin `PIDEXP1` todo sigue igual que V3.6.
+
+### Paso 0 nuevo: arreglar la marca y recalibrar (motor apagado)
+
+1. Revisar las 8 marcas: que ninguna esté despegada, partida o con una raya. Revisar
+   también que no haya otro punto brillante en la rueda. Arreglar o reemplazar la cinta.
+2. Recalibrar girando la rueda con la mano:
+
+```
+V1200
+L
+V1300
+F+          (repetir de 10 en 10 µs hasta que la zapata FRENE firme la rueda,
+             sin que el servo zumbe ni se esfuerce)
+P
+V<valor>    (desde P, bajar con F- hasta donde la zapata APENAS roza)
+I
+PIDEXP1
+SOSTEN1
+?
+```
+
+En `?` revisar la línea `V3.8_PIDEXP ... calibracion_ok=1 mapa_u0_us=<I> mapa_u1_us=<P>`.
+Si dice `calibracion_ok=0`, repetir la calibración: tiene que cumplir L < I < P, con
+P − I ≥ 10 µs.
+
+3. Comprobar con OA a MPWM90 que ahora sí frena: `U0.3` y `U0.6`, una corrida cada una.
+   Con eso se ve si el efecto se sostiene o se desvanece.
+
+**Ojo:** con V3.8, los valores de U y UMAX significan otra cosa que en V3.7. Las ganancias
+A/B/C se mantienen como punto de partida, pero no se pueden comparar directo con las
+corridas de V3.7.
+
 ## Antes de empezar
 
-1. Flashear la nueva versión. El arranque tiene que decir `BANCO_PILOTO_V37_PIDEXP ... SELFTEST=PASS`.
-2. `?` y revisar que la calibración sea `libre=1200 contacto=1350` e `inicio_contacto=1240`.
-3. Revisar la mecánica: con el servo quieto en `V1283`, la zapata **no debe ceder** al
-   empujarla con la mano. Si cede, esa es la causa principal del efecto transitorio.
+1. Flashear la nueva versión. El arranque tiene que decir `BANCO_PILOTO_V38_PIDEXP ... SELFTEST=PASS`.
+2. Hacer el **Paso 0 nuevo** (marca y recalibración).
+3. Con el servo quieto en P, la zapata **no debe ceder** al empujarla con la mano.
 
 ## Comandos comunes de cada corrida
 

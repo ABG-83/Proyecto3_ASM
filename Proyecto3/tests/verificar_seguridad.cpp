@@ -81,6 +81,14 @@ int main(){try{
   prepare();state=State::IDLE;motorPwm=0;holdMode=false;freeMs=0;brakeMs=1000;pid.kp=.04f;
   start(Mode::PID);require(state==State::IDLE&&actions.empty(),"exp_pid_without_hold_locked");
   require(control::heldPulse(1,1)==1326&&control::heldPulse(1,.75f)==1305,"exp_mapping");
+  prepare();expMode=true;require(expCalOk()&&expPulse(0)==1225&&expPulse(.5f)==1295&&expPulse(1)==1350&&expPulse(2)==1350,"exp_v38_calibrated_mapping");
+  prepare();expMode=true;onsetUs=1300;contactUs=1340;require(expCalOk()&&expPulse(0)==1285&&expPulse(.5f)==1320&&holdPulseUs(1)==1340,"exp_v38_recalibrated");
+  prepare();state=State::IDLE;motorPwm=0;freeMs=0;brakeMs=500;pilotPwm=90;onsetUs=1300;contactUs=1340;stepU=.6f;
+  start(Mode::PILOTO);require(state==State::SETTLE&&servoUs==1285,"exp_v38_oa_recalibrated_starts");
+  prepare();state=State::IDLE;motorPwm=0;freeMs=0;brakeMs=3000;onsetUs=1300;contactUs=1340;pid.kp=.04f;pid.ki=.25f;
+  start(Mode::PID);require(state==State::SETTLE,"exp_v38_pid_recalibrated_starts");
+  expMode=false;prepare();state=State::IDLE;motorPwm=0;freeMs=0;brakeMs=500;onsetUs=1300;contactUs=1340;stepU=.25f;
+  start(Mode::PILOTO);require(state==State::IDLE,"v36_still_requires_1240_1350");expMode=true;
   {prepare();state=State::IDLE;char c[]="PIDEXP0";command(c);}require(!expMode&&holdUmax==HOLD_U_MAX&&holdUff==0,"exp_off_resets");
   std::cout<<"PASS: motor_before_release stop_commands servo_failure_cuts_motor motor_pwm_failure sensor_loss_without_hasPulse overspeed low_speed_blockage sensor_gap rejected_pulse invalid_period timeout_spacing timeout_before timeout_at pid_hold_between_marks cross_state_interval_excluded complete_interval_update pid_used_speed_logged unvalidated_pid_locked pid_saturation pid_antiwindup pid_invalid_dt exp_pidexp(default_off ranges pwm80..110 hold_only mapping reset)\n";
 }catch(const std::exception &e){std::cerr<<"FAIL: "<<e.what()<<'\n';return 1;}}

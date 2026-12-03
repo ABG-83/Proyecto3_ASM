@@ -58,7 +58,7 @@ Arduino IDE con el paquete esp32 de Espressif 3.x, placa **ESP32S3 Dev Module** 
 
 V3.6 agrega el modo de **motor sostenido** (`SOSTEN1`): el motor queda con PWM constante durante el frenado para obtener más intervalos completos; ~0,15 s al cortar es una estimación del ajuste histórico, no una medición directa de parada. El candidato arranca en SOSTEN0 y mantiene PID físico bloqueado hasta revisión experimental. Comandos y pasos en [`documentacion/ensayos/Procedimiento_V36.md`](documentacion/ensayos/Procedimiento_V36.md).
 
-V3.7 agrega un **PID experimental** (`PIDEXP1`, apagado al encender): habilita el PID con `SOSTEN1`, permite `MPWM80..110`, `UMAX` hasta 1.0 (1326 µs) y `UFF` (freno inicial), y registra `# PID_METRICAS`. Motivo, plan de corridas y lectura de resultados en [`documentacion/ensayos/Procedimiento_PID_EXP.md`](documentacion/ensayos/Procedimiento_PID_EXP.md); resumen con `scripts/python/analizar_pid_exp.py`.
+V3.7/V3.8 agregan un **PID experimental** (`PIDEXP1`, apagado al encender): habilita el PID con `SOSTEN1`, permite `MPWM80..110`, mapea u=0→I y u=1→P sobre la calibración real (V3.8), agrega `UMAX` y `UFF` (freno inicial), y registra `# PID_METRICAS`. Motivo, plan de corridas y lectura de resultados en [`documentacion/ensayos/Procedimiento_PID_EXP.md`](documentacion/ensayos/Procedimiento_PID_EXP.md); resumen con `scripts/python/analizar_pid_exp.py`.
 
 ## Formato del registro de ensayos
 
